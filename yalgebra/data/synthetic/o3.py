@@ -36,6 +36,13 @@ def generate_dataset(output_folder: Path):
 
 
 @dataclass
+class DatasetLoader:
+    train_loader: DataLoader
+    val_loader: DataLoader
+    test_loader: DataLoader
+
+
+@dataclass
 class O3Dataset:
     dataset_folder: Path
     num_samples: int = 256
@@ -62,6 +69,13 @@ class O3Dataset:
     @property
     def test_dataset(self):
         return self.datasets["test"]
+
+    def dataset_loader(self) -> DatasetLoader:
+        return DatasetLoader(
+            self.train_loader(),
+            self.val_loader(),
+            self.test_loader(),
+        )
 
     def train_loader(self):
         return DataLoader(

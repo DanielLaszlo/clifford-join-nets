@@ -1,0 +1,41 @@
+from pathlib import Path
+from typing import Optional
+
+import typer
+from loguru import logger
+
+from pydantic_yaml import to_yaml_file
+
+
+from .data.synthetic.o3 import generate_dataset
+
+from yalgebra.experiments.o3 import o3 as o3_experiment
+
+app = typer.Typer()
+
+
+@app.command()
+def generate_o3_data(output_folder: Path = Path("datasets/o3")):
+    output_folder.mkdir(exist_ok=True, parents=True)
+    generate_dataset(output_folder)
+
+
+@app.command()
+def generate_default_configs():
+    from yalgebra.experiments.config import default
+
+    default_config = default()
+    logger.info("Default config: ", default_config)
+    file = Path("configs/default.yaml")
+    file.parent.mkdir(exist_ok=True, parents=True)
+    to_yaml_file(file, default_config)
+
+
+@app.command()
+def o3(config_file: Path):
+    print("Hello O3")
+    o3_experiment(config_file)
+
+
+if __name__ == "__main__":
+    app()
