@@ -1,0 +1,46 @@
+from pathlib import Path
+from pydantic import BaseModel
+from pydantic_yaml import parse_yaml_raw_as, to_yaml_str
+
+
+class Dataset(BaseModel):
+    dataset_folder: Path
+    batch_size: int = 128
+    num_samples: int = 65536
+
+
+class Model(BaseModel):
+    hidden_features: int = 96
+    num_layers: int = 4
+
+
+class Optimizer(BaseModel):
+    lr: float = 0.001
+
+
+class Trainer(BaseModel):
+    max_steps: int = 131072
+    val_check_interval: int = 1024
+
+
+class Config(BaseModel):
+    dataset: Dataset
+    model: Model
+    optimizer: Optimizer
+    trainer: Trainer
+
+    @staticmethod
+    def from_file(file: Path) -> "Config":
+        with file.open() as f:
+            config = f.read()
+
+        return parse_yaml_raw_as(Config, config)
+
+
+def default() -> Config:
+    return Config(
+        dataset=Dataset(dataset_folder=Path("datasets/o3")),
+        model=Model(),
+        optimizer=Optimizer(),
+        trainer=Trainer(),
+    )
