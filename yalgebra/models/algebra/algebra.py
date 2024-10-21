@@ -1,0 +1,2 @@
+class Algebra:
+    pass
