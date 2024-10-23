@@ -1,0 +1,194 @@
+from typing import List
+from itertools import product, chain, combinations
+
+from dataclasses import dataclass, field
+from functools import reduce
+import operator
+
+import torch
+
+from icecream import ic
+
+
+# copied from the itertools docs
+def powerset(iterable):
+    """
+    powerset([1,2,3]) --> () (1,) (2,) (3,) (1,2) (1,3) (2,3) (1,2,3)
+    """
+    sequence = list(iterable)
+    return list(
+        chain.from_iterable(combinations(sequence, r) for r in range(len(sequence) + 1))
+    )
+
+
+def or_many(iterable):
+    return reduce(operator.or_, iterable, 0)
+
+
+@dataclass
+class ShortLexBasisBladeOrder:
+    """
+    basis elements are represented as bitmaps
+    e.g.:
+    c    = 0b000
+    e1   = 0b001
+    e2   = 0b010
+    e3   = 0b100
+    e12  = 0b011
+    e23  = 0b110
+    e31  = 0b101
+    e123 = 0b111
+    """
+
+    n_vectors: int
+    index_to_bitmap: torch.Tensor = field(init=False)
+    bitmap_to_index: torch.Tensor = field(init=False)
+    grades: torch.Tensor = field(init=False)
+
+    def __post_init__(self):
+        B = 2**self.n_vectors  # number of basis elements
+        self.index_to_bitmap = torch.empty(B, dtype=torch.int)
+        self.grades = torch.empty(B, dtype=torch.int)
+        self.bitmap_to_index = torch.empty(B, dtype=torch.int)
+
+        basis_vectors = [0b1 << i for i in range(self.n_vectors)]
+        basis_elements = [(or_many(bvs), len(bvs)) for bvs in powerset(basis_vectors)]
+
+        for i, (basis_element, grade) in enumerate(basis_elements):
+            self.index_to_bitmap[i] = basis_element
+            self.grades[i] = grade
+            self.bitmap_to_index[basis_element] = i
+
+
+def count_set_bits(n):
+    count = 0
+    while n != 0:
+        n &= n - 1  # Clear the lowest set bit
+        count += 1
+    return count
+
+
+def canonical_reordering_sign_euclidean(bitmap_a: int, bitmap_b: int):
+    """
+    Computes the sign for the product of bitmap_a and bitmap_b
+    assuming a euclidean metric
+
+    Does this by shifting bitmap_a to the right, and at each shift checking how many "swaps" happened (by looking at the overlapping "bits")
+
+    e.g. e3 * e12
+        100 * 011 = (-1)^c * 111, we need to swap twice (e3e1)e2 => e1(e3e2) => e1e2e3
+        the algorithm is
+            we shift the bits of e3 to the right, and check how many overlaps there are at each shift
+            at each shift the overlapping bits mean that we have to swap those corresponding basis vectors, to get the final basis element
+
+    the algorithm works from the bottom of this description
+    011 (e12 = e1e2)
+    ---
+    000 => this is the end condition, we are done, there are 2 swaps, which is even, and (-1)^(even) = +1, so the sign is positive
+    001 => 1 overlapping bit, this represents the swap (e3e1)e2 -> (e1e3)e2
+    010 => 1 overlapping bit, this represents the swap e1(e3e2) -> e1(e2e3)
+    100 (e3) => no overlapping bits
+    """
+    swaps = 0
+    a = bitmap_a >> 1
+    while a != 0:
+        swaps += count_set_bits(a & bitmap_b)
+        a >>= 1
+
+    sign = 1 if (swaps % 2) == 0 else -1
+
+    return sign
+
+
+def bits(n: int):
+    while n:
+        yield n & 1
+        n >>= 1
+
+
+def canonical_reordering_sign(bitmap_a: int, bitmap_b: int, metric: List[int]):
+    """
+    Computes the sign for the product of bitmap_a and bitmap_b given the supplied metric
+    This is almost the same as the euclidean above, but now we also have to take into account, that some vectors might square to -1
+    e.g.
+    let's say we have Cl(2, 1), so e1 ^ 2 = e2 ^ 2 = 1, and e3 ^ 2 = -1
+    now e3 * e1e2e3 = -e1e2
+    because e3 * e1e2e3 = (e3e1)e2e3 = -e1(e3e2)e3 = --e1e2(e3e3) = ---e1e2
+    so basically any basis vector that squares to -1 and is present in both operands, will contribute an extra -1 sign
+
+    NOTE: Seems like here we already resolve the squaring of the basis vectors
+    """
+    bitmap = bitmap_a & bitmap_b
+    output_sign = canonical_reordering_sign_euclidean(bitmap_a, bitmap_b)
+    for i, bit in enumerate(bits(bitmap)):
+        if bit:
+            output_sign *= metric[i]
+
+    return output_sign
+
+
+def gmt_element(bitmap_a: int, bitmap_b: int, sig_array: List[int]):
+    """
+    Element of the geometric multiplication table given blades a, b.
+    The implementation used here is described in :cite: `ga4cs` chapter 19.
+    """
+    output_sign = canonical_reordering_sign(bitmap_a, bitmap_b, sig_array)
+    output_bitmap = bitmap_a ^ bitmap_b
+    return output_bitmap, output_sign
+
+
+def construct_gmt(index_to_bitmap, bitmap_to_index, signature):
+    """
+    NOTE:
+    """
+    n = len(index_to_bitmap)
+    operand_indices = torch.zeros((3, n, n), dtype=torch.int)
+
+    # use as small a type as possible to minimize type promotion
+    mult_table_vals = torch.zeros(
+        (n, n), dtype=torch.int
+    )  # WARN: is this torch.int correct here
+
+    blade_indices = list(range(n))
+    for i, j in product(blade_indices, blade_indices):
+        bitmap_i = index_to_bitmap[i]
+        bitmap_j = index_to_bitmap[j]
+
+        bitmap_v, sign = gmt_element(bitmap_i, bitmap_j, signature)
+        v = bitmap_to_index[bitmap_v]
+
+        operand_indices[:, i, j] = torch.tensor([i, v, j])
+        mult_table_vals[i, j] = sign
+
+    """
+    Example mult_table_vals for Cl(2)
+              1  e1  e2  e12
+       [  1 [ 1,  1,  1,  1],
+         e1 [ 1,  1,  1,  1],
+         e2 [ 1, -1,  1, -1],
+        e12 [ 1, -1,  1, -1] ]
+    """
+
+    mul_table = torch.sparse_coo_tensor(
+        indices=operand_indices.flatten(start_dim=1),
+        values=mult_table_vals.flatten(),
+        size=(n, n, n),
+    )
+    return mul_table.coalesce()
+
+
+if __name__ == "__main__":
+    from icecream import ic
+
+    s = ShortLexBasisBladeOrder(2)
+
+    gmt = construct_gmt(s.index_to_bitmap, s.bitmap_to_index, [1, 1])
+
+    d = gmt.to_dense()
+
+    ic(s)
+
+    # e1e2(e3e1)e2 = -e1e2e1(e3e2) = --e1(e2e1)e2e3 = ---e1e1e2e2e3
+    assert canonical_reordering_sign(0b111, 0b011, [1, 1, 1]) == -1
+    assert canonical_reordering_sign(0b111, 0b011, [1, -1, -1]) == 1
+    assert canonical_reordering_sign(0b111, 0b011, [-1, -1, 1]) == -1
