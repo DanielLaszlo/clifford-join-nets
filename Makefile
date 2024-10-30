@@ -2,6 +2,7 @@ install:
 	micromamba create --name yalgebra python=3.12 numpy --channel conda-forge
 	pip install typer PyYaml h5py tqdm scikit-learn
 	pip install jaxtyping
+	pip install loguru
 
 torch-cpu:
 	pip3 install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cpu
