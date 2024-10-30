@@ -40,18 +40,18 @@ class ShortLexBasisBladeOrder:
     e123 = 0b111
     """
 
-    n_vectors: int
+    num_basis_vectors: int
     index_to_bitmap: torch.Tensor = field(init=False)
     bitmap_to_index: torch.Tensor = field(init=False)
     grades: torch.Tensor = field(init=False)
 
     def __post_init__(self):
-        B = 2**self.n_vectors  # number of basis elements
+        B = 2**self.num_basis_vectors  # number of basis elements
         self.index_to_bitmap = torch.empty(B, dtype=torch.int)
         self.grades = torch.empty(B, dtype=torch.int)
         self.bitmap_to_index = torch.empty(B, dtype=torch.int)
 
-        basis_vectors = [0b1 << i for i in range(self.n_vectors)]
+        basis_vectors = [0b1 << i for i in range(self.num_basis_vectors)]
         basis_elements = [(or_many(bvs), len(bvs)) for bvs in powerset(basis_vectors)]
 
         for i, (basis_element, grade) in enumerate(basis_elements):
