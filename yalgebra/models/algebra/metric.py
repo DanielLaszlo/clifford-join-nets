@@ -144,7 +144,19 @@ def gmt_element(bitmap_a: int, bitmap_b: int, sig_array: List[int]):
     return output_bitmap, output_sign
 
 
-def construct_gmt(index_to_bitmap, bitmap_to_index, signature):
+@dataclass
+class MultiplicationTable:
+    cayley: torch.Tensor
+
+    def forward(self, a: torch.Tensor, b: torch.Tensor):
+        """
+        Multiplies a and b using the cayley_table
+        """
+        result = torch.einsum("...i,ijk,...k->...j", a, self.cayley, b)
+        return result
+
+
+def construct_gmt(index_to_bitmap, bitmap_to_index, signature) -> MultiplicationTable:
     """
     NOTE:
     """
@@ -181,7 +193,9 @@ def construct_gmt(index_to_bitmap, bitmap_to_index, signature):
         values=mult_table_vals.flatten(),
         size=(n, n, n),
     )
-    return mul_table.coalesce()
+    # NOTE: we have densified here, which is probably quite inefficient
+    cayley = mul_table.coalesce().to_dense()
+    return MultiplicationTable(cayley)
 
 
 if __name__ == "__main__":
