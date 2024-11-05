@@ -3,6 +3,9 @@ from dataclasses import dataclass, field
 from typing import List
 
 import torch
+
+from .metric import MultiplicationTable, ShortLexBasisBladeOrder, Blade
+
 postinitfield = field(init=False, repr=False)
 
 
@@ -39,25 +42,43 @@ class Algebra:
     """
 
     signature: List[int]
-    num_basis_vectors: int = field(init=False, repr=False)
-    representation_length: int = field(init=False, repr=False)
-    metric: torch.Tensor = field(init=False, repr=False)
-    subspaces: torch.Tensor = field(init=False, repr=False)
+
+    basis_blade_order: ShortLexBasisBladeOrder = field(init=False)
+    num_basis_vectors: int = postinitfield
+    grades: List[int] = postinitfield
+    representation_length: int = postinitfield
+
+    grade_to_slice: torch.Tensor = postinitfield
+
+    metric: torch.Tensor = postinitfield
+    subspaces: torch.Tensor = postinitfield
+
+    basis_blade_grades: torch.Tensor = postinitfield
+    even_grades: torch.Tensor = postinitfield
+    odd_grades: torch.Tensor = postinitfield
+
+    cayley: MultiplicationTable = postinitfield
 
     def __post_init__(self):
         super().__init__()
 
-        self.num_basis_vectors = len(self.signature)
-        self.basis_blade_order = ShortLexBasisBladeOrder(self.num_basis_vectors)
+        # Layout
+        self.basis_blade_order = ShortLexBasisBladeOrder(signature=self.signature)
+        self.num_basis_vectors = self.basis_blade_order.num_basis_vectors
         self.grades = list(range(self.num_basis_vectors + 1))
+        self.representation_length = self.basis_blade_order.representation_length
 
-        # in a multivector each of the basis vectors are either active or inactive
-        self.representation_length = 2**self.num_basis_vectors
-
+        # Tensors
         self.metric = torch.as_tensor(self.signature)
+
         # comb(n, k) = the number of ways we can select k basis vectors out of n
+        # e.g. [1,3,3,1]
         self.subspaces = torch.tensor(
             [math.comb(self.num_basis_vectors, g) for g in self.grades]
+        )
+
+        self.grade_selection = GradeSelection(
+            representation_length=self.representation_length, subspaces=self.subspaces
         )
 
     def example(self, batch_size: int, features: int):
