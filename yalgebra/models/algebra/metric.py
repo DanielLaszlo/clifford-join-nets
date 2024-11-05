@@ -237,6 +237,23 @@ def gmt_element(bitmap_a: int, bitmap_b: int, sig_array: List[int]):
 class MultiplicationTable:
     cayley: torch.Tensor
 
+    def subtable(
+        self, blades_l: Blades, blades_o: Blades, blades_r: Blades
+    ) -> "MultiplicationTable":
+        """
+        Extract a subtable of this multiplication table by
+
+        expanding the dims of blades_l, blades_o, blades_r, so that with broadcasting we select all the combinations
+        of the entries corresponding to these indices
+        equivalent to:
+        i, j, k = meshgrid(blades_l, blades_o, blades_r, indexing="ij")
+        cayley[i, j, k]
+        """
+        l = blades_l.indices[:, None, None]
+        o = blades_o.indices[:, None]
+        r = blades_r.indices
+        return MultiplicationTable(cayley=self.cayley[l, o, r])
+
     def forward(self, a: torch.Tensor, b: torch.Tensor):
         """
         Multiplies a and b using the cayley_table
