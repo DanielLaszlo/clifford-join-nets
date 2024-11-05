@@ -4,7 +4,8 @@ from typing import List
 
 import torch
 
-from .metric import MultiplicationTable, ShortLexBasisBladeOrder, Blade
+from .metric import MultiplicationTable, ShortLexBasisBladeOrder, Blades
+
 
 postinitfield = field(init=False, repr=False)
 
@@ -85,8 +86,14 @@ class Algebra:
             representation_length=self.representation_length, subspaces=self.subspaces
         )
 
+
+        self.cayley = self.basis_blade_order.construct_gmt()
+
     def example(self, batch_size: int, features: int):
         return torch.ones(batch_size, features, self.representation_length)
+
+    def geometric_product(self, a: torch.Tensor, b: torch.Tensor):
+        self.cayley.forward(a, b)
 
     def embed(self, tensor: torch.Tensor, tensor_index: List[int]):
         """ """
