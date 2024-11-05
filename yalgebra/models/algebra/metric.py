@@ -201,11 +201,15 @@ def construct_gmt(index_to_bitmap, bitmap_to_index, signature) -> Multiplication
 if __name__ == "__main__":
     from icecream import ic
 
-    s = ShortLexBasisBladeOrder(2)
+    signature = [1, 1]
 
-    gmt = construct_gmt(s.index_to_bitmap, s.bitmap_to_index, [1, 1])
+    s = ShortLexBasisBladeOrder(signature)
+    ic(s)
 
-    d = gmt.to_dense()
+    cayley = s.construct_gmt()
+    ic(cayley)
+
+    gmt = construct_gmt(s.index_to_bitmap, s.bitmap_to_index, signature)
 
     ic(s)
 
