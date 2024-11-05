@@ -115,6 +115,14 @@ class ShortLexBasisBladeOrder:
         index = self.bitmap_to_index[bitmap]
         return Blade(index)
 
+    def construct_gmt(self):
+        cayley = construct_gmt(
+            index_to_bitmap=self.index_to_bitmap,
+            bitmap_to_index=self.bitmap_to_index,
+            signature=self.signature,
+        )
+        return cayley
+
 
 def count_set_bits(n):
     count = 0
