@@ -27,12 +27,16 @@ class GradeSelection:
         #              [4, 7],
         #              [7, 8]])
         self.grade_to_slice = torch.stack([starts, ends], dim=1)
+        self.grade_to_blades = [
+            Blades(torch.arange(start.item(), end.item()))
+            for start, end in self.grade_to_slice
+        ]
         # indices = torch.arange(self.representation_length)
         # self.grade_to_indices = [indices[s[0] : s[1]] for s in self.grade_to_slice]
 
-    def select(self, grade) -> slice:
-        s = self.grade_to_slice[grade]
-        return slice(s[0].item(), s[1].item())
+    def blades(self, grade: int) -> Blades:
+        b = self.grade_to_blades[grade]
+        return b
 
 
 @dataclass
