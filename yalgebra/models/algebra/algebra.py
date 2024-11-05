@@ -90,3 +90,7 @@ if __name__ == "__main__":
 
     a = Algebra(signature=[1, 1, 1])
     ic(a)
+
+    gs = GradeSelection(representation_length=8, subspaces=torch.tensor([1, 3, 3, 1]))
+    ic(gs)
+
