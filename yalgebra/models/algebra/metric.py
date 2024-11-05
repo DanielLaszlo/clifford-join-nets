@@ -33,6 +33,17 @@ def get_blade_name(basis_vector_names: Tuple[str, ...]) -> str:
 
 
 @dataclass
+class Blade:
+    """
+    a blade is just the wedge of some basis vectors
+    it is also called a basis blade
+    this is just the index to a blade in a multivector representation
+    """
+
+    index: torch.Tensor
+
+
+@dataclass
 class ShortLexBasisBladeOrder:
     """
     basis elements are represented as bitmaps
@@ -96,6 +107,13 @@ class ShortLexBasisBladeOrder:
             self.index_to_name[i] = name
             self.grades[i] = grade
             self.bitmap_to_index[basis_element] = i
+
+    def blade(self, basis_vector_indices: List[int]):
+        bitmap = 0
+        for i in basis_vector_indices:
+            bitmap |= 1 << i
+        index = self.bitmap_to_index[bitmap]
+        return Blade(index)
 
 
 def count_set_bits(n):
