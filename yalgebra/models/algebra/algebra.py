@@ -3,9 +3,33 @@ from dataclasses import dataclass, field
 from typing import List
 
 import torch
-from torch import nn
+postinitfield = field(init=False, repr=False)
 
-from yalgebra.models.algebra.metric import ShortLexBasisBladeOrder
+
+@dataclass
+class GradeSelection:
+    representation_length: int
+    subspaces: torch.Tensor  # e.g. [1,3,3,1]
+    grade_to_slice: torch.Tensor = postinitfield  # e.g. [0:1, 1:4, 4:7, 7:8]
+    # grade_to_indices: List[torch.Tensor] = postinitfield
+
+    def __post_init__(self):
+        # e.g. [1,4,7,8]
+        ends = self.subspaces.cumsum(0)
+        # e.g. [0,1,4,7]
+        starts = torch.zeros_like(ends)
+        starts[1:] = ends[:-1]
+        # e.g. tensor([[0, 1],
+        #              [1, 4],
+        #              [4, 7],
+        #              [7, 8]])
+        self.grade_to_slice = torch.stack([starts, ends], dim=1)
+        # indices = torch.arange(self.representation_length)
+        # self.grade_to_indices = [indices[s[0] : s[1]] for s in self.grade_to_slice]
+
+    def select(self, grade) -> slice:
+        s = self.grade_to_slice[grade]
+        return slice(s[0].item(), s[1].item())
 
 
 @dataclass
