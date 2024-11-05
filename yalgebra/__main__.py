@@ -5,10 +5,8 @@ from loguru import logger
 
 from pydantic_yaml import to_yaml_file
 
-
-from .data.synthetic.o3 import generate_dataset
-
 from yalgebra.experiments.o3 import o3 as o3_experiment
+from yalgebra.data.synthetic.o3 import generate_dataset
 
 app = typer.Typer()
 
