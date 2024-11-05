@@ -115,3 +115,5 @@ if __name__ == "__main__":
     gs = GradeSelection(representation_length=8, subspaces=torch.tensor([1, 3, 3, 1]))
     ic(gs)
 
+    grade2slice = [gs.select(i) for i in range(4)]
+    ic(grade2slice)
