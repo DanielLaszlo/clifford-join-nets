@@ -63,14 +63,16 @@ def print_multivector(mv: torch.Tensor, blade_names: List[str]):
 
 
 @dataclass
-class Blade:
+class Blades:
     """
     a blade is just the wedge of some basis vectors
     it is also called a basis blade
-    this is just the index to a blade in a multivector representation
+    this class wraps a list of indices to blades in a multivector representation
     """
+    indices: torch.Tensor
 
-    index: torch.Tensor
+    def select(self, x: torch.Tensor):
+        return x[..., self.indices]
 
 
 @dataclass
@@ -143,7 +145,7 @@ class ShortLexBasisBladeOrder:
         for i in basis_vector_indices:
             bitmap |= 1 << i
         index = self.bitmap_to_index[bitmap]
-        return Blade(index)
+        return Blades(index)
 
     def construct_gmt(self):
         cayley = construct_gmt(
