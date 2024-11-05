@@ -27,6 +27,11 @@ def or_many(iterable):
     return reduce(operator.or_, iterable, 0)
 
 
+def get_blade_name(basis_vector_names: Tuple[str, ...]) -> str:
+    return "e" + "".join(basis_vector_names)
+
+
+
 @dataclass
 class ShortLexBasisBladeOrder:
     """
