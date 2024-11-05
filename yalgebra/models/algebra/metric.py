@@ -1,4 +1,4 @@
-from typing import List
+from typing import Iterable, List, Tuple, TypeVar
 from itertools import product, chain, combinations
 
 from dataclasses import dataclass, field
@@ -9,9 +9,11 @@ import torch
 
 from icecream import ic
 
+T = TypeVar("T")
+
 
 # copied from the itertools docs
-def powerset(iterable):
+def powerset(iterable: Iterable[T]) -> List[Tuple[T, ...]]:
     """
     powerset([1,2,3]) --> () (1,) (2,) (3,) (1,2) (1,3) (2,3) (1,2,3)
     """
