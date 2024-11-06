@@ -46,23 +46,26 @@ class Algebra:
     signature describes what the basis vectors square to
     """
 
-    signature: List[int]
+    signature: list[int]
 
     basis_blade_order: ShortLexBasisBladeOrder = field(init=False)
     num_basis_vectors: int = postinitfield
-    grades: List[int] = postinitfield
-    representation_length: int = postinitfield
+    grades: list[int] = postinitfield
+    num_basis_blades: int = postinitfield
 
     grade_to_slice: torch.Tensor = postinitfield
 
     metric: torch.Tensor = postinitfield
     subspaces: torch.Tensor = postinitfield
+    grade_selection: GradeSelection = postinitfield
 
     basis_blade_grades: torch.Tensor = postinitfield
     even_grades: torch.Tensor = postinitfield
     odd_grades: torch.Tensor = postinitfield
 
     cayley: MultiplicationTable = postinitfield
+
+    signs: torch.Tensor = torch.tensor([1, -1])
 
     def __post_init__(self):
         super().__init__()
@@ -223,9 +226,9 @@ if __name__ == "__main__":
     from icecream import ic
 
     a = Algebra(signature=[1, 1, 1])
-    ic(a)
+    _ = ic(a)
 
-    gs = GradeSelection(representation_length=8, subspaces=torch.tensor([1, 3, 3, 1]))
+    gs = GradeSelection(num_basis_blades=8, subspaces=torch.tensor([1, 3, 3, 1]))
     ic(gs)
 
     grade2slice = [gs.blades(i) for i in range(4)]
