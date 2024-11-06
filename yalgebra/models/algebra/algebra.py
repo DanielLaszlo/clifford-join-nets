@@ -120,8 +120,6 @@ class Algebra:
             blades = (self.all_blades, self.all_blades, self.all_blades)
 
         l, o, r = blades
-        a = l.select(a)
-        b = r.select(b)
         cayley = self.cayley.subtable(l, o, r)
 
         p = cayley.multiply(a, b)
@@ -184,7 +182,6 @@ class Algebra:
         if blades is None:
             blades = self.all_blades
 
-        mv = blades.select(mv)
         signs = blades.select(self.beta_signs)
 
         # WARN: There was an mv.clone() here before, do we actually need that?
@@ -225,7 +222,8 @@ class Algebra:
         norms: list[torch.Tensor] = []
         for grade in grades:
             blades = self.grade_selection.blades(grade)
-            n = self.norm(mv, blades=blades)
+            x = blades.select(mv)
+            n = self.norm(x, blades=blades)
             norms.append(n)
 
         return torch.cat(norms, dim=-1)
