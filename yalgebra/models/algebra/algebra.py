@@ -95,8 +95,21 @@ class Algebra:
     def example(self, batch_size: int, features: int):
         return torch.ones(batch_size, features, self.representation_length)
 
-    def geometric_product(self, a: torch.Tensor, b: torch.Tensor):
-        self.cayley.forward(a, b)
+    def geometric_product(
+        self,
+        a: torch.Tensor,
+        b: torch.Tensor,
+        blades: tuple[Blades, Blades, Blades] | None = None,
+    ):
+        if blades is None:
+            cayley = self.cayley
+        else:
+            l, o, r = blades
+            a = l.select(a)
+            b = r.select(b)
+            cayley = self.cayley.subtable(l, o, r)
+        p = cayley.multiply(a, b)
+        return p
 
     def embed(self, tensor: torch.Tensor, tensor_index: List[int]):
         """ """
