@@ -117,13 +117,15 @@ class Algebra:
         blades: tuple[Blades, Blades, Blades] | None = None,
     ):
         if blades is None:
-            cayley = self.cayley
-        else:
-            l, o, r = blades
-            a = l.select(a)
-            b = r.select(b)
-            cayley = self.cayley.subtable(l, o, r)
+            blades = (self.all_blades, self.all_blades, self.all_blades)
+
+        l, o, r = blades
+        a = l.select(a)
+        b = r.select(b)
+        cayley = self.cayley.subtable(l, o, r)
+
         p = cayley.multiply(a, b)
+
         return p
 
     def embed(self, tensor: torch.Tensor, blade: Blades):
