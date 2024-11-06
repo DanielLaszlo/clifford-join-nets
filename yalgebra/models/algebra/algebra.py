@@ -103,7 +103,7 @@ class Algebra:
 
     @cached_property
     def all_blades(self) -> Blades:
-        f = Blades.full(self.num_basis_blades)
+        f = Blades(torch.arange(self.num_basis_blades))
         return f
 
     def example(self, batch_size: int, features: int):
@@ -179,18 +179,11 @@ class Algebra:
 
     def beta(self, mv: torch.Tensor, blades: Blades | None = None):
         if blades is None:
-            signs = self.beta_signs
-        else:
-            mv = blades.select(mv)
-            signs = blades.select(self.beta_signs)
+            blades = self.all_blades
 
-        # WARN: There was an mv.clone() here before, do we actually need that?
-        adjusted = signs * mv
-        return adjusted
-
-    def bladed_beta(self, mv: torch.Tensor, blades: Blades):
         mv = blades.select(mv)
         signs = blades.select(self.beta_signs)
+
         # WARN: There was an mv.clone() here before, do we actually need that?
         adjusted = signs * mv
         return adjusted
@@ -202,49 +195,22 @@ class Algebra:
         blade_pair: tuple[Blades, Blades] | None = None,
     ):
         if blade_pair is None:
-            beta_blades = None
-            blade_triple = None
-        else:
-            l, r = blade_pair
-            beta_blades = l
-            blade_triple = (l, Blades(torch.tensor([0])), r)
-
-        r = self.geometric_product(
-            self.beta(x, blades=beta_blades), y, blades=blade_triple
-        )
-        return r
-
-    def bladed_b(
-        self,
-        x: torch.Tensor,
-        y: torch.Tensor,
-        blade_pair: tuple[Blades, Blades],
-    ):
+            blade_pair = (self.all_blades, self.all_blades)
         l, r = blade_pair
-        beta = self.bladed_beta(x, blades=l)
-        r = self.geometric_product(beta, y, blades=(l, Blades(torch.tensor([0])), r))
+        o = Blades(torch.tensor([0]))
+        r = self.geometric_product(self.beta(x, blades=l), y, blades=(l, o, r))
         return r
 
     def q(self, mv: torch.Tensor, blades: Blades | None = None):
-        if blades is not None:
-            blade_pair = (blades, blades)
-        else:
-            blade_pair = None
-        r = self.b(mv, mv, blade_pair)
-        return r
-
-    def bladed_q(self, mv: torch.Tensor, blades: Blades):
-        blade_pair = (blades, blades)
-        b = self.bladed_b(mv, mv, blade_pair)
-        return b
-
-    def bladed_norm(self, mv: torch.Tensor, blades: Blades):
-        q = self.bladed_q(mv, blades)
+        if blades is None:
+            blades = self.all_blades
         blade_pair = (blades, blades)
         r = self.b(mv, mv, blade_pair)
         return r
 
     def norm(self, mv: torch.Tensor, blades: Blades | None = None):
+        if blades is None:
+            blades = self.all_blades
         q = self.q(mv, blades)
         s = smooth_abs_sqrt(q)
         return s
@@ -254,16 +220,16 @@ if __name__ == "__main__":
     from icecream import ic
 
     a = Algebra(signature=[1, 1, 1])
-    _ = ic(a)
+    ic(a)  # pyright: ignore[reportUnusedCallResult]
 
     gs = GradeSelection(num_basis_blades=8, subspaces=torch.tensor([1, 3, 3, 1]))
-    ic(gs)
+    ic(gs)  # pyright: ignore[reportUnusedCallResult]
 
     grade2slice = [gs.blades(i) for i in range(4)]
-    ic(grade2slice)
+    ic(grade2slice)  # pyright: ignore[reportUnusedCallResult]
 
     x = torch.randn(2, 8)
-    ic(x)
+    ic(x)  # pyright: ignore[reportUnusedCallResult]
     b = grade2slice[1]
     y = b.select(x)
-    ic(y)
+    ic(y)  # pyright: ignore[reportUnusedCallResult]
