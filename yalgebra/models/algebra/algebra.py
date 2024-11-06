@@ -12,9 +12,10 @@ postinitfield = field(init=False, repr=False)
 
 @dataclass
 class GradeSelection:
-    representation_length: int
+    num_basis_blades: int
     subspaces: torch.Tensor  # e.g. [1,3,3,1]
     grade_to_slice: torch.Tensor = postinitfield  # e.g. [0:1, 1:4, 4:7, 7:8]
+    grade_to_blades: list[Blades] = postinitfield
     # grade_to_indices: List[torch.Tensor] = postinitfield
 
     def __post_init__(self):
@@ -32,7 +33,7 @@ class GradeSelection:
             Blades(torch.arange(start.item(), end.item()))
             for start, end in self.grade_to_slice
         ]
-        # indices = torch.arange(self.representation_length)
+        # indices = torch.arange(self.num_basis_blades)
         # self.grade_to_indices = [indices[s[0] : s[1]] for s in self.grade_to_slice]
 
     def blades(self, grade: int) -> Blades:
