@@ -226,6 +226,8 @@ class Algebra:
             n = self.norm(mv, blades=blades)
             norms.append(n)
 
+        return torch.cat(norms, dim=-1)
+
 
 if __name__ == "__main__":
     from icecream import ic
