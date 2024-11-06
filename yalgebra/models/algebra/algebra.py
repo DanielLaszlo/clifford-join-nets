@@ -78,6 +78,7 @@ class Algebra:
         # Layout
         self.basis_blade_order = ShortLexBasisBladeOrder(signature=self.signature)
         self.num_basis_vectors = self.basis_blade_order.num_basis_vectors
+        # [0, 1, 2, ..., num_basis_vectors+1]
         self.grades = list(range(self.num_basis_vectors + 1))
         self.num_basis_blades = self.basis_blade_order.representation_length
 
@@ -214,6 +215,16 @@ class Algebra:
         q = self.q(mv, blades)
         s = smooth_abs_sqrt(q)
         return s
+
+    def norms(self, mv: torch.Tensor, grades: list[int] | None = None):
+        if grades is None:
+            grades = self.grades
+
+        norms: list[torch.Tensor] = []
+        for grade in grades:
+            blades = self.grade_selection.blades(grade)
+            n = self.norm(mv, blades=blades)
+            norms.append(n)
 
 
 if __name__ == "__main__":
