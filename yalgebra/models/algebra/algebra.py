@@ -74,7 +74,7 @@ class Algebra:
         self.basis_blade_order = ShortLexBasisBladeOrder(signature=self.signature)
         self.num_basis_vectors = self.basis_blade_order.num_basis_vectors
         self.grades = list(range(self.num_basis_vectors + 1))
-        self.representation_length = self.basis_blade_order.representation_length
+        self.num_basis_blades = self.basis_blade_order.representation_length
 
         # Tensors
         self.metric = torch.as_tensor(self.signature)
@@ -86,7 +86,7 @@ class Algebra:
         )
 
         self.grade_selection = GradeSelection(
-            representation_length=self.representation_length, subspaces=self.subspaces
+            num_basis_blades=self.num_basis_blades, subspaces=self.subspaces
         )
 
 
