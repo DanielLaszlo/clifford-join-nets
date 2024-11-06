@@ -1,4 +1,5 @@
-from typing import Iterable, List, Tuple, TypeVar
+from typing import Any, TypeVar
+from collections.abc import Iterable
 from itertools import product, chain, combinations
 import re
 
@@ -14,7 +15,7 @@ T = TypeVar("T")
 
 
 # copied from the itertools docs
-def powerset(iterable: Iterable[T]) -> List[Tuple[T, ...]]:
+def powerset(iterable: Iterable[T]) -> list[tuple[T, ...]]:
     """
     powerset([1,2,3]) --> () (1,) (2,) (3,) (1,2) (1,3) (2,3) (1,2,3)
     """
@@ -24,15 +25,15 @@ def powerset(iterable: Iterable[T]) -> List[Tuple[T, ...]]:
     )
 
 
-def or_many(iterable):
+def or_many(iterable: Iterable[int]) -> int:
     return reduce(operator.or_, iterable, 0)
 
 
-def get_blade_name(basis_vector_names: Tuple[str, ...]) -> str:
+def get_blade_name(basis_vector_names: tuple[str, ...]) -> str:
     return "e" + "".join(basis_vector_names)
 
 
-def print_multivector(mv: torch.Tensor, blade_names: List[str]):
+def print_multivector(mv: torch.Tensor, blade_names: list[str]):
     # WARN: This function is quite inefficient, use it for debugging only
     assert mv.shape[-1] == len(blade_names)
 
@@ -69,9 +70,18 @@ class Blades:
     it is also called a basis blade
     this class wraps a list of indices to blades in a multivector representation
     """
+
     indices: torch.Tensor
 
+    @staticmethod
+    def full(blade_count: int) -> "Blades":
+        return Blades(torch.arange(blade_count))
+
     def select(self, x: torch.Tensor):
+        """
+        selects the part of the multivector corresponding to the blade,
+        and returns a view of it
+        """
         return x[..., self.indices]
 
 
@@ -99,11 +109,11 @@ class ShortLexBasisBladeOrder:
     bitmap_to_index = [0, 1, 2, 4, 3, 5, 6, 7]
     """
 
-    signature: List[int]
-    basis_vector_names: List[str] = field(default_factory=list)
+    signature: list[int]
+    basis_vector_names: list[str] = field(default_factory=list)
     num_basis_vectors: int = field(init=False)
     index_to_bitmap: torch.Tensor = field(init=False)
-    index_to_name: List[str] = field(init=False)
+    index_to_name: list[str] = field(init=False)
     bitmap_to_index: torch.Tensor = field(init=False)
     grades: torch.Tensor = field(init=False)
     representation_length: int = field(init=False)
@@ -117,7 +127,7 @@ class ShortLexBasisBladeOrder:
 
         # in a multivector each of the basis vectors are either active or inactive
         # so this is the number of basis blades
-        B = 2**self.num_basis_vectors
+        B: int = 2**self.num_basis_vectors
         self.index_to_bitmap = torch.empty(
             B, dtype=torch.int
         )  # e.g. [0, 1, 2, 4, 3, 5, 6, 7]
@@ -140,7 +150,7 @@ class ShortLexBasisBladeOrder:
             self.grades[i] = grade
             self.bitmap_to_index[basis_element] = i
 
-    def blade(self, basis_vector_indices: List[int]):
+    def blade(self, basis_vector_indices: list[int]):
         bitmap = 0
         for i in basis_vector_indices:
             bitmap |= 1 << i
@@ -156,7 +166,7 @@ class ShortLexBasisBladeOrder:
         return cayley
 
 
-def count_set_bits(n):
+def count_set_bits(n: int):
     count = 0
     while n != 0:
         n &= n - 1  # Clear the lowest set bit
@@ -202,7 +212,7 @@ def bits(n: int):
         n >>= 1
 
 
-def canonical_reordering_sign(bitmap_a: int, bitmap_b: int, metric: List[int]):
+def canonical_reordering_sign(bitmap_a: int, bitmap_b: int, metric: list[int]):
     """
     Computes the sign for the product of bitmap_a and bitmap_b given the supplied metric
     This is almost the same as the euclidean above, but now we also have to take into account, that some vectors might square to -1
@@ -223,7 +233,7 @@ def canonical_reordering_sign(bitmap_a: int, bitmap_b: int, metric: List[int]):
     return output_sign
 
 
-def gmt_element(bitmap_a: int, bitmap_b: int, sig_array: List[int]):
+def gmt_element(bitmap_a: int, bitmap_b: int, sig_array: list[int]):
     """
     Element of the geometric multiplication table given blades a, b.
     The implementation used here is described in :cite: `ga4cs` chapter 19.
@@ -254,7 +264,7 @@ class MultiplicationTable:
         r = blades_r.indices
         return MultiplicationTable(cayley=self.cayley[l, o, r])
 
-    def forward(self, a: torch.Tensor, b: torch.Tensor):
+    def multiply(self, a: torch.Tensor, b: torch.Tensor):
         """
         Multiplies a and b using the cayley_table
         """
@@ -262,7 +272,9 @@ class MultiplicationTable:
         return result
 
 
-def construct_gmt(index_to_bitmap, bitmap_to_index, signature) -> MultiplicationTable:
+def construct_gmt(
+    index_to_bitmap: torch.Tensor, bitmap_to_index: torch.Tensor, signature: list[int]
+) -> MultiplicationTable:
     """
     NOTE:
     """
@@ -310,7 +322,7 @@ if __name__ == "__main__":
     signature = [1, 1]
 
     s = ShortLexBasisBladeOrder(signature)
-    ic(s)
+    _ = ic(s)
 
     cayley = s.construct_gmt()
     ic(cayley)
