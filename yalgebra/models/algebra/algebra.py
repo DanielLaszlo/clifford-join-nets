@@ -115,17 +115,18 @@ class Algebra:
         p = cayley.multiply(a, b)
         return p
 
-    def embed(self, tensor: torch.Tensor, tensor_index: List[int]):
+    def embed(self, tensor: torch.Tensor, blade: Blades):
         """ """
-        # TODO: this feels quite wasteful, and sparse...
+        # TODO: this feels quite wasteful, and super sparse...
         mv = torch.zeros(
             *tensor.shape[:-1],
-            self.representation_length,
+            self.num_basis_blades,
             device=tensor.device,
             dtype=tensor.dtype
         )
 
-        mv[..., tensor_index] = tensor
+        # TODO: Test this
+        blade.select(mv)[...] = tensor
         return mv
 
     @property
