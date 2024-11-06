@@ -96,8 +96,13 @@ class Algebra:
 
         self.cayley = self.basis_blade_order.construct_gmt()
 
+    @cached_property
+    def all_blades(self) -> Blades:
+        f = Blades.full(self.num_basis_blades)
+        return f
+
     def example(self, batch_size: int, features: int):
-        return torch.ones(batch_size, features, self.representation_length)
+        return torch.ones(batch_size, features, self.num_basis_blades)
 
     def geometric_product(
         self,
