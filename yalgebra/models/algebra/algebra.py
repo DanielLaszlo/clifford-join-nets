@@ -7,7 +7,11 @@ import torch
 from .metric import MultiplicationTable, ShortLexBasisBladeOrder, Blades
 
 
-postinitfield = field(init=False, repr=False)
+def smooth_abs_sqrt(x: torch.Tensor, eps: float = 1e-16):
+    return (x**2 + eps) ** 0.25
+
+
+postinitfield = field(init=False, repr=False)  # pyright: ignore[reportAny]
 
 
 @dataclass
