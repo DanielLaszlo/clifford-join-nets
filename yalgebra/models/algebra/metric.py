@@ -73,10 +73,6 @@ class Blades:
 
     indices: torch.Tensor
 
-    @staticmethod
-    def full(blade_count: int) -> "Blades":
-        return Blades(torch.arange(blade_count))
-
     def select(self, x: torch.Tensor):
         """
         selects the part of the multivector corresponding to the blade,
