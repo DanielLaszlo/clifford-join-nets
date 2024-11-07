@@ -1,3 +1,4 @@
 {
-    "reportMissingTypeStubs": false
+    "reportMissingTypeStubs": false,
+    "reportUnknownMemberType": false
 }
