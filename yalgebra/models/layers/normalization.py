@@ -1,0 +1,38 @@
+from dataclasses import dataclass, field
+from typing import override
+
+import torch
+from torch import nn
+
+from yalgebra.models.algebra.algebra import Algebra
+
+EPS = 1e-6
+
+
+@dataclass
+class NormalizationLayer(nn.Module):
+    algebra: Algebra
+    in_features: int
+    init: float = 0.0
+    a: nn.Parameter = field(init=False)
+
+    def __post_init__(self):
+        super().__init__()
+
+        size = (self.in_features, self.algebra.n_subspaces)
+        self.a = nn.Parameter(torch.full(size=size, fill_value=self.init))
+
+    @override
+    def forward(self, x: torch.Tensor):
+        """
+        x: (B,I,S) Batch,Input Features,Subspaces
+        """
+
+        norms = self.algebra.norms(x)
+        s_a = torch.sigmoid(self.a)
+        norms = 1 + s_a * (norms - 1)  # NOTE: Interpolates between 1 and the norm
+        # TODO: Make this into an operation?
+        norms = norms.repeat_interleave(self.algebra.subspaces, dim=-1)
+        normalized = x / (norms + EPS)
+
+        return normalized
