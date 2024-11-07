@@ -308,7 +308,7 @@ def construct_gmt(
         size=(n, n, n),
     )
     # NOTE: we have densified here, which is probably quite inefficient
-    cayley = mul_table.coalesce().to_dense()
+    cayley = mul_table.coalesce().to_dense().to(torch.float)
     return MultiplicationTable(cayley)
 
 
