@@ -179,6 +179,9 @@ class Algebra:
         return signs
 
     def beta(self, mv: torch.Tensor, blades: Blades | None = None):
+        """
+        This is just the adjoint/reversion function
+        """
         if blades is None:
             blades = self.all_blades
 
@@ -246,3 +249,9 @@ if __name__ == "__main__":
     b = grade2slice[1]
     y = b.select(x)
     ic(y)  # pyright: ignore[reportUnusedCallResult]
+
+    ex = a.example(3, 4)
+    ic(ex)  # pyright: ignore[reportUnusedCallResult]
+
+    norms = a.norms(ex)
+    ic(norms)  # pyright: ignore[reportUnusedCallResult]
