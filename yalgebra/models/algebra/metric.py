@@ -342,16 +342,16 @@ def construct_gmt(
 if __name__ == "__main__":
     from icecream import ic
 
-    signature = [0, 1, 1]
+    signature = [1, 1, 0]
 
-    s = ShortLexBasisBladeOrder(signature, ["0", "1", "2"])
-    ic(s)  # pyright: ignore[reportUnusedCallResult]
+    b = ShortLexBasis(signature, ["0", "1", "2"])
+    ic(b)  # pyright: ignore[reportUnusedCallResult]
 
-    cayley = s.construct_gmt()
+    cayley = b.construct_gmt()
 
-    gmt = construct_gmt(s.basis.blades, signature)
+    gmt = construct_gmt(b.blades, signature)
 
-    b = s.basis
+    b = b
     e1 = b.e(1)
     e12 = b.e(1, 2)
     e2 = b.e(2)
