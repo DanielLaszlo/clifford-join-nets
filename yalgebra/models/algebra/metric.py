@@ -1,4 +1,4 @@
-from typing import Any, TypeVar
+from typing import NamedTuple, TypeVar
 from collections.abc import Iterable
 from itertools import product, chain, combinations
 import re
@@ -84,6 +84,19 @@ class Blades:
         and returns a view of it
         """
         return x[..., self.indices]
+
+
+class BasisVector(NamedTuple):
+    bitmap: int
+    name: str
+
+
+@dataclass
+class BasisBlade:
+    idx: int = field(repr=False)
+    bitmap: int = field()
+    name: str = field()
+    grade: int = field(repr=False)
 
 
 @dataclass
