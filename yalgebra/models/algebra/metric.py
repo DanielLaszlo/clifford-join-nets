@@ -100,42 +100,11 @@ class BasisBlade:
 
 
 @dataclass
-class Basis:
-    vectors: list[BasisVector]
-
-    blades: list[BasisBlade] = field(init=False)
-    bitmap_to_index: dict[int, int] = field(init=False, repr=False)
-
-    def __post_init__(self):
-        self.blades = []
-        self.bitmap_to_index = dict()
-        for idx, basis_vector_set in enumerate(powerset(self.vectors)):
-            bitmap = or_many(bs.bitmap for bs in basis_vector_set)
-            name = get_blade_name(bs.name for bs in basis_vector_set)
-            grade = len(basis_vector_set)
-            self.blades.append(BasisBlade(idx, bitmap, name, grade))
-            self.bitmap_to_index[bitmap] = idx
-
-    @property
-    def num_basis_blades(self):
-        return len(self.blades)
-
-    def e(self, *basis_vector_indices: int) -> BasisBlade:
-        bitmap = 0
-        for i in basis_vector_indices:
-            bitmap |= 0b1 << i
-        index = self.bitmap_to_index[bitmap]
-        return self.blades[index]
-
-    def t(self, blade: BasisBlade) -> torch.Tensor:
-        t = torch.zeros(self.num_basis_blades)
-        t[blade.idx] = 1
-        return t
-
-
-@dataclass
-class ShortLexBasisBladeOrder:
+class ShortLexBasis:
     """
+    Implements a basis based on shortlex ordering
+
+
     basis elements are represented as bitmaps
     e.g.:
 
@@ -160,7 +129,10 @@ class ShortLexBasisBladeOrder:
     signature: list[int]
     basis_vector_names: list[str] | None = field(default=None, repr=False)
 
-    basis: Basis = field(init=False)
+    vectors: list[BasisVector] = field(init=False)
+
+    blades: list[BasisBlade] = field(init=False)
+    bitmap_to_index: dict[int, int] = field(init=False, repr=False)
 
     def __post_init__(self):
         num_basis_vectors = len(self.signature)
@@ -174,26 +146,46 @@ class ShortLexBasisBladeOrder:
 
         basis_vector_bitmaps = [0b1 << i for i in range(num_basis_vectors)]
 
-        basis_vectors = [
+        self.vectors = [
             BasisVector(bitmap=bitmap, name=name)
             for bitmap, name in zip(basis_vector_bitmaps, self.basis_vector_names)
         ]
-        self.basis = Basis(basis_vectors)
+
+        self.blades = []
+        self.bitmap_to_index = dict()
+        for idx, basis_vector_set in enumerate(powerset(self.vectors)):
+            bitmap = or_many(bs.bitmap for bs in basis_vector_set)
+            name = get_blade_name(bs.name for bs in basis_vector_set)
+            grade = len(basis_vector_set)
+            self.blades.append(BasisBlade(idx, bitmap, name, grade))
+            self.bitmap_to_index[bitmap] = idx
 
     @property
     def num_basis_vectors(self):
-        return len(self.basis.vectors)
+        return len(self.vectors)
 
     @property
     def num_basis_blades(self):
-        return len(self.basis.blades)
+        return len(self.blades)
+
+    def e(self, *basis_vector_indices: int) -> BasisBlade:
+        bitmap = 0
+        for i in basis_vector_indices:
+            bitmap |= 0b1 << i
+        index = self.bitmap_to_index[bitmap]
+        return self.blades[index]
+
+    def t(self, blade: BasisBlade) -> torch.Tensor:
+        t = torch.zeros(self.num_basis_blades)
+        t[blade.idx] = 1
+        return t
 
     @property
     def grades(self):
-        return [b.grade for b in self.basis.blades]
+        return [b.grade for b in self.blades]
 
     def construct_gmt(self):
-        cayley = construct_gmt(basis_blades=self.basis.blades, signature=self.signature)
+        cayley = construct_gmt(basis_blades=self.blades, signature=self.signature)
         return cayley
 
 
