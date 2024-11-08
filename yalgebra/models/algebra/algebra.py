@@ -4,7 +4,7 @@ from functools import cached_property
 
 import torch
 
-from .metric import MultiplicationTable, ShortLexBasisBladeOrder, Blades
+from .metric import MultiplicationTable, ShortLexBasis, Blades
 
 
 def smooth_abs_sqrt(x: torch.Tensor, eps: float = 1e-16):
