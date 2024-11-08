@@ -26,7 +26,7 @@ def powerset(iterable: Iterable[T]) -> list[tuple[T, ...]]:
 
 
 def or_many(iterable: Iterable[int]) -> int:
-    return reduce(operator.or_, iterable, 0)
+    return reduce(operator.or_, iterable, 0)  # pyright: ignore[reportAny]
 
 
 def get_blade_name(basis_vector_names: Iterable[str], prefix: str = "e") -> str:
@@ -173,11 +173,7 @@ class ShortLexBasisBladeOrder:
         return Blades(index)
 
     def construct_gmt(self):
-        cayley = construct_gmt(
-            index_to_bitmap=self.index_to_bitmap,
-            bitmap_to_index=self.bitmap_to_index,
-            signature=self.signature,
-        )
+        cayley = construct_gmt(basis_blades=self.basis_blades, signature=self.signature)
         return cayley
 
 
