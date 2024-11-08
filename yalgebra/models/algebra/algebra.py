@@ -71,16 +71,10 @@ class Algebra:
 
     signature: list[int]
 
-    basis_blade_order: ShortLexBasisBladeOrder = field(init=False)
-    num_basis_vectors: int = postinitfield
-    grades: list[int] = postinitfield
-    num_basis_blades: int = postinitfield
+    basis: ShortLexBasis = field(init=False)
 
-    grade_to_slice: torch.Tensor = postinitfield
-
-    metric: torch.Tensor = postinitfield
-    subspaces: torch.Tensor = postinitfield
-    grade_selection: GradeSelection = postinitfield
+    # subspaces: torch.Tensor = postinitfield
+    grades: Grades = postinitfield
 
     basis_blade_grades: torch.Tensor = postinitfield
     even_grades: torch.Tensor = postinitfield
@@ -94,31 +88,17 @@ class Algebra:
         super().__init__()
 
         # Layout
-        self.basis_blade_order = ShortLexBasisBladeOrder(signature=self.signature)
-        self.num_basis_vectors = self.basis_blade_order.num_basis_vectors
-        # [0, 1, 2, ..., num_basis_vectors+1]
-        self.grades = list(range(self.num_basis_vectors + 1))
-        self.num_basis_blades = self.basis_blade_order.representation_length
+        self.basis = ShortLexBasis(signature=self.signature)
+        self.grades = Grades(self.basis.num_basis_vectors)
 
         # Tensors
-        self.metric = torch.as_tensor(self.signature)
-
-        # comb(n, k) = the number of ways we can select k basis vectors out of n
-        # e.g. [1,3,3,1]
-        self.subspaces = torch.tensor(
-            [math.comb(self.num_basis_vectors, g) for g in self.grades]
-        )
-
-        self.grade_selection = GradeSelection(
-            num_basis_blades=self.num_basis_blades, subspaces=self.subspaces
-        )
 
         # represents the grade of a basis blade, e.g. [0, 1, 1, 1, 2, 2, 2, 3] for Cl(3), meaning that c has grade 0, e1, e2, e3 has grade 1, e12, e23, e31 has grade 2, and e123 has grade3
-        self.basis_blade_grades = torch.tensor(self.basis_blade_order.grades)
+        self.basis_blade_grades = torch.tensor(self.basis.grades)
         self.even_grades = self.basis_blade_grades % 2 == 0
-        self.odd_grades = torch.logical_not(self.even_grades)
+        self.odd_grades = self.basis_blade_grades % 2 == 1
 
-        self.cayley = self.basis_blade_order.construct_gmt()
+        self.cayley = self.basis.construct_gmt()
 
     @cached_property
     def all_blades(self) -> Blades:
