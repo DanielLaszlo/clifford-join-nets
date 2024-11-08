@@ -15,14 +15,24 @@ postinitfield = field(init=False, repr=False)  # pyright: ignore[reportAny]
 
 
 @dataclass
-class GradeSelection:
-    num_basis_blades: int
-    subspaces: torch.Tensor  # e.g. [1,3,3,1]
+class Grades:
+    num_basis_vectors: int
+    num_basis_blades: int = postinitfield  # will be 2**num_basis_vectors
+    subspaces: torch.Tensor = postinitfield  # e.g. [1,3,3,1]
     grade_to_slice: torch.Tensor = postinitfield  # e.g. [0:1, 1:4, 4:7, 7:8]
     grade_to_blades: list[Blades] = postinitfield
     # grade_to_indices: List[torch.Tensor] = postinitfield
 
     def __post_init__(self):
+        grades = list(range(self.num_basis_vectors + 1))
+        self.num_basis_blades = 2**self.num_basis_vectors
+
+        # comb(n, k) = the number of ways we can select k basis vectors out of n
+        # e.g. [1,3,3,1]
+        self.subspaces = torch.tensor(
+            [math.comb(self.num_basis_vectors, g) for g in grades]
+        )
+
         # e.g. [1,4,7,8]
         ends = self.subspaces.cumsum(0)
         # e.g. [0,1,4,7]
