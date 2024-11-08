@@ -102,11 +102,11 @@ class Algebra:
 
     @cached_property
     def all_blades(self) -> Blades:
-        f = Blades(torch.arange(self.num_basis_blades))
+        f = Blades(torch.arange(self.basis.num_basis_blades))
         return f
 
     def example(self, batch_size: int, features: int):
-        return torch.ones(batch_size, features, self.num_basis_blades)
+        return torch.ones(batch_size, features, self.basis.num_basis_blades)
 
     def geometric_product(
         self,
@@ -129,7 +129,7 @@ class Algebra:
         # TODO: this feels quite wasteful, and super sparse...
         mv = torch.zeros(
             *tensor.shape[:-1],
-            self.num_basis_blades,
+            self.basis.num_basis_blades,
             device=tensor.device,
             dtype=tensor.dtype
         )
@@ -144,7 +144,7 @@ class Algebra:
         This is the number of subspaces in this algebra, i.e. [scalar, vector, bivector, trivector, ...]
         It's basically dim + 1 (+1 comes from the scalar part)
         """
-        return self.num_basis_vectors + 1
+        return self.basis.num_basis_vectors + 1
 
     @cached_property
     def alpha_signs(self):
@@ -218,11 +218,11 @@ class Algebra:
 
     def norms(self, mv: torch.Tensor, grades: list[int] | None = None):
         if grades is None:
-            grades = self.grades
+            grades = list(range(self.basis.num_basis_vectors + 1))
 
         norms: list[torch.Tensor] = []
         for grade in grades:
-            blades = self.grade_selection.blades(grade)
+            blades = self.grades.blades(grade)
             x = blades.select(mv)
             n = self.norm(x, blades=blades)
             norms.append(n)
@@ -236,7 +236,7 @@ if __name__ == "__main__":
     a = Algebra(signature=[1, 1, 1])
     ic(a)  # pyright: ignore[reportUnusedCallResult]
 
-    gs = GradeSelection(num_basis_blades=8, subspaces=torch.tensor([1, 3, 3, 1]))
+    gs = Grades(num_basis_vectors=3)
     ic(gs)  # pyright: ignore[reportUnusedCallResult]
 
     grade2slice = [gs.blades(i) for i in range(4)]
