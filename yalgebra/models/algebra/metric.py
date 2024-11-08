@@ -132,13 +132,6 @@ class ShortLexBasisBladeOrder:
     index_to_bitmap: torch.Tensor = field(init=False)
     bitmap_to_index: torch.Tensor = field(init=False)
 
-    # num_basis_vectors: int = field(init=False)
-    # num_basis_blades: int = field(init=False)
-    # index_to_bitmap: torch.Tensor = field(init=False)
-    # bitmap_to_index: torch.Tensor = field(init=False)
-    # index_to_name: list[str] = field(init=False)
-    # grades: torch.Tensor = field(init=False)
-
     def __post_init__(self):
         num_basis_vectors = len(self.signature)
         if self.basis_vector_names is None:
@@ -171,52 +164,6 @@ class ShortLexBasisBladeOrder:
         for bb in self.basis_blades:
             self.index_to_bitmap[bb.idx] = bb.bitmap
             self.bitmap_to_index[bb.bitmap] = bb.idx
-
-        # in a multivector each of the basis vectors are either active or inactive
-        # so this is the number of basis blades
-        # B: int = 2**self.num_basis_vectors
-        # self.num_basis_blades = B
-        #
-        # # e.g. [0, 1, 2, 4, 3, 5, 6, 7]
-        # self.index_to_bitmap = torch.empty(B, dtype=torch.int)
-        # # e.g. []
-        # self.bitmap_to_index = torch.empty(B, dtype=torch.int)
-        # # e.g. ['', '1', '2', '3', '12', '13', '23', '123']
-        # self.index_to_name = [""] * B
-        #
-        # # e.g. [0,   1,   1,   1,    2,    2,    2,    3  ]
-        # self.grades = torch.empty(B, dtype=torch.int)
-
-        # basis_vector
-        # basis_vectors = [
-        #     BasisVector(0b1 << i, self.basis_vector_names)
-        #     for i in range(self.num_basis_vectors)
-        # ]
-        #
-        # basis_blades = []
-        # basis_blade_grades = []
-        # for bvs in powerset(basis_vectors):
-        #     basis_blades.append(or_many(bvs))
-        #     basis_blade_grades.append(len(bvs))
-        #
-        # basis_blade_names = [
-        #     get_blade_name(bvn) for bvn in powerset(self.basis_vector_names)
-        # ]
-        #
-        # basis_blades = [
-        #     (or_many(bvs), len(bvs), get_blade_name(names))
-        #     for bvs, names in zip(
-        #         powerset(basis_vectors), powerset(self.basis_vector_names)
-        #     )
-        # ]
-        #
-        # for i, (basis_blade, grade, name) in enumerate(
-        #     zip(basis_blades, basis_blade_grades, basis_blade_names)
-        # ):
-        #     self.index_to_bitmap[i] = basis_blade
-        #     self.index_to_name[i] = name
-        #     self.grades[i] = grade
-        #     self.bitmap_to_index[basis_blade] = i
 
     def blade(self, basis_vector_indices: list[int]):
         bitmap = 0
@@ -340,7 +287,7 @@ class MultiplicationTable:
         return result
 
 
-def construct_gmt2(basis_blades: list[BasisBlade], signature: list[int]):
+def construct_gmt(basis_blades: list[BasisBlade], signature: list[int]):
     B = len(basis_blades)
 
     # e.g. [0, 1, 2, 4, 3, 5, 6, 7]
@@ -382,45 +329,6 @@ def construct_gmt2(basis_blades: list[BasisBlade], signature: list[int]):
     return MultiplicationTable(cayley)
 
 
-def construct_gmt(
-    index_to_bitmap: torch.Tensor, bitmap_to_index: torch.Tensor, signature: list[int]
-) -> MultiplicationTable:
-    D = len(index_to_bitmap)
-    operand_indices = torch.zeros((3, D, D), dtype=torch.int)
-
-    # use as small a type as possible to minimize type promotion
-    mult_table_vals = torch.zeros((D, D), dtype=torch.int)
-
-    blade_indices = list(range(D))
-    for i, j in product(blade_indices, blade_indices):
-        bitmap_i = index_to_bitmap[i]
-        bitmap_j = index_to_bitmap[j]
-
-        bitmap_v, sign = gmt_element(bitmap_i, bitmap_j, signature)
-        v = bitmap_to_index[bitmap_v]
-
-        operand_indices[:, i, j] = torch.tensor([i, v, j])
-        mult_table_vals[i, j] = sign
-
-    """
-    Example mult_table_vals for Cl(2)
-              1  e1  e2  e12
-       [  1 [ 1,  1,  1,  1],
-         e1 [ 1,  1,  1,  1],
-         e2 [ 1, -1,  1, -1],
-        e12 [ 1, -1,  1, -1] ]
-    """
-
-    mul_table = torch.sparse_coo_tensor(
-        indices=operand_indices.flatten(start_dim=1),
-        values=mult_table_vals.flatten(),
-        size=(D, D, D),
-    )
-    # NOTE: we have densified here, which is probably quite inefficient
-    cayley = mul_table.coalesce().to_dense().to(torch.float)
-    return MultiplicationTable(cayley)
-
-
 if __name__ == "__main__":
     from icecream import ic
 
@@ -432,9 +340,7 @@ if __name__ == "__main__":
     cayley = s.construct_gmt()
     ic(cayley)  # pyright: ignore[reportUnusedCallResult]
 
-    gmt = construct_gmt(s.index_to_bitmap, s.bitmap_to_index, signature)
-    gmt2 = construct_gmt2(s.basis_blades, signature)
-    ic((gmt.cayley == gmt2.cayley).all())  # pyright: ignore[reportUnusedCallResult]
+    gmt = construct_gmt(s.basis_blades, signature)
 
     ic(s)  # pyright: ignore[reportUnusedCallResult]
 
