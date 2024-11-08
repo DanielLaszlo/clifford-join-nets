@@ -29,8 +29,13 @@ def or_many(iterable: Iterable[int]) -> int:
     return reduce(operator.or_, iterable, 0)
 
 
-def get_blade_name(basis_vector_names: tuple[str, ...]) -> str:
-    return "e" + "".join(basis_vector_names)
+def get_blade_name(basis_vector_names: Iterable[str], prefix: str = "e") -> str:
+    merged = "".join(basis_vector_names)
+    if merged:
+        blade_name = prefix + merged
+    else:
+        blade_name = ""
+    return blade_name
 
 
 def print_multivector(mv: torch.Tensor, blade_names: list[str]):
