@@ -100,6 +100,7 @@ class BasisBlade:
     grade: int = field(repr=False)
 
 
+
 @dataclass
 class ShortLexBasis:
     """
@@ -127,7 +128,7 @@ class ShortLexBasis:
     bitmap_to_index = [0, 1, 2, 4, 3, 5, 6, 7]
     """
 
-    signature: list[int]
+    signature: list[int] = field(repr=False)
     basis_vector_names: list[str] | None = field(default=None, repr=False)
 
     vectors: list[BasisVector] = field(init=False)
