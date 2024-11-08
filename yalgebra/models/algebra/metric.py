@@ -124,45 +124,99 @@ class ShortLexBasisBladeOrder:
     """
 
     signature: list[int]
-    basis_vector_names: list[str] = field(default_factory=list)
-    num_basis_vectors: int = field(init=False)
+    basis_vector_names: list[str] | None = field(default=None, repr=False)
+
+    basis_vectors: list[BasisVector] = field(init=False)
+    basis_blades: list[BasisBlade] = field(init=False)
+
     index_to_bitmap: torch.Tensor = field(init=False)
-    index_to_name: list[str] = field(init=False)
     bitmap_to_index: torch.Tensor = field(init=False)
-    grades: torch.Tensor = field(init=False)
-    representation_length: int = field(init=False)
+
+    # num_basis_vectors: int = field(init=False)
+    # num_basis_blades: int = field(init=False)
+    # index_to_bitmap: torch.Tensor = field(init=False)
+    # bitmap_to_index: torch.Tensor = field(init=False)
+    # index_to_name: list[str] = field(init=False)
+    # grades: torch.Tensor = field(init=False)
 
     def __post_init__(self):
-        self.num_basis_vectors = len(self.signature)
-
-        if len(self.basis_vector_names) != self.num_basis_vectors:
+        num_basis_vectors = len(self.signature)
+        if self.basis_vector_names is None:
             # e.g. ['1', '2', '3']
-            self.basis_vector_names = [f"{i+1}" for i in range(self.num_basis_vectors)]
+            self.basis_vector_names = [f"{i+1}" for i in range(num_basis_vectors)]
+
+        assert len(self.signature) == len(
+            self.basis_vector_names
+        ), f"signature and basis_vector_names should have the same len, got {len(self.signature)} and {len(self.basis_vector_names)}"
+
+        basis_vector_bitmaps = [0b1 << i for i in range(num_basis_vectors)]
+
+        self.basis_vectors = [
+            BasisVector(bitmap=bitmap, name=name)
+            for bitmap, name in zip(basis_vector_bitmaps, self.basis_vector_names)
+        ]
+
+        self.basis_blades = []
+        for idx, basis_vector_set in enumerate(powerset(self.basis_vectors)):
+            bitmap = or_many(bs.bitmap for bs in basis_vector_set)
+            name = get_blade_name(bs.name for bs in basis_vector_set)
+            grade = len(basis_vector_set)
+            self.basis_blades.append(BasisBlade(idx, bitmap, name, grade))
+
+        B = len(self.basis_blades)
+
+        # e.g. [0, 1, 2, 4, 3, 5, 6, 7]
+        self.index_to_bitmap = torch.empty(B, dtype=torch.int)
+        self.bitmap_to_index = torch.empty(B, dtype=torch.int)
+        for bb in self.basis_blades:
+            self.index_to_bitmap[bb.idx] = bb.bitmap
+            self.bitmap_to_index[bb.bitmap] = bb.idx
 
         # in a multivector each of the basis vectors are either active or inactive
         # so this is the number of basis blades
-        B: int = 2**self.num_basis_vectors
-        self.index_to_bitmap = torch.empty(
-            B, dtype=torch.int
-        )  # e.g. [0, 1, 2, 4, 3, 5, 6, 7]
-        self.index_to_name = [""] * B
-        self.grades = torch.empty(B, dtype=torch.int)
-        self.bitmap_to_index = torch.empty(B, dtype=torch.int)
-        self.representation_length = B
+        # B: int = 2**self.num_basis_vectors
+        # self.num_basis_blades = B
+        #
+        # # e.g. [0, 1, 2, 4, 3, 5, 6, 7]
+        # self.index_to_bitmap = torch.empty(B, dtype=torch.int)
+        # # e.g. []
+        # self.bitmap_to_index = torch.empty(B, dtype=torch.int)
+        # # e.g. ['', '1', '2', '3', '12', '13', '23', '123']
+        # self.index_to_name = [""] * B
+        #
+        # # e.g. [0,   1,   1,   1,    2,    2,    2,    3  ]
+        # self.grades = torch.empty(B, dtype=torch.int)
 
-        basis_vectors = [0b1 << i for i in range(self.num_basis_vectors)]
-        basis_elements = [
-            (or_many(bvs), len(bvs), get_blade_name(names))
-            for bvs, names in zip(
-                powerset(basis_vectors), powerset(self.basis_vector_names)
-            )
-        ]
-
-        for i, (basis_element, grade, name) in enumerate(basis_elements):
-            self.index_to_bitmap[i] = basis_element
-            self.index_to_name[i] = name
-            self.grades[i] = grade
-            self.bitmap_to_index[basis_element] = i
+        # basis_vector
+        # basis_vectors = [
+        #     BasisVector(0b1 << i, self.basis_vector_names)
+        #     for i in range(self.num_basis_vectors)
+        # ]
+        #
+        # basis_blades = []
+        # basis_blade_grades = []
+        # for bvs in powerset(basis_vectors):
+        #     basis_blades.append(or_many(bvs))
+        #     basis_blade_grades.append(len(bvs))
+        #
+        # basis_blade_names = [
+        #     get_blade_name(bvn) for bvn in powerset(self.basis_vector_names)
+        # ]
+        #
+        # basis_blades = [
+        #     (or_many(bvs), len(bvs), get_blade_name(names))
+        #     for bvs, names in zip(
+        #         powerset(basis_vectors), powerset(self.basis_vector_names)
+        #     )
+        # ]
+        #
+        # for i, (basis_blade, grade, name) in enumerate(
+        #     zip(basis_blades, basis_blade_grades, basis_blade_names)
+        # ):
+        #     self.index_to_bitmap[i] = basis_blade
+        #     self.index_to_name[i] = name
+        #     self.grades[i] = grade
+        #     self.bitmap_to_index[basis_blade] = i
 
     def blade(self, basis_vector_indices: list[int]):
         bitmap = 0
