@@ -1,7 +1,8 @@
+import math
+import re
 from typing import NamedTuple, TypeVar
 from collections.abc import Iterable
 from itertools import product, chain, combinations
-import re
 
 from dataclasses import dataclass, field
 from functools import reduce
@@ -134,6 +135,11 @@ class ShortLexBasis:
     blades: list[BasisBlade] = field(init=False)
     bitmap_to_index: dict[int, int] = field(init=False, repr=False)
 
+    subspaces: torch.Tensor = field(init=False)  # e.g. [1,3,3,1]
+
+    grade_to_slice: torch.Tensor = field(init=False, repr=False)
+    grade_to_blades: list[Blades] = field(init=False, repr=False)
+
     def __post_init__(self):
         num_basis_vectors = len(self.signature)
         if self.basis_vector_names is None:
@@ -159,6 +165,44 @@ class ShortLexBasis:
             grade = len(basis_vector_set)
             self.blades.append(BasisBlade(idx, bitmap, name, grade))
             self.bitmap_to_index[bitmap] = idx
+
+        # comb(n, k) = the number of ways we can select k basis vectors out of n
+        # e.g. comb(3, [0,1,2,3]) = [1,3,3,1]
+        possible_grades = list(range(self.num_basis_vectors + 1))
+        self.subspaces = torch.tensor(
+            [math.comb(self.num_basis_vectors, g) for g in possible_grades]
+        )
+
+        # e.g. [1,4,7,8]
+        ends = self.subspaces.cumsum(0)
+        # e.g. [0,1,4,7]
+        starts = torch.zeros_like(ends)
+        starts[1:] = ends[:-1]
+        # e.g. tensor([[0, 1],
+        #              [1, 4],
+        #              [4, 7],
+        #              [7, 8]])
+        self.grade_to_slice = torch.stack([starts, ends], dim=1)
+        self.grade_to_blades = [
+            Blades(torch.arange(start.item(), end.item()))
+            for start, end in self.grade_to_slice
+        ]
+
+    def expand_grades_to_blades(self, mv: torch.Tensor):
+        """
+        expands the grade level tensor into a full blade level one
+        by repeating the grade level entries, so they fill up the corresponding blades' slots
+        """
+        expanded = torch.repeat_interleave(mv, self.subspaces, dim=-1)
+        return expanded
+
+    def blades_of_grade(self, grade: int) -> Blades:
+        b = self.grade_to_blades[grade]
+        return b
+
+    def fn(self, mv: torch.Tensor):
+        e = torch.repeat_interleave(mv, self.subspaces, dim=-1)
+        return e
 
     @property
     def num_basis_vectors(self):

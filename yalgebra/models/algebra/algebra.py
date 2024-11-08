@@ -1,4 +1,3 @@
-import math
 from dataclasses import dataclass, field
 from functools import cached_property
 
@@ -15,55 +14,6 @@ postinitfield = field(init=False, repr=False)  # pyright: ignore[reportAny]
 
 
 @dataclass
-class Grades:
-    num_basis_vectors: int
-    num_basis_blades: int = postinitfield  # will be 2**num_basis_vectors
-    subspaces: torch.Tensor = postinitfield  # e.g. [1,3,3,1]
-    grade_to_slice: torch.Tensor = postinitfield  # e.g. [0:1, 1:4, 4:7, 7:8]
-    grade_to_blades: list[Blades] = postinitfield
-    # grade_to_indices: List[torch.Tensor] = postinitfield
-
-    def __post_init__(self):
-        grades = list(range(self.num_basis_vectors + 1))
-        self.num_basis_blades = 2**self.num_basis_vectors
-
-        # comb(n, k) = the number of ways we can select k basis vectors out of n
-        # e.g. [1,3,3,1]
-        self.subspaces = torch.tensor(
-            [math.comb(self.num_basis_vectors, g) for g in grades]
-        )
-
-        # e.g. [1,4,7,8]
-        ends = self.subspaces.cumsum(0)
-        # e.g. [0,1,4,7]
-        starts = torch.zeros_like(ends)
-        starts[1:] = ends[:-1]
-        # e.g. tensor([[0, 1],
-        #              [1, 4],
-        #              [4, 7],
-        #              [7, 8]])
-        self.grade_to_slice = torch.stack([starts, ends], dim=1)
-        self.grade_to_blades = [
-            Blades(torch.arange(start.item(), end.item()))
-            for start, end in self.grade_to_slice
-        ]
-        # indices = torch.arange(self.num_basis_blades)
-        # self.grade_to_indices = [indices[s[0] : s[1]] for s in self.grade_to_slice]
-
-    def expand(self, mv: torch.Tensor):
-        """
-        expands the grade level tensor into a full blade level one
-        by repeating the grade level entries, so they fill up the corresponding blades' slots
-        """
-        expanded = torch.repeat_interleave(mv, self.subspaces, dim=-1)
-        return expanded
-
-    def blades(self, grade: int) -> Blades:
-        b = self.grade_to_blades[grade]
-        return b
-
-
-@dataclass
 class Algebra:
     """
     signature describes what the basis vectors square to
@@ -72,9 +22,6 @@ class Algebra:
     signature: list[int]
 
     basis: ShortLexBasis = field(init=False)
-
-    # subspaces: torch.Tensor = postinitfield
-    grades: Grades = postinitfield
 
     basis_blade_grades: torch.Tensor = postinitfield
     even_grades: torch.Tensor = postinitfield
@@ -89,7 +36,6 @@ class Algebra:
 
         # Layout
         self.basis = ShortLexBasis(signature=self.signature)
-        self.grades = Grades(self.basis.num_basis_vectors)
 
         # Tensors
 
@@ -222,7 +168,7 @@ class Algebra:
 
         norms: list[torch.Tensor] = []
         for grade in grades:
-            blades = self.grades.blades(grade)
+            blades = self.basis.blades_of_grade(grade)
             x = blades.select(mv)
             n = self.norm(x, blades=blades)
             norms.append(n)
@@ -236,10 +182,10 @@ if __name__ == "__main__":
     a = Algebra(signature=[1, 1, 1])
     ic(a)  # pyright: ignore[reportUnusedCallResult]
 
-    gs = Grades(num_basis_vectors=3)
+    gs = a.basis
     ic(gs)  # pyright: ignore[reportUnusedCallResult]
 
-    grade2slice = [gs.blades(i) for i in range(4)]
+    grade2slice = [gs.blades_of_grade(i) for i in range(4)]
     ic(grade2slice)  # pyright: ignore[reportUnusedCallResult]
 
     x = torch.randn(2, 8)
