@@ -100,6 +100,40 @@ class BasisBlade:
 
 
 @dataclass
+class Basis:
+    vectors: list[BasisVector]
+
+    blades: list[BasisBlade] = field(init=False)
+    bitmap_to_index: dict[int, int] = field(init=False, repr=False)
+
+    def __post_init__(self):
+        self.blades = []
+        self.bitmap_to_index = dict()
+        for idx, basis_vector_set in enumerate(powerset(self.vectors)):
+            bitmap = or_many(bs.bitmap for bs in basis_vector_set)
+            name = get_blade_name(bs.name for bs in basis_vector_set)
+            grade = len(basis_vector_set)
+            self.blades.append(BasisBlade(idx, bitmap, name, grade))
+            self.bitmap_to_index[bitmap] = idx
+
+    @property
+    def num_basis_blades(self):
+        return len(self.blades)
+
+    def e(self, *basis_vector_indices: int) -> BasisBlade:
+        bitmap = 0
+        for i in basis_vector_indices:
+            bitmap |= 0b1 << i
+        index = self.bitmap_to_index[bitmap]
+        return self.blades[index]
+
+    def t(self, blade: BasisBlade) -> torch.Tensor:
+        t = torch.zeros(self.num_basis_blades)
+        t[blade.idx] = 1
+        return t
+
+
+@dataclass
 class ShortLexBasisBladeOrder:
     """
     basis elements are represented as bitmaps
@@ -126,11 +160,7 @@ class ShortLexBasisBladeOrder:
     signature: list[int]
     basis_vector_names: list[str] | None = field(default=None, repr=False)
 
-    basis_vectors: list[BasisVector] = field(init=False)
-    basis_blades: list[BasisBlade] = field(init=False)
-
-    index_to_bitmap: torch.Tensor = field(init=False)
-    bitmap_to_index: torch.Tensor = field(init=False)
+    basis: Basis = field(init=False)
 
     def __post_init__(self):
         num_basis_vectors = len(self.signature)
@@ -144,36 +174,26 @@ class ShortLexBasisBladeOrder:
 
         basis_vector_bitmaps = [0b1 << i for i in range(num_basis_vectors)]
 
-        self.basis_vectors = [
+        basis_vectors = [
             BasisVector(bitmap=bitmap, name=name)
             for bitmap, name in zip(basis_vector_bitmaps, self.basis_vector_names)
         ]
+        self.basis = Basis(basis_vectors)
 
-        self.basis_blades = []
-        for idx, basis_vector_set in enumerate(powerset(self.basis_vectors)):
-            bitmap = or_many(bs.bitmap for bs in basis_vector_set)
-            name = get_blade_name(bs.name for bs in basis_vector_set)
-            grade = len(basis_vector_set)
-            self.basis_blades.append(BasisBlade(idx, bitmap, name, grade))
+    @property
+    def num_basis_vectors(self):
+        return len(self.basis.vectors)
 
-        B = len(self.basis_blades)
+    @property
+    def num_basis_blades(self):
+        return len(self.basis.blades)
 
-        # e.g. [0, 1, 2, 4, 3, 5, 6, 7]
-        self.index_to_bitmap = torch.empty(B, dtype=torch.int)
-        self.bitmap_to_index = torch.empty(B, dtype=torch.int)
-        for bb in self.basis_blades:
-            self.index_to_bitmap[bb.idx] = bb.bitmap
-            self.bitmap_to_index[bb.bitmap] = bb.idx
-
-    def blade(self, basis_vector_indices: list[int]):
-        bitmap = 0
-        for i in basis_vector_indices:
-            bitmap |= 1 << i
-        index = self.bitmap_to_index[bitmap]
-        return Blades(index)
+    @property
+    def grades(self):
+        return [b.grade for b in self.basis.blades]
 
     def construct_gmt(self):
-        cayley = construct_gmt(basis_blades=self.basis_blades, signature=self.signature)
+        cayley = construct_gmt(basis_blades=self.basis.blades, signature=self.signature)
         return cayley
 
 
@@ -283,7 +303,9 @@ class MultiplicationTable:
         return result
 
 
-def construct_gmt(basis_blades: list[BasisBlade], signature: list[int]):
+def construct_gmt(
+    basis_blades: list[BasisBlade], signature: list[int]
+) -> MultiplicationTable:
     B = len(basis_blades)
 
     # e.g. [0, 1, 2, 4, 3, 5, 6, 7]
@@ -328,17 +350,25 @@ def construct_gmt(basis_blades: list[BasisBlade], signature: list[int]):
 if __name__ == "__main__":
     from icecream import ic
 
-    signature = [1, 1, 1, 0]
+    signature = [0, 1, 1]
 
-    s = ShortLexBasisBladeOrder(signature)
+    s = ShortLexBasisBladeOrder(signature, ["0", "1", "2"])
     ic(s)  # pyright: ignore[reportUnusedCallResult]
 
     cayley = s.construct_gmt()
-    ic(cayley)  # pyright: ignore[reportUnusedCallResult]
 
-    gmt = construct_gmt(s.basis_blades, signature)
+    gmt = construct_gmt(s.basis.blades, signature)
 
-    ic(s)  # pyright: ignore[reportUnusedCallResult]
+    b = s.basis
+    e1 = b.e(1)
+    e12 = b.e(1, 2)
+    e2 = b.e(2)
+
+    ic(e1, b.t(e1))  # pyright: ignore[reportUnusedCallResult]
+    ic(e12, b.t(e12))  # pyright: ignore[reportUnusedCallResult]
+    m = gmt.multiply(b.t(e1), b.t(e12))
+    ic(m)  # pyright: ignore[reportUnusedCallResult]
+    ic(b.t(e2))  # pyright: ignore[reportUnusedCallResult]
 
     # e1e2(e3e1)e2 = -e1e2e1(e3e2) = --e1(e2e1)e2e3 = ---e1e1e2e2e3
     assert canonical_reordering_sign(0b111, 0b011, [1, 1, 1]) == -1
