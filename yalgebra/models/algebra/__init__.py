@@ -1,4 +1,4 @@
-from .metric import ShortLexBasisBladeOrder
+from .metric import ShortLexBasis
 from .algebra import Algebra
 
-__all__ = ["Algebra", "ShortLexBasisBladeOrder"]
+__all__ = ["Algebra", "ShortLexBasis"]
