@@ -50,6 +50,14 @@ class Grades:
         # indices = torch.arange(self.num_basis_blades)
         # self.grade_to_indices = [indices[s[0] : s[1]] for s in self.grade_to_slice]
 
+    def expand(self, mv: torch.Tensor):
+        """
+        expands the grade level tensor into a full blade level one
+        by repeating the grade level entries, so they fill up the corresponding blades' slots
+        """
+        expanded = torch.repeat_interleave(mv, self.subspaces, dim=-1)
+        return expanded
+
     def blades(self, grade: int) -> Blades:
         b = self.grade_to_blades[grade]
         return b
