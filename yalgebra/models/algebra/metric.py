@@ -340,21 +340,58 @@ class MultiplicationTable:
         return result
 
 
+def construct_gmt2(basis_blades: list[BasisBlade], signature: list[int]):
+    B = len(basis_blades)
+
+    # e.g. [0, 1, 2, 4, 3, 5, 6, 7]
+    index_to_bitmap = torch.empty(B, dtype=torch.int)
+    bitmap_to_index = torch.empty(B, dtype=torch.int)
+    for bb in basis_blades:
+        index_to_bitmap[bb.idx] = bb.bitmap
+        bitmap_to_index[bb.bitmap] = bb.idx
+
+    # each of the B blades multiplied by each of the B blades will yield another
+    # blade, that can be described by a triplet in the multiplication table (i,j,k)
+    operand_indices = torch.zeros((3, B, B), dtype=torch.int)
+    mult_table_vals = torch.zeros((B, B), dtype=torch.float)
+
+    blade_indices = list(range(B))
+    for i, j in product(blade_indices, blade_indices):
+        bitmap_i, bitmap_j = index_to_bitmap[i], index_to_bitmap[j]
+        bitmap_v, sign = gmt_element(int(bitmap_i), int(bitmap_j), signature)
+        v = bitmap_to_index[bitmap_v]
+        operand_indices[:, i, j] = torch.tensor([i, v, j])
+        mult_table_vals[i, j] = sign
+
+    """
+    Example mult_table_vals for Cl(2)
+              1  e1  e2  e12
+       [  1 [ 1,  1,  1,  1],
+         e1 [ 1,  1,  1,  1],
+         e2 [ 1, -1,  1, -1],
+        e12 [ 1, -1,  1, -1] ]
+    """
+
+    mul_table = torch.sparse_coo_tensor(
+        indices=operand_indices.flatten(start_dim=1),
+        values=mult_table_vals.flatten(),
+        size=(B, B, B),
+    )
+    # NOTE: we have densified here, which is probably quite inefficient
+    cayley = mul_table.coalesce().to_dense()
+    return MultiplicationTable(cayley)
+
+
 def construct_gmt(
     index_to_bitmap: torch.Tensor, bitmap_to_index: torch.Tensor, signature: list[int]
 ) -> MultiplicationTable:
-    """
-    NOTE:
-    """
-    n = len(index_to_bitmap)
-    operand_indices = torch.zeros((3, n, n), dtype=torch.int)
+    D = len(index_to_bitmap)
+    operand_indices = torch.zeros((3, D, D), dtype=torch.int)
 
     # use as small a type as possible to minimize type promotion
-    mult_table_vals = torch.zeros(
-        (n, n), dtype=torch.int
-    )  # WARN: is this torch.int correct here
+    mult_table_vals = torch.zeros((D, D), dtype=torch.int)
 
-    blade_indices = list(range(n))
+    blade_indices = list(range(D))
     for i, j in product(blade_indices, blade_indices):
         bitmap_i = index_to_bitmap[i]
         bitmap_j = index_to_bitmap[j]
@@ -377,7 +414,7 @@ def construct_gmt(
     mul_table = torch.sparse_coo_tensor(
         indices=operand_indices.flatten(start_dim=1),
         values=mult_table_vals.flatten(),
-        size=(n, n, n),
+        size=(D, D, D),
     )
     # NOTE: we have densified here, which is probably quite inefficient
     cayley = mul_table.coalesce().to_dense().to(torch.float)
@@ -387,17 +424,19 @@ def construct_gmt(
 if __name__ == "__main__":
     from icecream import ic
 
-    signature = [1, 1]
+    signature = [1, 1, 1, 0]
 
     s = ShortLexBasisBladeOrder(signature)
-    _ = ic(s)
+    ic(s)  # pyright: ignore[reportUnusedCallResult]
 
     cayley = s.construct_gmt()
-    ic(cayley)
+    ic(cayley)  # pyright: ignore[reportUnusedCallResult]
 
     gmt = construct_gmt(s.index_to_bitmap, s.bitmap_to_index, signature)
+    gmt2 = construct_gmt2(s.basis_blades, signature)
+    ic((gmt.cayley == gmt2.cayley).all())  # pyright: ignore[reportUnusedCallResult]
 
-    ic(s)
+    ic(s)  # pyright: ignore[reportUnusedCallResult]
 
     # e1e2(e3e1)e2 = -e1e2e1(e3e2) = --e1(e2e1)e2e3 = ---e1e1e2e2e3
     assert canonical_reordering_sign(0b111, 0b011, [1, 1, 1]) == -1
