@@ -175,9 +175,9 @@ class Algebra:
         s = smooth_abs_sqrt(q)
         return s
 
-    def norms(self, mv: torch.Tensor, grades: list[int] | None = None):
+    def norms(self, mv: torch.Tensor, grades: list[int] | None = None) -> list[torch.Tensor]:
         if grades is None:
-            grades = list(range(self.basis.num_basis_vectors + 1))
+            grades = self.basis.unique_grades
 
         norms: list[torch.Tensor] = []
         for grade in grades:
@@ -186,7 +186,7 @@ class Algebra:
             n = self.norm(x, blades=blades)
             norms.append(n)
 
-        return torch.cat(norms, dim=-1)
+        return norms
 
 
 if __name__ == "__main__":
