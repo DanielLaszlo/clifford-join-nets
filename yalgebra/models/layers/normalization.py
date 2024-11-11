@@ -29,10 +29,10 @@ class NormalizationLayer(nn.Module):
         """
 
         norms = self.algebra.norms(x)
+        norms = torch.cat(norms, dim=-1)
         s_a = torch.sigmoid(self.a)
         norms = 1 + s_a * (norms - 1)  # NOTE: Interpolates between 1 and the norm
-        # TODO: Make this into an operation?
-        norms = norms.repeat_interleave(self.algebra.subspaces, dim=-1)
+        norms = self.algebra.basis.expand_grades_to_blades(norms)
         normalized = x / (norms + EPS)
 
         return normalized
