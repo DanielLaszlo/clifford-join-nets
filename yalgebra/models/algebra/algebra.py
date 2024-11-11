@@ -40,7 +40,7 @@ class Algebra:
         # Tensors
 
         # represents the grade of a basis blade, e.g. [0, 1, 1, 1, 2, 2, 2, 3] for Cl(3), meaning that c has grade 0, e1, e2, e3 has grade 1, e12, e23, e31 has grade 2, and e123 has grade3
-        self.basis_blade_grades = torch.tensor(self.basis.grades)
+        self.basis_blade_grades = torch.tensor(self.basis.blade_grades)
         self.even_grades = self.basis_blade_grades % 2 == 0
         self.odd_grades = self.basis_blade_grades % 2 == 1
 
