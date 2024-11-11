@@ -155,6 +155,19 @@ class Algebra:
         r = self.b(mv, mv, blade_pair)
         return r
 
+    def qs(self, mv: torch.Tensor, grades: list[int] | None = None) -> list[torch.Tensor]:
+        if grades is None:
+            grades = self.basis.unique_grades
+
+        qs: list[torch.Tensor] = []
+        for grade in grades:
+            blades = self.basis.blades_of_grade(grade)
+            x = blades.select(mv)
+            q = self.q(x, blades=blades)
+            qs.append(q)
+        return qs
+
+
     def norm(self, mv: torch.Tensor, blades: Blades | None = None):
         if blades is None:
             blades = self.all_blades
