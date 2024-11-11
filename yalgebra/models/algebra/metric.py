@@ -100,7 +100,6 @@ class BasisBlade:
     grade: int = field(repr=False)
 
 
-
 @dataclass
 class ShortLexBasis:
     """
@@ -129,13 +128,15 @@ class ShortLexBasis:
     """
 
     signature: list[int] = field(repr=False)
+
     basis_vector_names: list[str] | None = field(default=None, repr=False)
 
     vectors: list[BasisVector] = field(init=False)
-
     blades: list[BasisBlade] = field(init=False)
+
     bitmap_to_index: dict[int, int] = field(init=False, repr=False)
 
+    unique_grades: list[int] = field(init=False, repr=False)
     subspaces: torch.Tensor = field(init=False)  # e.g. [1,3,3,1]
 
     grade_to_slice: torch.Tensor = field(init=False, repr=False)
@@ -169,9 +170,9 @@ class ShortLexBasis:
 
         # comb(n, k) = the number of ways we can select k basis vectors out of n
         # e.g. comb(3, [0,1,2,3]) = [1,3,3,1]
-        possible_grades = list(range(self.num_basis_vectors + 1))
+        self.unique_grades = list(range(self.num_basis_vectors + 1))
         self.subspaces = torch.tensor(
-            [math.comb(self.num_basis_vectors, g) for g in possible_grades]
+            [math.comb(self.num_basis_vectors, g) for g in self.unique_grades]
         )
 
         # e.g. [1,4,7,8]
@@ -226,7 +227,7 @@ class ShortLexBasis:
         return t
 
     @property
-    def grades(self):
+    def blade_grades(self):
         return [b.grade for b in self.blades]
 
     def construct_gmt(self):
