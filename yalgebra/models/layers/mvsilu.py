@@ -1,0 +1,53 @@
+from dataclasses import dataclass, field
+from enum import Enum
+from typing import override
+import torch
+
+from torch import nn
+
+from yalgebra.models.algebra.algebra import Algebra
+
+
+class Invariant(Enum):
+    NORM = "norm"
+    MAG2 = "mag2"
+
+
+@dataclass
+class MVSiLU(nn.Module):
+    algebra: Algebra
+    channels: int
+
+    invariant: Invariant = Invariant.NORM
+
+    a: nn.Parameter = field(init=False)
+    b: nn.Parameter = field(init=False)
+
+    def __post_init__(self):
+        super().__init__()
+
+        self.a = nn.Parameter(torch.ones(1, self.channels, self.algebra.n_subspaces))
+        self.b = nn.Parameter(torch.zeros(1, self.channels, self.algebra.n_subspaces))
+
+    def _norms_except_scalar(self, mv: torch.Tensor):
+        return self.algebra.norms(mv, grades=self.algebra.basis.unique_grades[1:])
+
+    def _mag2s_except_scalar(self, mv: torch.Tensor):
+        return self.algebra.qs(mv, grades=self.algebra.basis.unique_grades[1:])
+
+    @override
+    def forward(self, mv: torch.Tensor):
+        if self.invariant == Invariant.NORM:
+            norms = self._norms_except_scalar(mv)
+        elif self.invariant == Invariant.MAG2:
+            norms = self._mag2s_except_scalar(mv)
+        else:
+            raise ValueError(f"Invalid invariant: {self.invariant}")
+
+        scalar = mv[..., :1]
+        norms = torch.cat([scalar, *norms], dim=-1)
+
+        scaled = self.a * norms + self.b
+        scaled_mv = self.algebra.basis.expand_grades_to_blades(scaled)
+        y = mv * torch.sigmoid(scaled_mv)
+        return y
