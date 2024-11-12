@@ -10,7 +10,7 @@ from torch import nn
 
 @dataclass
 class MVLinear(nn.Module):
-    algebra: Algebra
+    algebra: Algebra = field(repr=False)
     in_features: int
     out_features: int
 
@@ -48,7 +48,7 @@ class MVLinear(nn.Module):
             _ = torch.nn.init.zeros_(self.bias)
 
     @override
-    def forward(self, x: torch.Tensor):
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
         """
         x: (B,I,M) Batch,InFeatures,M
         w: (  I,O,[S]) InFeatures,Out Features,[Subspaces]

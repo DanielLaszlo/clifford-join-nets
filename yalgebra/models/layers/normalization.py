@@ -11,9 +11,10 @@ EPS = 1e-6
 
 @dataclass
 class NormalizationLayer(nn.Module):
-    algebra: Algebra
+    algebra: Algebra = field(repr=False)
     in_features: int
-    init: float = 0.0
+    init: float = field(default=0.0, repr=False)
+
     a: nn.Parameter = field(init=False)
 
     def __post_init__(self):
