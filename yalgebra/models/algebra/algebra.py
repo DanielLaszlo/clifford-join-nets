@@ -29,7 +29,7 @@ class Algebra:
 
     cayley: MultiplicationTable = postinitfield
 
-    signs: torch.Tensor = torch.tensor([1, -1])
+    signs: torch.Tensor = postinitfield
 
     def __post_init__(self):
         super().__init__()
@@ -45,6 +45,7 @@ class Algebra:
         self.odd_grades = self.basis_blade_grades % 2 == 1
 
         self.cayley = self.basis.construct_gmt()
+        self.signs = torch.tensor([1, -1])
 
     @cached_property
     def all_blades(self) -> Blades:
