@@ -1,5 +1,6 @@
 from dataclasses import dataclass, field
 from functools import cached_property
+from itertools import product
 
 import torch
 
@@ -70,6 +71,28 @@ class Algebra:
         p = cayley.multiply(a, b)
 
         return p
+
+    @cached_property
+    def geometric_product_paths(self):
+        """
+        This property collects the grade-interdependence, when multiplying two multivectors i.e. what grades does the resulting multivector have, if the multiplicands have a given grade.
+        Multiplying two multivectors of different grades will produce a new multivector, that will consist of parts with different grades.
+         We would like to store what kind of paths yield a non-zero result, so that we can parameterize these.
+
+        """
+        grade2blades = [self.basis.blades_of_grade(g) for g in self.basis.unique_grades]
+
+        paths = torch.zeros(
+            (self.n_subspaces, self.n_subspaces, self.n_subspaces), dtype=torch.bool
+        )
+
+        indices = list(range(len(grade2blades)))
+        for i, j, k in product(indices, indices, indices):
+            l, o, r = grade2blades[i], grade2blades[j], grade2blades[k]
+            subtable = self.cayley.subtable(l, o, r)
+            paths[i, j, k] = subtable.has_nonzero()
+
+        return paths
 
     def embed(self, tensor: torch.Tensor, blade: Blades):
         """ """
