@@ -156,7 +156,9 @@ class Algebra:
         r = self.b(mv, mv, blade_pair)
         return r
 
-    def qs(self, mv: torch.Tensor, grades: list[int] | None = None) -> list[torch.Tensor]:
+    def qs(
+        self, mv: torch.Tensor, grades: list[int] | None = None
+    ) -> list[torch.Tensor]:
         if grades is None:
             grades = self.basis.unique_grades
 
@@ -168,7 +170,6 @@ class Algebra:
             qs.append(q)
         return qs
 
-
     def norm(self, mv: torch.Tensor, blades: Blades | None = None):
         if blades is None:
             blades = self.all_blades
@@ -176,7 +177,9 @@ class Algebra:
         s = smooth_abs_sqrt(q)
         return s
 
-    def norms(self, mv: torch.Tensor, grades: list[int] | None = None) -> list[torch.Tensor]:
+    def norms(
+        self, mv: torch.Tensor, grades: list[int] | None = None
+    ) -> list[torch.Tensor]:
         if grades is None:
             grades = self.basis.unique_grades
 
