@@ -190,12 +190,14 @@ class ShortLexBasis:
             for start, end in self.grade_to_slice
         ]
 
-    def expand_grades_to_blades(self, mv: torch.Tensor):
+    def expand_grades_to_blades(self, mv: torch.Tensor, dims: tuple[int, ...] = (-1,)):
         """
-        expands the grade level tensor into a full blade level one
+        expands the grade level tensor into a full blade level one along the specified dims
         by repeating the grade level entries, so they fill up the corresponding blades' slots
         """
-        expanded = torch.repeat_interleave(mv, self.subspaces, dim=-1)
+        expanded = mv
+        for dim in dims:
+            expanded = expanded.repeat_interleave(self.subspaces, dim=dim)
         return expanded
 
     def blades_of_grade(self, grade: int) -> Blades:
