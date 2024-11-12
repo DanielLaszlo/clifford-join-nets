@@ -318,6 +318,11 @@ def gmt_element(bitmap_a: int, bitmap_b: int, sig_array: list[int]):
 class MultiplicationTable:
     cayley: torch.Tensor
 
+    @property
+    def table(self):
+        return self.cayley
+
+    # TODO: Could we cache this computation? Should we
     def subtable(
         self, blades_l: Blades, blades_o: Blades, blades_r: Blades
     ) -> "MultiplicationTable":
@@ -341,6 +346,9 @@ class MultiplicationTable:
         """
         result = torch.einsum("...i,ijk,...k->...j", a, self.cayley, b)
         return result
+
+    def has_nonzero(self):
+        return (self.cayley != 0).any()
 
 
 def construct_gmt(
