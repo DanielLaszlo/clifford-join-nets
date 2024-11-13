@@ -3,11 +3,12 @@ from functools import cached_property
 from itertools import product
 
 import torch
+from torch import Tensor
 
 from .metric import MultiplicationTable, ShortLexBasis, Blades
 
 
-def smooth_abs_sqrt(x: torch.Tensor, eps: float = 1e-16):
+def smooth_abs_sqrt(x: Tensor, eps: float = 1e-16):
     return (x**2 + eps) ** 0.25
 
 
@@ -24,13 +25,13 @@ class Algebra:
 
     basis: ShortLexBasis = field(init=False)
 
-    basis_blade_grades: torch.Tensor = postinitfield
-    even_grades: torch.Tensor = postinitfield
-    odd_grades: torch.Tensor = postinitfield
+    basis_blade_grades: Tensor = postinitfield
+    even_grades: Tensor = postinitfield
+    odd_grades: Tensor = postinitfield
 
     cayley: MultiplicationTable = postinitfield
 
-    signs: torch.Tensor = postinitfield
+    signs: Tensor = postinitfield
 
     def __post_init__(self):
         super().__init__()
@@ -58,8 +59,8 @@ class Algebra:
 
     def geometric_product(
         self,
-        a: torch.Tensor,
-        b: torch.Tensor,
+        a: Tensor,
+        b: Tensor,
         blades: tuple[Blades, Blades, Blades] | None = None,
     ):
         if blades is None:
@@ -82,9 +83,8 @@ class Algebra:
         """
         grade2blades = [self.basis.blades_of_grade(g) for g in self.basis.unique_grades]
 
-        paths = torch.zeros(
-            (self.n_subspaces, self.n_subspaces, self.n_subspaces), dtype=torch.bool
-        )
+        n_subspaces = self.n_subspaces
+        paths = torch.zeros((n_subspaces, n_subspaces, n_subspaces), dtype=torch.bool)
 
         indices = list(range(len(grade2blades)))
         for i, j, k in product(indices, indices, indices):
@@ -94,7 +94,7 @@ class Algebra:
 
         return paths
 
-    def embed(self, tensor: torch.Tensor, blade: Blades):
+    def embed(self, tensor: Tensor, blade: Blades):
         """ """
         # TODO: this feels quite wasteful, and super sparse...
         mv = torch.zeros(
@@ -146,7 +146,7 @@ class Algebra:
         signs = self.signs[indicator]
         return signs
 
-    def beta(self, mv: torch.Tensor, blades: Blades | None = None):
+    def beta(self, mv: Tensor, blades: Blades | None = None):
         """
         This is just the adjoint/reversion function
         """
@@ -161,8 +161,8 @@ class Algebra:
 
     def b(
         self,
-        x: torch.Tensor,
-        y: torch.Tensor,
+        x: Tensor,
+        y: Tensor,
         blade_pair: tuple[Blades, Blades] | None = None,
     ):
         if blade_pair is None:
@@ -172,7 +172,7 @@ class Algebra:
         r = self.geometric_product(self.beta(x, blades=l), y, blades=(l, o, r))
         return r
 
-    def q(self, mv: torch.Tensor, blades: Blades | None = None):
+    def q(self, mv: Tensor, blades: Blades | None = None):
         if blades is None:
             blades = self.all_blades
         blade_pair = (blades, blades)
@@ -180,12 +180,12 @@ class Algebra:
         return r
 
     def qs(
-        self, mv: torch.Tensor, grades: list[int] | None = None
-    ) -> list[torch.Tensor]:
+        self, mv: Tensor, grades: list[int] | None = None
+    ) -> list[Tensor]:
         if grades is None:
             grades = self.basis.unique_grades
 
-        qs: list[torch.Tensor] = []
+        qs: list[Tensor] = []
         for grade in grades:
             blades = self.basis.blades_of_grade(grade)
             x = blades.select(mv)
@@ -193,7 +193,7 @@ class Algebra:
             qs.append(q)
         return qs
 
-    def norm(self, mv: torch.Tensor, blades: Blades | None = None):
+    def norm(self, mv: Tensor, blades: Blades | None = None):
         if blades is None:
             blades = self.all_blades
         q = self.q(mv, blades)
@@ -201,12 +201,12 @@ class Algebra:
         return s
 
     def norms(
-        self, mv: torch.Tensor, grades: list[int] | None = None
-    ) -> list[torch.Tensor]:
+        self, mv: Tensor, grades: list[int] | None = None
+    ) -> list[Tensor]:
         if grades is None:
             grades = self.basis.unique_grades
 
-        norms: list[torch.Tensor] = []
+        norms: list[Tensor] = []
         for grade in grades:
             blades = self.basis.blades_of_grade(grade)
             x = blades.select(mv)

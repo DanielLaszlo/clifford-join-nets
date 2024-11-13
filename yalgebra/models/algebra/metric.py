@@ -9,6 +9,7 @@ from functools import reduce
 import operator
 
 import torch
+from torch import Tensor
 
 from icecream import ic
 
@@ -39,7 +40,7 @@ def get_blade_name(basis_vector_names: Iterable[str], prefix: str = "e") -> str:
     return blade_name
 
 
-def print_multivector(mv: torch.Tensor, blade_names: list[str]):
+def print_multivector(mv: Tensor, blade_names: list[str]):
     # WARN: This function is quite inefficient, use it for debugging only
     assert mv.shape[-1] == len(blade_names)
 
@@ -77,9 +78,9 @@ class Blades:
     this class wraps a list of indices to blades in a multivector representation
     """
 
-    indices: torch.Tensor
+    indices: Tensor
 
-    def select(self, x: torch.Tensor):
+    def select(self, x: Tensor):
         """
         selects the part of the multivector corresponding to the blade,
         and returns a view of it
@@ -137,9 +138,9 @@ class ShortLexBasis:
     bitmap_to_index: dict[int, int] = field(init=False, repr=False)
 
     unique_grades: list[int] = field(init=False, repr=False)
-    subspaces: torch.Tensor = field(init=False)  # e.g. [1,3,3,1]
+    subspaces: Tensor = field(init=False)  # e.g. [1,3,3,1]
 
-    grade_to_slice: torch.Tensor = field(init=False, repr=False)
+    grade_to_slice: Tensor = field(init=False, repr=False)
     grade_to_blades: list[Blades] = field(init=False, repr=False)
 
     def __post_init__(self):
@@ -190,7 +191,7 @@ class ShortLexBasis:
             for start, end in self.grade_to_slice
         ]
 
-    def expand_grades_to_blades(self, mv: torch.Tensor, dims: tuple[int, ...] = (-1,)):
+    def expand_grades_to_blades(self, mv: Tensor, dims: tuple[int, ...] = (-1,)):
         """
         expands the grade level tensor into a full blade level one along the specified dims
         by repeating the grade level entries, so they fill up the corresponding blades' slots
@@ -204,7 +205,7 @@ class ShortLexBasis:
         b = self.grade_to_blades[grade]
         return b
 
-    def fn(self, mv: torch.Tensor):
+    def fn(self, mv: Tensor):
         e = torch.repeat_interleave(mv, self.subspaces, dim=-1)
         return e
 
@@ -223,7 +224,7 @@ class ShortLexBasis:
         index = self.bitmap_to_index[bitmap]
         return self.blades[index]
 
-    def t(self, blade: BasisBlade) -> torch.Tensor:
+    def t(self, blade: BasisBlade) -> Tensor:
         t = torch.zeros(self.num_basis_blades)
         t[blade.idx] = 1
         return t
@@ -316,7 +317,7 @@ def gmt_element(bitmap_a: int, bitmap_b: int, sig_array: list[int]):
 
 @dataclass
 class MultiplicationTable:
-    cayley: torch.Tensor
+    cayley: Tensor
 
     @property
     def table(self):
@@ -340,7 +341,7 @@ class MultiplicationTable:
         r = blades_r.indices
         return MultiplicationTable(cayley=self.cayley[l, o, r])
 
-    def multiply(self, a: torch.Tensor, b: torch.Tensor):
+    def multiply(self, a: Tensor, b: Tensor):
         """
         Multiplies a and b using the cayley_table
         """

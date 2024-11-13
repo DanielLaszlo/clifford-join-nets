@@ -5,7 +5,7 @@ from typing import override
 from yalgebra.models.algebra import Algebra
 
 import torch
-from torch import nn
+from torch import nn, Tensor
 
 
 @dataclass
@@ -48,7 +48,7 @@ class MVLinear(nn.Module):
             _ = torch.nn.init.zeros_(self.bias)
 
     @override
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
+    def forward(self, x: Tensor) -> Tensor:
         """
         x: (B,I,M) Batch,InFeatures,M
         w: (  I,O,[S]) InFeatures,Out Features,[Subspaces]

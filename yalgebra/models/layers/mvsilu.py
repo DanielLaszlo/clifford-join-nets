@@ -3,7 +3,7 @@ from enum import Enum
 from typing import override
 import torch
 
-from torch import nn
+from torch import nn, Tensor
 
 from yalgebra.models.algebra.algebra import Algebra
 
@@ -29,14 +29,14 @@ class MVSiLU(nn.Module):
         self.a = nn.Parameter(torch.ones(1, self.channels, self.algebra.n_subspaces))
         self.b = nn.Parameter(torch.zeros(1, self.channels, self.algebra.n_subspaces))
 
-    def _norms_except_scalar(self, mv: torch.Tensor):
+    def _norms_except_scalar(self, mv: Tensor):
         return self.algebra.norms(mv, grades=self.algebra.basis.unique_grades[1:])
 
-    def _mag2s_except_scalar(self, mv: torch.Tensor):
+    def _mag2s_except_scalar(self, mv: Tensor):
         return self.algebra.qs(mv, grades=self.algebra.basis.unique_grades[1:])
 
     @override
-    def forward(self, mv: torch.Tensor):
+    def forward(self, mv: Tensor):
         if self.invariant == Invariant.NORM:
             norms = self._norms_except_scalar(mv)
         elif self.invariant == Invariant.MAG2:

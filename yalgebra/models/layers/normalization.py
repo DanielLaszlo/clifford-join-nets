@@ -2,7 +2,7 @@ from dataclasses import dataclass, field
 from typing import override
 
 import torch
-from torch import nn
+from torch import nn, Tensor
 
 from yalgebra.models.algebra.algebra import Algebra
 
@@ -24,7 +24,7 @@ class NormalizationLayer(nn.Module):
         self.a = nn.Parameter(torch.full(size=size, fill_value=self.init))
 
     @override
-    def forward(self, x: torch.Tensor):
+    def forward(self, x: Tensor):
         """
         x: (B,I,S) Batch,Input Features,Subspaces
         """
