@@ -16,7 +16,7 @@ T = TypeVar("T", bound=np.memmap[tuple[int, ...], np.dtype[np.float32]])
 @dataclass
 class MemmapDataset(Dataset[list[T]]):
     paths: list[Path]
-    max_num_samples: int | None = None
+    num_samples: int | None = None
 
     memmaps: list[T] = field(init=False)
     length: int = field(init=False)
@@ -30,8 +30,8 @@ class MemmapDataset(Dataset[list[T]]):
         memmap_length = memmaps[0].shape[0]
         assert all([m.shape[0] == memmap_length for m in memmaps]), "Bad data"
 
-        if self.max_num_samples is not None and self.max_num_samples < memmap_length:
-            self.length = self.max_num_samples
+        if self.num_samples is not None and self.num_samples < memmap_length:
+            self.length = self.num_samples
         else:
             self.length = memmap_length
 
