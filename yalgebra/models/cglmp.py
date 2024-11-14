@@ -64,3 +64,15 @@ class O3CGMLP(nn.Module):
         loss: Tensor = self.loss(y, target)
         return Loss(loss.mean(), loss)
 
+
+if __name__ == "__main__":
+    from icecream import ic
+
+    model = O3CGMLP()
+    ic(model)  # pyright: ignore[reportUnusedCallResult]
+
+    points = torch.randn(62, 3, 3)
+    products = torch.det(points) / 10
+    loss: Loss = model(points, products)
+
+    ic(loss)  # pyright: ignore[reportUnusedCallResult]
