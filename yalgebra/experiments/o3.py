@@ -7,7 +7,7 @@ from loguru import logger
 from yalgebra.data.synthetic.o3 import O3Dataset
 
 from yalgebra.models.cglmp import O3CGMLP
-from yalgebra.optimizers.adam import Adam
+from torch.optim import Adam
 from yalgebra.trainers.trainer import Trainer
 
 from .config import Config
