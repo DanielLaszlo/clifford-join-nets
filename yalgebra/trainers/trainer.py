@@ -1,4 +1,33 @@
-from dataclasses import dataclass
+import math
+from dataclasses import dataclass, field
+from datetime import datetime
+from pathlib import Path
+
+from loguru import logger
+
+import torch
+from torch import nn, Tensor, isnan
+from torch.optim import Optimizer
+from torch.optim.lr_scheduler import LRScheduler
+from torch.utils.data import DataLoader
+
+
+from yalgebra.callbacks.checkpoint import Checkpoint, Metrics
+from yalgebra.data.synthetic.o3 import DatasetLoader
+from yalgebra.models.base import Loss
+from yalgebra.trainers.progress import Progress
+
+
+@dataclass
+class Tester:
+
+    def __call__(self, model: nn.Module, test_loader: DataLoader):
+        with torch.no_grad():
+            self.test_loop(model, optimizer, test_loader, validation=False)
+
+    @torch.no_grad()  # pyright: ignore[reportUntypedFunctionDecorator]
+    def test_loop(self, model):
+        pass
 
 
 @dataclass
@@ -30,8 +59,83 @@ class Trainer:
 
         pass
 
+
+@dataclass
+class Experiment:
+    # Parameters
+    experiment_name: str
+    use_cuda: bool
     max_steps: int
     val_check_interval: int
+
+    data: DatasetLoader  # pyright: ignore[reportMissingTypeArgument]
+    model: nn.Module
+    optimizer: Optimizer
+    scheduler: LRScheduler
+    metrics: Metrics
+
+    # default parameters
+    logging_interval: int = 256
+    experiments_root_folder: Path = field(init=False, default=Path("experiments"))
+
+    # derived (post_init) parameters
+    checkpoint_file: Path = field(init=False)
+    checkpoint: Checkpoint = field(init=False)
+    trainer: Trainer = field(init=False)
+
+    progress: Progress = field(init=False)
+
+    def __post_init__(self):
+        self.checkpoint_file = self.experiments_root_folder / self.experiment_name
+
+        # NOTE: .load()ing this checkpoint will modify self.model, self.optimizer, ...
+        self.checkpoint = Checkpoint(
+            model=self.model,
+            optimizer=self.optimizer,
+            metrics=self.metrics,
+            progress=self.progress,
+        )
+        self.checkpoint.load_if_exists(self.checkpoint_file)
+
+        if self.use_cuda:
+            self.model = self.model.cuda()
+        elif torch.cuda.is_available():
+            logger.warning("[Experiment] CUDA is available, but we are not using it")
+
+        self.trainer = Trainer(
+            data=self.data, model=self.model, optimizer=self.optimizer
+        )
+
+        self.progress = Progress()
+
+    @property
+    def should_stop(self):
+        if self.progress.global_step >= self.max_steps:
+            logger.info(
+                f"[Experiment] stopping: global_step {self.progress.global_step} reached max_steps ({self.max_steps})"
+            )
+            return True
+        return False
+
+    @property
+    def should_log(self):
+        return (self.progress.global_step % self.logging_interval) == 0
+
+    def run(self):
+        for epoch in self.progress.count_epochs():
+            if self.should_stop:
+                break
+
+            logger.info(
+                f"[Experiment] current epoch: {self.progress.current_epoch:>6} "
+            )
+            for batch, current_step in zip(
+                self.data.train_loader, self.progress.count_steps()
+            ):
+                logger.info(f"[Experiment] current step: {current_step:>6} ")
+                self.trainer.train_step(batch, self.should_log)
+                self.scheduler.step()
+
 
 def human_format(num: float) -> str:
     if num == 0:
