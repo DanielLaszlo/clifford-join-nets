@@ -9,6 +9,8 @@ from torch.optim import Optimizer
 
 from loguru import logger
 
+from yalgebra.trainers.util import Progress
+
 
 class Metrics(nn.Module):
     pass
@@ -19,9 +21,7 @@ class Checkpoint:
     model: nn.Module
     optimizer: Optimizer
     metrics: Metrics
-
-    epoch: int
-    step: int
+    progress: Progress
 
     @staticmethod
     def check_incompatible_keys(incompatible_keys: _IncompatibleKeys, module_name: str):
@@ -42,8 +42,8 @@ class Checkpoint:
         self.optimizer.load_state_dict(state_dict["optimizer"])
         me_ik = self.metrics.load_state_dict(state_dict["metrics"])
 
-        self.epoch = state_dict["epoch"]
-        self.step = state_dict["step"]
+        self.progress.current_epoch = state_dict["epoch"]
+        self.progress.global_step = state_dict["step"]
 
         self.check_incompatible_keys(mo_ik, "model")
         self.check_incompatible_keys(me_ik, "metrics")
@@ -55,7 +55,7 @@ class Checkpoint:
             "model": self.model.state_dict(),
             "optimizer": self.optimizer.state_dict(),
             "metrics": self.metrics.state_dict(),
-            "epoch": self.epoch,
-            "step": self.step,
+            "epoch": self.progress.current_epoch,
+            "step": self.progress.global_step,
         }
         torch.save(checkpoint, path)
