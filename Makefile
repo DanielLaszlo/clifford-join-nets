@@ -8,6 +8,9 @@ test:
 generate-o3-data:
 	python -m yalgebra generate-o3-data
 
+generate-o3-default-config:
+	python -m yalgebra generate-default-configs
+
 install:
 	micromamba create --name yalgebra python=3.12 numpy --channel conda-forge
 	pip install typer PyYaml h5py tqdm scikit-learn

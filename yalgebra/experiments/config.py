@@ -24,6 +24,11 @@ class Trainer(BaseModel):
 
 
 class Config(BaseModel):
+    name: str
+    use_cuda: bool = True
+    max_steps: int = 131072
+    val_check_interval: int = 1024
+
     dataset: Dataset
     model: Model
     optimizer: Optimizer
@@ -39,6 +44,7 @@ class Config(BaseModel):
 
 def default() -> Config:
     return Config(
+        name="example",
         dataset=Dataset(dataset_folder=Path("datasets/o3")),
         model=Model(),
         optimizer=Optimizer(),
