@@ -30,11 +30,13 @@ class Checkpoint:
                 f"Loading {module_name}'s state dict yielded incompatible keys: {incompatible_keys}"
             )
 
-    def load(self, path: Path):
+    def load_if_exists(self, path: Path):
         logger.info(f"Trying to load checkpoint {path}")
         if not path.exists():
-            logger.error(f"Checkpoint doesn't exist: {path}")
-            raise ValueError("Couldn't load checkpoint")
+            logger.warning(
+                f"Checkpoint {path} was not found. Continuing without loading it"
+            )
+            return
 
         state_dict = torch.load(path)
 
