@@ -9,7 +9,7 @@ from torch.optim import Optimizer
 
 from loguru import logger
 
-from yalgebra.trainers.util import Progress
+from yalgebra.trainers.progress import Progress
 
 
 class Metrics(nn.Module):
