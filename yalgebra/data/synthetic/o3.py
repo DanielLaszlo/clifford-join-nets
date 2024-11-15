@@ -52,7 +52,7 @@ class O3Dataset(Generic[T]):
     num_samples: int = 256
     batch_size: int = 32
 
-    dataset_loader: DatasetLoader[T] = field(init=False)
+    loader: DatasetLoader[T] = field(init=False)
 
     def __post_init__(self):
         def load_split(split: str):
@@ -67,7 +67,7 @@ class O3Dataset(Generic[T]):
         val = load_split("val")
         test = load_split("test")
 
-        self.dataset_loader = DatasetLoader(
+        self.loader = DatasetLoader(
             DataLoader(
                 train,
                 batch_size=self.batch_size,

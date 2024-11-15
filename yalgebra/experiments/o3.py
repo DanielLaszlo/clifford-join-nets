@@ -1,29 +1,14 @@
-from dataclasses import dataclass, field
 from pathlib import Path
-from uuid import uuid4, UUID
 
-from loguru import logger
+from torch.optim import Adam
+from torch.optim.lr_scheduler import LambdaLR
 
 from yalgebra.data.synthetic.o3 import O3Dataset
-
 from yalgebra.models.cglmp import O3CGMLP
-from torch.optim import Adam
-from yalgebra.trainers.trainer import Trainer
+from yalgebra.trainers.trainer import Experiment
+from yalgebra.callbacks.checkpoint import Metrics
 
 from .config import Config
-
-
-@dataclass
-class Experiment:
-    dataset: O3Dataset
-    model: O3CGMLP
-    optimizer: Adam
-    trainer: Trainer
-    id: UUID = field(default_factory=uuid4)
-
-    def run(self):
-        logger.info("Starting experiment", self.id)
-        pass
 
 
 def load_experiment(config: Config) -> Experiment:
@@ -35,13 +20,25 @@ def load_experiment(config: Config) -> Experiment:
 
     model = O3CGMLP(config.model.hidden_features, config.model.num_layers)
     optimizer = Adam(model.parameters(), lr=config.optimizer.lr)
-    trainer = Trainer(config.trainer.max_steps, config.trainer.val_check_interval)
+    scheduler = LambdaLR(optimizer, lr_lambda=lambda epoch: 1.0)
+    metrics = Metrics()
 
-    return Experiment(dataset, model, optimizer, trainer)
+    experiment = Experiment(
+        experiment_name=config.name,
+        use_cuda=config.use_cuda,
+        max_steps=config.max_steps,
+        val_check_interval=config.val_check_interval,
+        data=dataset.loader,
+        model=model,
+        optimizer=optimizer,
+        scheduler=scheduler,
+        metrics=metrics,
+    )
+
+    return experiment
 
 
 def o3(config_file: Path):
     config = Config.from_file(config_file)
     experiment = load_experiment(config)
-
     experiment.run()
