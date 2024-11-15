@@ -75,6 +75,7 @@ class Experiment:
     metrics: Metrics
 
     # default parameters
+    max_val_batches: int = int(1e10)
     logging_interval: int = 256
     experiments_root_folder: Path = field(init=False, default=Path("experiments"))
 
@@ -121,6 +122,34 @@ class Experiment:
     def should_log(self):
         return (self.progress.global_step % self.logging_interval) == 0
 
+    @property
+    def should_validate(self):
+        return (self.progress.global_step % self.val_check_interval) == 0
+
+    @torch.no_grad()
+    def test_loop(self, testing: bool = False, logging_interval: int = 32):
+        self.model = self.model.eval()
+
+        if testing:
+            data_loader = self.data.test_loader
+        else:
+            data_loader = self.data.val_loader
+
+        num_iterations = min(len(data_loader), self.max_val_batches)
+        for batch_idx, batch in zip(range(num_iterations), data_loader):
+            loss: Loss = self.model(batch)
+
+            if batch_idx % logging_interval == 0:
+                logger.info(
+                    f"[Experiment - {'testing' if testing else 'validation'}] Step: {self.progress.global_step} Batch: {batch_idx} / {len(data_loader)}"
+                )
+
+        if not testing:
+            self.on_test_end()
+
+    def on_test_end(self):
+        pass
+
     def run(self):
         for epoch in self.progress.count_epochs():
             if self.should_stop:
@@ -135,6 +164,9 @@ class Experiment:
                 logger.info(f"[Experiment] current step: {current_step:>6} ")
                 self.trainer.train_step(batch, self.should_log)
                 self.scheduler.step()
+
+                if self.should_validate:
+                    self.test_loop(testing=False)
 
 
 def human_format(num: float) -> str:
