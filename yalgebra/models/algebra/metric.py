@@ -1,6 +1,6 @@
 import math
 import re
-from typing import NamedTuple, TypeVar
+from typing import NamedTuple, TypeVar, override
 from collections.abc import Iterable
 from itertools import product, chain, combinations
 
@@ -9,9 +9,10 @@ from functools import reduce
 import operator
 
 import torch
-from torch import Tensor
+from torch import Tensor, nn
 
 from icecream import ic
+from torch.types import Number
 
 T = TypeVar("T")
 
@@ -117,7 +118,7 @@ derived_field = field(init=False, repr=False)
 
 
 @dataclass
-class ShortLexBasis:
+class ShortLexBasis(nn.Module):
     """
     Implements a basis based on shortlex ordering
 
@@ -156,9 +157,11 @@ class ShortLexBasis:
     subspaces: Tensor = field(init=False)  # e.g. [1,3,3,1]
 
     grade_to_slice: Tensor = derived_field
-    grade_to_blades: list[Blades] = derived_field
+    grade_to_blades: nn.ModuleList = derived_field
 
     def __post_init__(self):
+        super().__init__()
+
         num_basis_vectors = len(self.signature)
         if self.basis_vector_names is None:
             # e.g. ['1', '2', '3']
@@ -187,8 +190,10 @@ class ShortLexBasis:
         # comb(n, k) = the number of ways we can select k basis vectors out of n
         # e.g. comb(3, [0,1,2,3]) = [1,3,3,1]
         self.unique_grades = list(range(self.num_basis_vectors + 1))
-        self.subspaces = torch.tensor(
-            [math.comb(self.num_basis_vectors, g) for g in self.unique_grades]
+        self.subspaces = nn.Buffer(
+            torch.tensor(
+                [math.comb(self.num_basis_vectors, g) for g in self.unique_grades]
+            )
         )
 
         # e.g. [1,4,7,8]
@@ -201,10 +206,9 @@ class ShortLexBasis:
         #              [4, 7],
         #              [7, 8]])
         self.grade_to_slice = torch.stack([starts, ends], dim=1)
-        self.grade_to_blades = [
-            Blades(torch.arange(start.item(), end.item()))
-            for start, end in self.grade_to_slice
-        ]
+        self.grade_to_blades = nn.ModuleList(
+            [Blades(start.item(), end.item()) for start, end in self.grade_to_slice]
+        )
 
     def expand_grades_to_blades(self, mv: Tensor, dims: tuple[int, ...] = (-1,)):
         """
@@ -217,7 +221,7 @@ class ShortLexBasis:
         return expanded
 
     def blades_of_grade(self, grade: int) -> Blades:
-        b = self.grade_to_blades[grade]
+        b: Blades = self.grade_to_blades[grade]  # pyright: ignore[reportAssignmentType]
         return b
 
     def fn(self, mv: Tensor):
