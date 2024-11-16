@@ -25,13 +25,14 @@ class Algebra:
 
     basis: ShortLexBasis = field(init=False, hash=False)
 
-    basis_blade_grades: Tensor = postinitfield
-    even_grades: Tensor = postinitfield
-    odd_grades: Tensor = postinitfield
+    basis_blade_grades: Tensor = field(init=False, repr=False, hash=False)
+    even_grades: Tensor = field(init=False, repr=False, hash=False)
+    odd_grades: Tensor = field(init=False, repr=False, hash=False)
 
-    cayley: MultiplicationTable = postinitfield
+    cayley: MultiplicationTable = field(init=False, repr=False, hash=False)
 
-    signs: Tensor = postinitfield
+    signs: Tensor = field(init=False, repr=False, hash=False)
+    all_blades: Blades = field(init=False, repr=False, hash=False)
 
     def __post_init__(self):
         super().__init__()
