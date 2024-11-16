@@ -71,14 +71,22 @@ def print_multivector(mv: Tensor, blade_names: list[str]):
 
 
 @dataclass
-class Blades:
+class Blades(nn.Module):
     """
     a blade is just the wedge of some basis vectors
     it is also called a basis blade
     this class wraps a list of indices to blades in a multivector representation
     """
 
-    indices: Tensor
+    start: Number
+    end: Number
+
+    indices: Tensor = field(init=False)
+
+    def __post_init__(self):
+        super().__init__()
+
+        self.indices = nn.Buffer(torch.arange(self.start, self.end))
 
     def select(self, x: Tensor):
         """
@@ -86,6 +94,10 @@ class Blades:
         and returns a view of it
         """
         return x[..., self.indices]
+
+    @override
+    def forward(self, mv: Tensor):
+        return self.select(mv)
 
 
 class BasisVector(NamedTuple):
