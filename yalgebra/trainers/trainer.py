@@ -40,10 +40,9 @@ class Trainer:
         logger.info("Model Summary:", self.model)
         logger.info(f"Total parameters: {human_format(count_parameters(self.model))}")
 
-    def train_step(self, batch: tuple[Tensor, Tensor], logging_enabled: bool):
+    def train_step(self, input: Tensor, target: Tensor, logging_enabled: bool):
         self.model = self.model.train()
-        x, y = batch
-        loss: Loss = self.model(x, y)
+        loss: Loss = self.model(input, target)
 
         self.optimizer.zero_grad(set_to_none=True)
         loss.loss.backward()  # pyright: ignore[reportUnusedCallResult]
@@ -99,7 +98,9 @@ class Experiment:
 
         self.model = self.model.to(self.device)
         if torch.cuda.is_available() and self.device.type != "cuda":
-            logger.warning(f"[Experiment] CUDA is available, but we are not using it. Device is {self.device}")
+            logger.warning(
+                f"[Experiment] CUDA is available, but we are not using it. Device is {self.device}"
+            )
 
         self.trainer = Trainer(
             data=self.dataset, model=self.model, optimizer=self.optimizer
@@ -159,12 +160,17 @@ class Experiment:
             for batch, current_step in zip(
                 self.dataset.train_loader, self.progress.count_steps()
             ):
+                input, target = to_device(self.device, *batch)
                 logger.info(f"[Experiment] current step: {current_step:>6} ")
-                self.trainer.train_step(batch, self.should_log)
+                self.trainer.train_step(input, target, self.should_log)
                 self.scheduler.step()
 
                 if self.should_validate:
                     self.test_loop(testing=False)
+
+
+def to_device(device: torch.device, *batch: Tensor) -> tuple[Tensor, ...]:
+    return tuple(b.to(device) for b in batch)
 
 
 def human_format(num: float) -> str:
