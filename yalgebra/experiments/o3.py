@@ -1,5 +1,6 @@
 from pathlib import Path
 
+import torch
 from torch.optim import Adam
 from torch.optim.lr_scheduler import LambdaLR
 
@@ -25,10 +26,10 @@ def load_experiment(config: Config) -> Experiment:
 
     experiment = Experiment(
         experiment_name=config.name,
-        use_cuda=config.use_cuda,
+        device=torch.device(config.device),
         max_steps=config.max_steps,
         val_check_interval=config.val_check_interval,
-        data=dataset.loader,
+        dataset=dataset.loader,
         model=model,
         optimizer=optimizer,
         scheduler=scheduler,

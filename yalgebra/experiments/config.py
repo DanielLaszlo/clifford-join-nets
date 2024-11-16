@@ -25,7 +25,7 @@ class Trainer(BaseModel):
 
 class Config(BaseModel):
     name: str
-    use_cuda: bool = True
+    device: str = 'cuda'
     max_steps: int = 131072
     val_check_interval: int = 1024
 

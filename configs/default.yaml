@@ -2,6 +2,7 @@ dataset:
   batch_size: 128
   dataset_folder: datasets/o3
   num_samples: 65536
+device: cuda
 max_steps: 131072
 model:
   hidden_features: 96
@@ -12,5 +13,4 @@ optimizer:
 trainer:
   max_steps: 131072
   val_check_interval: 1024
-use_cuda: true
 val_check_interval: 1024

@@ -64,11 +64,11 @@ class Trainer:
 class Experiment:
     # Parameters
     experiment_name: str
-    use_cuda: bool
+    device: torch.device
     max_steps: int
     val_check_interval: int
 
-    data: DatasetLoader  # pyright: ignore[reportMissingTypeArgument]
+    dataset: DatasetLoader
     model: nn.Module
     optimizer: Optimizer
     scheduler: LRScheduler
@@ -98,10 +98,9 @@ class Experiment:
         )
         self.checkpoint.load_if_exists(self.checkpoint_file)
 
-        if self.use_cuda:
-            self.model = self.model.cuda()
-        elif torch.cuda.is_available():
-            logger.warning("[Experiment] CUDA is available, but we are not using it")
+        self.model = self.model.to(self.device)
+        if torch.cuda.is_available() and self.device.type != "cuda":
+            logger.warning(f"[Experiment] CUDA is available, but we are not using it. Device is {self.device}")
 
         self.trainer = Trainer(
             data=self.data, model=self.model, optimizer=self.optimizer
