@@ -11,7 +11,7 @@ from yalgebra.models.layers.linear import MVLinear
 from yalgebra.models.layers.normalization import NormalizationLayer
 
 
-@dataclass
+@dataclass(eq=False)
 class FullyConnectedSteerableGeometricProductLayer(nn.Module):
     algebra: Algebra = field(repr=False)
     in_features: int
@@ -105,7 +105,7 @@ class FullyConnectedSteerableGeometricProductLayer(nn.Module):
 if __name__ == "__main__":
     from icecream import ic
 
-    algebra = Algebra(signature=[1, 1, 1])
+    algebra = Algebra(signature=(1, 1, 1))
     ic(algebra)  # pyright: ignore[reportUnusedCallResult]
 
     in_features = 10

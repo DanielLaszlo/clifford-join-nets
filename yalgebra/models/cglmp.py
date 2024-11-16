@@ -12,7 +12,8 @@ from yalgebra.models.layers.mvsilu import MVSiLU
 from .base import Loss
 
 
-@dataclass
+# NOTE: if eq=True (by default), @dataclass will set __hash__ to None, marking this class explicitly unhashable, which conflicts with pytorch's mechanisms
+@dataclass(eq=False)
 class O3CGMLP(nn.Module):
     in_features: int = 3
     hidden_features: int = 32
@@ -27,7 +28,7 @@ class O3CGMLP(nn.Module):
     def __post_init__(self):
         super().__init__()
 
-        self.algebra = Algebra([1, 1, 1])
+        self.algebra = Algebra((1, 1, 1))
 
         first_layer = FullyConnectedSteerableGeometricProductLayer(
             algebra=self.algebra,
@@ -76,3 +77,5 @@ if __name__ == "__main__":
     loss: Loss = model(points, products)
 
     ic(loss)  # pyright: ignore[reportUnusedCallResult]
+
+    ic(list(model.parameters()))  # pyright: ignore[reportUnusedCallResult]

@@ -9,7 +9,7 @@ from yalgebra.models.algebra.algebra import Algebra
 EPS = 1e-6
 
 
-@dataclass
+@dataclass(eq=False)
 class NormalizationLayer(nn.Module):
     algebra: Algebra = field(repr=False)
     in_features: int

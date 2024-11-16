@@ -13,7 +13,7 @@ class Invariant(Enum):
     MAG2 = "mag2"
 
 
-@dataclass
+@dataclass(eq=False)
 class MVSiLU(nn.Module):
     algebra: Algebra
     channels: int

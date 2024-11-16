@@ -8,7 +8,7 @@ import torch
 from torch import nn, Tensor
 
 
-@dataclass
+@dataclass(eq=False)
 class MVLinear(nn.Module):
     algebra: Algebra = field(repr=False)
     in_features: int

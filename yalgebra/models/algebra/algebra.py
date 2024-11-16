@@ -12,18 +12,18 @@ def smooth_abs_sqrt(x: Tensor, eps: float = 1e-16):
     return (x**2 + eps) ** 0.25
 
 
-postinitfield = field(init=False, repr=False)  # pyright: ignore[reportAny]
+postinitfield = field(init=False, repr=False, hash=False)
 
 
-@dataclass
+@dataclass(unsafe_hash=True)
 class Algebra:
     """
     signature describes what the basis vectors square to
     """
 
-    signature: list[int]
+    signature: tuple[int, ...]
 
-    basis: ShortLexBasis = field(init=False)
+    basis: ShortLexBasis = field(init=False, hash=False)
 
     basis_blade_grades: Tensor = postinitfield
     even_grades: Tensor = postinitfield
@@ -179,9 +179,7 @@ class Algebra:
         r = self.b(mv, mv, blade_pair)
         return r
 
-    def qs(
-        self, mv: Tensor, grades: list[int] | None = None
-    ) -> list[Tensor]:
+    def qs(self, mv: Tensor, grades: list[int] | None = None) -> list[Tensor]:
         if grades is None:
             grades = self.basis.unique_grades
 
@@ -200,9 +198,7 @@ class Algebra:
         s = smooth_abs_sqrt(q)
         return s
 
-    def norms(
-        self, mv: Tensor, grades: list[int] | None = None
-    ) -> list[Tensor]:
+    def norms(self, mv: Tensor, grades: list[int] | None = None) -> list[Tensor]:
         if grades is None:
             grades = self.basis.unique_grades
 
@@ -219,7 +215,7 @@ class Algebra:
 if __name__ == "__main__":
     from icecream import ic
 
-    a = Algebra(signature=[1, 1, 1])
+    a = Algebra(signature=(1, 1, 1))
     ic(a)  # pyright: ignore[reportUnusedCallResult]
 
     gs = a.basis
@@ -239,3 +235,5 @@ if __name__ == "__main__":
 
     norms = a.norms(ex)
     ic(norms)  # pyright: ignore[reportUnusedCallResult]
+
+    ic(hash(a))  # pyright: ignore[reportUnusedCallResult]

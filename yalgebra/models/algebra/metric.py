@@ -101,6 +101,9 @@ class BasisBlade:
     grade: int = field(repr=False)
 
 
+derived_field = field(init=False, repr=False)
+
+
 @dataclass
 class ShortLexBasis:
     """
@@ -128,26 +131,26 @@ class ShortLexBasis:
     bitmap_to_index = [0, 1, 2, 4, 3, 5, 6, 7]
     """
 
-    signature: list[int] = field(repr=False)
+    signature: tuple[int, ...] = field(repr=False)
 
-    basis_vector_names: list[str] | None = field(default=None, repr=False)
+    basis_vector_names: tuple[str, ...] | None = field(default=None, repr=False)
 
     vectors: list[BasisVector] = field(init=False)
     blades: list[BasisBlade] = field(init=False)
 
-    bitmap_to_index: dict[int, int] = field(init=False, repr=False)
+    bitmap_to_index: dict[int, int] = derived_field
 
-    unique_grades: list[int] = field(init=False, repr=False)
+    unique_grades: list[int] = derived_field
     subspaces: Tensor = field(init=False)  # e.g. [1,3,3,1]
 
-    grade_to_slice: Tensor = field(init=False, repr=False)
-    grade_to_blades: list[Blades] = field(init=False, repr=False)
+    grade_to_slice: Tensor = derived_field
+    grade_to_blades: list[Blades] = derived_field
 
     def __post_init__(self):
         num_basis_vectors = len(self.signature)
         if self.basis_vector_names is None:
             # e.g. ['1', '2', '3']
-            self.basis_vector_names = [f"{i+1}" for i in range(num_basis_vectors)]
+            self.basis_vector_names = tuple(f"{i+1}" for i in range(num_basis_vectors))
 
         assert len(self.signature) == len(
             self.basis_vector_names
@@ -284,7 +287,7 @@ def bits(n: int):
         n >>= 1
 
 
-def canonical_reordering_sign(bitmap_a: int, bitmap_b: int, metric: list[int]):
+def canonical_reordering_sign(bitmap_a: int, bitmap_b: int, metric: tuple[int, ...]):
     """
     Computes the sign for the product of bitmap_a and bitmap_b given the supplied metric
     This is almost the same as the euclidean above, but now we also have to take into account, that some vectors might square to -1
@@ -305,7 +308,7 @@ def canonical_reordering_sign(bitmap_a: int, bitmap_b: int, metric: list[int]):
     return output_sign
 
 
-def gmt_element(bitmap_a: int, bitmap_b: int, sig_array: list[int]):
+def gmt_element(bitmap_a: int, bitmap_b: int, sig_array: tuple[int, ...]):
     """
     Element of the geometric multiplication table given blades a, b.
     The implementation used here is described in :cite: `ga4cs` chapter 19.
@@ -353,7 +356,7 @@ class MultiplicationTable:
 
 
 def construct_gmt(
-    basis_blades: list[BasisBlade], signature: list[int]
+    basis_blades: list[BasisBlade], signature: tuple[int, ...]
 ) -> MultiplicationTable:
     B = len(basis_blades)
 
@@ -399,9 +402,10 @@ def construct_gmt(
 if __name__ == "__main__":
     from icecream import ic
 
-    signature = [1, 1, 0]
+    signature = (1, 1, 0)
+    basis_vector_names = ("0", "1", "2")
 
-    b = ShortLexBasis(signature, ["0", "1", "2"])
+    b = ShortLexBasis(signature, basis_vector_names)
     ic(b)  # pyright: ignore[reportUnusedCallResult]
 
     cayley = b.construct_gmt()
@@ -420,6 +424,6 @@ if __name__ == "__main__":
     ic(b.t(e2))  # pyright: ignore[reportUnusedCallResult]
 
     # e1e2(e3e1)e2 = -e1e2e1(e3e2) = --e1(e2e1)e2e3 = ---e1e1e2e2e3
-    assert canonical_reordering_sign(0b111, 0b011, [1, 1, 1]) == -1
-    assert canonical_reordering_sign(0b111, 0b011, [1, -1, -1]) == 1
-    assert canonical_reordering_sign(0b111, 0b011, [-1, -1, 1]) == -1
+    assert canonical_reordering_sign(0b111, 0b011, (1, 1, 1)) == -1
+    assert canonical_reordering_sign(0b111, 0b011, (1, -1, -1)) == 1
+    assert canonical_reordering_sign(0b111, 0b011, (-1, -1, 1)) == -1
