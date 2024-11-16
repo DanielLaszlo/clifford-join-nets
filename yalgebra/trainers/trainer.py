@@ -75,6 +75,7 @@ class Experiment:
     metrics: Metrics
 
     # default parameters
+    progress: Progress = field(init=False, default_factory=lambda: Progress())
     max_val_batches: int = int(1e10)
     logging_interval: int = 256
     experiments_root_folder: Path = field(init=False, default=Path("experiments"))
@@ -83,8 +84,6 @@ class Experiment:
     checkpoint_file: Path = field(init=False)
     checkpoint: Checkpoint = field(init=False)
     trainer: Trainer = field(init=False)
-
-    progress: Progress = field(init=False)
 
     def __post_init__(self):
         self.checkpoint_file = self.experiments_root_folder / self.experiment_name
@@ -103,7 +102,7 @@ class Experiment:
             logger.warning(f"[Experiment] CUDA is available, but we are not using it. Device is {self.device}")
 
         self.trainer = Trainer(
-            data=self.data, model=self.model, optimizer=self.optimizer
+            data=self.dataset, model=self.model, optimizer=self.optimizer
         )
 
         self.progress = Progress()
@@ -130,9 +129,9 @@ class Experiment:
         self.model = self.model.eval()
 
         if testing:
-            data_loader = self.data.test_loader
+            data_loader = self.dataset.test_loader
         else:
-            data_loader = self.data.val_loader
+            data_loader = self.dataset.val_loader
 
         num_iterations = min(len(data_loader), self.max_val_batches)
         for batch_idx, batch in zip(range(num_iterations), data_loader):
@@ -158,7 +157,7 @@ class Experiment:
                 f"[Experiment] current epoch: {self.progress.current_epoch:>6} "
             )
             for batch, current_step in zip(
-                self.data.train_loader, self.progress.count_steps()
+                self.dataset.train_loader, self.progress.count_steps()
             ):
                 logger.info(f"[Experiment] current step: {current_step:>6} ")
                 self.trainer.train_step(batch, self.should_log)
