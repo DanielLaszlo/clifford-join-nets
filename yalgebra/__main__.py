@@ -20,11 +20,13 @@ def generate_o3_data(output_folder: Path = Path("datasets/o3")):
 @app.command()
 def generate_default_configs():
     from yalgebra.experiments.config import default
+    from icecream import ic
 
     default_config = default()
     logger.info("Default config: ", default_config)
     file = Path("configs/default.yaml")
     file.parent.mkdir(exist_ok=True, parents=True)
+    _ = ic(default_config)
     to_yaml_file(file, default_config)
 
 
