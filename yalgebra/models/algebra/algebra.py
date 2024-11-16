@@ -3,7 +3,7 @@ from functools import cached_property
 from itertools import product
 
 import torch
-from torch import Tensor
+from torch import Tensor, nn
 
 from .metric import MultiplicationTable, ShortLexBasis, Blades
 
@@ -16,7 +16,7 @@ postinitfield = field(init=False, repr=False, hash=False)
 
 
 @dataclass(unsafe_hash=True)
-class Algebra:
+class Algebra(nn.Module):
     """
     signature describes what the basis vectors square to
     """
@@ -43,20 +43,22 @@ class Algebra:
         # Tensors
 
         # represents the grade of a basis blade, e.g. [0, 1, 1, 1, 2, 2, 2, 3] for Cl(3), meaning that c has grade 0, e1, e2, e3 has grade 1, e12, e23, e31 has grade 2, and e123 has grade3
-        self.basis_blade_grades = torch.tensor(self.basis.blade_grades)
-        self.even_grades = self.basis_blade_grades % 2 == 0
-        self.odd_grades = self.basis_blade_grades % 2 == 1
+        self.basis_blade_grades = nn.Buffer(torch.tensor(self.basis.blade_grades))
+        self.even_grades = nn.Buffer(self.basis_blade_grades % 2 == 0)
+        self.odd_grades = nn.Buffer(self.basis_blade_grades % 2 == 1)
 
         self.cayley = self.basis.construct_gmt()
-        self.signs = torch.tensor([1, -1])
+        self.signs = nn.Buffer(torch.tensor([1, -1]))
 
-    @cached_property
-    def all_blades(self) -> Blades:
-        f = Blades(torch.arange(self.basis.num_basis_blades))
-        return f
+        self.all_blades = Blades(0, self.basis.num_basis_blades)
 
     def example(self, batch_size: int, features: int):
-        return torch.ones(batch_size, features, self.basis.num_basis_blades)
+        return torch.ones(
+            batch_size,
+            features,
+            self.basis.num_basis_blades,
+            device=next(self.buffers()).device
+        )
 
     def geometric_product(
         self,
