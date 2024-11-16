@@ -319,8 +319,14 @@ def gmt_element(bitmap_a: int, bitmap_b: int, sig_array: tuple[int, ...]):
 
 
 @dataclass
-class MultiplicationTable:
-    cayley: Tensor
+class MultiplicationTable(nn.Module):
+    # TODO: this is kinda hacky
+    cayley_input: Tensor
+    cayley: Tensor = field(init=False)
+
+    def __post_init__(self):
+        super().__init__()
+        self.cayley = nn.Buffer(self.cayley_input)
 
     @property
     def table(self):
@@ -342,7 +348,7 @@ class MultiplicationTable:
         l = blades_l.indices[:, None, None]
         o = blades_o.indices[:, None]
         r = blades_r.indices
-        return MultiplicationTable(cayley=self.cayley[l, o, r])
+        return MultiplicationTable(self.cayley[l, o, r])
 
     def multiply(self, a: Tensor, b: Tensor):
         """
