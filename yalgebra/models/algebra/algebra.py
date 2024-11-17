@@ -57,7 +57,7 @@ class Algebra(nn.Module):
             batch_size,
             features,
             self.basis.num_basis_blades,
-            device=next(self.buffers()).device
+            device=next(self.buffers()).device,
         )
 
     def geometric_product(
@@ -171,7 +171,7 @@ class Algebra(nn.Module):
         if blade_pair is None:
             blade_pair = (self.all_blades, self.all_blades)
         l, r = blade_pair
-        o = Blades(torch.tensor([0]))
+        o = Blades(0, 1)
         r = self.geometric_product(self.beta(x, blades=l), y, blades=(l, o, r))
         return r
 
