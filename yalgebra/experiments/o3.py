@@ -5,7 +5,7 @@ from torch.optim import Adam
 from torch.optim.lr_scheduler import LambdaLR
 
 from yalgebra.data.synthetic.o3 import O3Dataset
-from yalgebra.models.cglmp import O3CGMLP
+from yalgebra.models.cgmlp import O3CGMLP
 from yalgebra.trainers.trainer import Experiment
 from yalgebra.callbacks.checkpoint import Metrics
 
