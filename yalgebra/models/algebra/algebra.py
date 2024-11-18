@@ -17,7 +17,7 @@ def smooth_abs_sqrt(x: Tensor, eps: float = 1e-16):
 postinitfield = field(init=False, repr=False, hash=False)
 
 
-@dataclass(unsafe_hash=True)
+@dataclass(eq=False)
 class Algebra(DataclassModule):
     """
     signature describes what the basis vectors square to
@@ -38,6 +38,7 @@ class Algebra(DataclassModule):
 
     def __post_init__(self):
         # Layout
+        assert isinstance(self.signature, tuple), "Algebra expects the passed signature to be of type tuple[int]"
         self.basis = ShortLexBasis(signature=self.signature)
 
         # Tensors
@@ -53,6 +54,7 @@ class Algebra(DataclassModule):
         self.all_blades = Blades(0, self.basis.num_basis_blades)
 
     def example(self, batch_size: int, features: int):
+        __import__('pdb').set_trace()
         return torch.ones(
             batch_size,
             features,
