@@ -136,7 +136,8 @@ class Experiment:
 
         num_iterations = min(len(data_loader), self.max_val_batches)
         for batch_idx, batch in zip(range(num_iterations), data_loader):
-            loss: Loss = self.model(batch)
+            input, target = to_device(self.device, *batch)
+            loss: Loss = self.model(input, target)
 
             if batch_idx % logging_interval == 0:
                 logger.info(
