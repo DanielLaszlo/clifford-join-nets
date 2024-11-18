@@ -1,8 +1,8 @@
 from dataclasses import dataclass, field
-from typing import override
 
 import torch
-from torch import nn, Tensor
+from torch import Tensor
+from torch.nn import Parameter
 
 from yalgebra.models.algebra.algebra import Algebra
 from yalgebra.models.dataclass_module import DataclassModule
@@ -16,13 +16,12 @@ class NormalizationLayer(DataclassModule):
     in_features: int
     init: float = field(default=0.0, repr=False)
 
-    a: nn.Parameter = field(init=False)
+    a: Parameter = field(init=False, repr=False)
 
     def __post_init__(self):
         size = (self.in_features, self.algebra.n_subspaces)
-        self.a = nn.Parameter(torch.full(size=size, fill_value=self.init))
+        self.a = Parameter(torch.full(size=size, fill_value=self.init))
 
-    @override
     def forward(self, x: Tensor):
         """
         x: (B,I,S) Batch,Input Features,Subspaces

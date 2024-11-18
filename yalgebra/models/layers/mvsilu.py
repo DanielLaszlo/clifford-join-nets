@@ -1,9 +1,9 @@
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import override
-import torch
 
-from torch import nn, Tensor
+import torch
+from torch import Tensor
+from torch.nn import Parameter
 
 from yalgebra.models.algebra.algebra import Algebra
 from yalgebra.models.dataclass_module import DataclassModule
@@ -21,12 +21,12 @@ class MVSiLU(DataclassModule):
 
     invariant: Invariant = Invariant.NORM
 
-    a: nn.Parameter = field(init=False)
-    b: nn.Parameter = field(init=False)
+    a: Parameter = field(init=False)
+    b: Parameter = field(init=False)
 
     def __post_init__(self):
-        self.a = nn.Parameter(torch.ones(1, self.channels, self.algebra.n_subspaces))
-        self.b = nn.Parameter(torch.zeros(1, self.channels, self.algebra.n_subspaces))
+        self.a = Parameter(torch.ones(1, self.channels, self.algebra.n_subspaces))
+        self.b = Parameter(torch.zeros(1, self.channels, self.algebra.n_subspaces))
 
     def _norms_except_scalar(self, mv: Tensor):
         return self.algebra.norms(mv, grades=self.algebra.basis.unique_grades[1:])
@@ -34,7 +34,6 @@ class MVSiLU(DataclassModule):
     def _mag2s_except_scalar(self, mv: Tensor):
         return self.algebra.qs(mv, grades=self.algebra.basis.unique_grades[1:])
 
-    @override
     def forward(self, mv: Tensor):
         if self.invariant == Invariant.NORM:
             norms = self._norms_except_scalar(mv)

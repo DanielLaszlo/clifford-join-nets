@@ -1,6 +1,6 @@
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Generic, TypeVar, Union, override
+from typing import Generic, TypeVar, Union
 from torch import Tensor, save
 
 from icecream import ic
@@ -71,7 +71,6 @@ T = TypeVar("T")
 class Module(nn.Module):
     pass
 
-    @override
     def __setattr__(self, name: str, value: Tensor | nn.Module) -> None:
         return super().__setattr__(name, value)
 

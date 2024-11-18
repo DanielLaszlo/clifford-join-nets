@@ -1,12 +1,11 @@
 from dataclasses import dataclass, field
 import math
-from typing import override
-
-from yalgebra.models.algebra import Algebra
 
 import torch
-from torch import nn, Tensor
+from torch import Tensor
+from torch.nn import Parameter
 
+from yalgebra.models.algebra import Algebra
 from yalgebra.models.dataclass_module import DataclassModule
 
 
@@ -19,12 +18,12 @@ class MVLinear(DataclassModule):
     use_per_subspace_weights: bool = True
     use_bias: bool = True
 
-    weight: nn.Parameter = field(init=False)
-    bias: nn.Parameter | None = field(init=False)
+    weight: Parameter = field(init=False)
+    bias: Parameter | None = field(init=False)
 
     def __post_init__(self):
         if self.use_per_subspace_weights:
-            self.weight = nn.Parameter(
+            self.weight = Parameter(
                 torch.empty(
                     self.out_features,
                     self.in_features,
@@ -33,10 +32,10 @@ class MVLinear(DataclassModule):
             )
             # WARN: We are not actually using subspaces for bias at all
         else:
-            self.weight = nn.Parameter(torch.empty(self.out_features, self.in_features))
+            self.weight = Parameter(torch.empty(self.out_features, self.in_features))
 
         if self.use_bias:
-            self.bias = nn.Parameter(torch.empty(1, self.out_features, 1))
+            self.bias = Parameter(torch.empty(1, self.out_features, 1))
         else:
             self.bias = None
         self.reset_parameters()
@@ -47,7 +46,6 @@ class MVLinear(DataclassModule):
         if self.bias is not None:
             _ = torch.nn.init.zeros_(self.bias)
 
-    @override
     def forward(self, x: Tensor) -> Tensor:
         """
         x: (B,I,M) Batch,InFeatures,M

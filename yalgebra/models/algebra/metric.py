@@ -1,18 +1,18 @@
-import math
-import re
-from typing import NamedTuple, TypeVar, override
+from typing import NamedTuple, TypeVar
 from collections.abc import Iterable
 from itertools import product, chain, combinations
-
-from dataclasses import dataclass, field
+import math
 from functools import reduce
+import re
 import operator
+from dataclasses import dataclass, field
 
 import torch
-from torch import Tensor, nn
+from torch import Tensor
+from torch.nn import Buffer, ModuleList
+from torch.types import Number
 
 from icecream import ic
-from torch.types import Number
 
 from yalgebra.models.dataclass_module import DataclassModule
 
@@ -31,7 +31,7 @@ def powerset(iterable: Iterable[T]) -> list[tuple[T, ...]]:
 
 
 def or_many(iterable: Iterable[int]) -> int:
-    return reduce(operator.or_, iterable, 0)  # pyright: ignore[reportAny]
+    return reduce(operator.or_, iterable, 0)
 
 
 def get_blade_name(basis_vector_names: Iterable[str], prefix: str = "e") -> str:
@@ -73,7 +73,7 @@ def print_multivector(mv: Tensor, blade_names: list[str]):
     print(f"{adjusted_tensor_str}")
 
 
-@dataclass
+@dataclass(eq=False)
 class Blades(DataclassModule):
     """
     a blade is just the wedge of some basis vectors
@@ -87,7 +87,7 @@ class Blades(DataclassModule):
     indices: Tensor = field(init=False)
 
     def __post_init__(self):
-        self.indices = nn.Buffer(torch.arange(self.start, self.end))
+        self.indices = Buffer(torch.arange(self.start, self.end))
 
     def select(self, x: Tensor):
         """
@@ -96,7 +96,6 @@ class Blades(DataclassModule):
         """
         return x[..., self.indices]
 
-    @override
     def forward(self, mv: Tensor):
         return self.select(mv)
 
@@ -117,7 +116,7 @@ class BasisBlade:
 derived_field = field(init=False, repr=False)
 
 
-@dataclass
+@dataclass(eq=False)
 class ShortLexBasis(DataclassModule):
     """
     Implements a basis based on shortlex ordering
@@ -157,7 +156,7 @@ class ShortLexBasis(DataclassModule):
     subspaces: Tensor = field(init=False)  # e.g. [1,3,3,1]
 
     grade_to_slice: Tensor = derived_field
-    grade_to_blades: nn.ModuleList = derived_field
+    grade_to_blades: ModuleList = derived_field
 
     def __post_init__(self):
         num_basis_vectors = len(self.signature)
@@ -188,7 +187,7 @@ class ShortLexBasis(DataclassModule):
         # comb(n, k) = the number of ways we can select k basis vectors out of n
         # e.g. comb(3, [0,1,2,3]) = [1,3,3,1]
         self.unique_grades = list(range(self.num_basis_vectors + 1))
-        self.subspaces = nn.Buffer(
+        self.subspaces = Buffer(
             torch.tensor(
                 [math.comb(self.num_basis_vectors, g) for g in self.unique_grades]
             )
@@ -204,7 +203,7 @@ class ShortLexBasis(DataclassModule):
         #              [4, 7],
         #              [7, 8]])
         self.grade_to_slice = torch.stack([starts, ends], dim=1)
-        self.grade_to_blades = nn.ModuleList(
+        self.grade_to_blades = ModuleList(
             [Blades(start.item(), end.item()) for start, end in self.grade_to_slice]
         )
 
@@ -332,9 +331,9 @@ def gmt_element(bitmap_a: int, bitmap_b: int, sig_array: tuple[int, ...]):
     return output_bitmap, output_sign
 
 
-@dataclass
+@dataclass(eq=False)
 class MultiplicationTable(DataclassModule):
-    cayley: nn.Buffer
+    cayley: Buffer
 
     @property
     def table(self):
@@ -356,7 +355,7 @@ class MultiplicationTable(DataclassModule):
         l = blades_l.indices[:, None, None]
         o = blades_o.indices[:, None]
         r = blades_r.indices
-        return MultiplicationTable(nn.Buffer(self.cayley[l, o, r]))
+        return MultiplicationTable(Buffer(self.cayley[l, o, r]))
 
     def multiply(self, a: Tensor, b: Tensor):
         """
@@ -410,7 +409,7 @@ def construct_gmt(
     )
     # NOTE: we have densified here, which is probably quite inefficient
     cayley = mul_table.coalesce().to_dense()
-    return MultiplicationTable(nn.Buffer(cayley))
+    return MultiplicationTable(Buffer(cayley))
 
 
 if __name__ == "__main__":
@@ -435,9 +434,13 @@ if __name__ == "__main__":
     ic(e12, b.t(e12))  # pyright: ignore[reportUnusedCallResult]
     m = gmt.multiply(b.t(e1), b.t(e12))
     ic(m)  # pyright: ignore[reportUnusedCallResult]
+    ic(hash(m))  # pyright: ignore[reportUnusedCallResult]
     ic(b.t(e2))  # pyright: ignore[reportUnusedCallResult]
 
     # e1e2(e3e1)e2 = -e1e2e1(e3e2) = --e1(e2e1)e2e3 = ---e1e1e2e2e3
     assert canonical_reordering_sign(0b111, 0b011, (1, 1, 1)) == -1
     assert canonical_reordering_sign(0b111, 0b011, (1, -1, -1)) == 1
     assert canonical_reordering_sign(0b111, 0b011, (-1, -1, 1)) == -1
+
+    ic(hash(b))  # pyright: ignore[reportUnusedCallResult]
+    ic(hash(b.blades_of_grade(1)))  # pyright: ignore[reportUnusedCallResult]

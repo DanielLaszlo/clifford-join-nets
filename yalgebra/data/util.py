@@ -7,7 +7,7 @@ from numpy.lib.format import open_memmap  # pyright: ignore[reportUnknownVariabl
 from torch.utils.data import Dataset
 
 
-from typing import override, TypeVar
+from typing import TypeVar
 
 
 T = TypeVar("T", bound=np.memmap[tuple[int, ...], np.dtype[np.float32]])
@@ -40,7 +40,6 @@ class MemmapDataset(Dataset[list[T]]):
     def __len__(self):
         return self.length
 
-    @override
     def __getitem__(self, index: int) -> list[T]:
         item: list[T] = [m[index] for m in self.memmaps]
         return item

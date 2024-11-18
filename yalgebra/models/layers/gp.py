@@ -1,10 +1,9 @@
 from dataclasses import dataclass, field
 import math
-from typing import override
 
 import torch
-from torch import nn, Tensor
-
+from torch import Tensor
+from torch.nn import Parameter, Identity
 
 from yalgebra.models.algebra.algebra import Algebra
 from yalgebra.models.dataclass_module import DataclassModule
@@ -20,11 +19,11 @@ class FullyConnectedSteerableGeometricProductLayer(DataclassModule):
     # include_first_order: bool = True  # NOTE: this has always been set to true in the previous code
     normalization_init: float | None = 0.0
 
-    normalization_layer: NormalizationLayer | nn.Identity = field(init=False)
+    normalization_layer: NormalizationLayer | Identity = field(init=False)
     linear_right: MVLinear = field(init=False)
     linear_left: MVLinear = field(init=False)
     product_paths: Tensor = field(init=False)
-    weight: nn.Parameter = field(init=False)
+    weight: Parameter = field(init=False)
 
     def __post_init__(self):
         if self.normalization_init is not None:
@@ -34,7 +33,7 @@ class FullyConnectedSteerableGeometricProductLayer(DataclassModule):
                 init=self.normalization_init,
             )
         else:
-            self.normalization_layer = nn.Identity()
+            self.normalization_layer = Identity()
 
         self.linear_right = MVLinear(
             algebra=self.algebra,
@@ -55,7 +54,7 @@ class FullyConnectedSteerableGeometricProductLayer(DataclassModule):
 
         self.product_paths = self.algebra.geometric_product_paths
 
-        self.weight = nn.Parameter(
+        self.weight = Parameter(
             torch.empty(
                 self.out_features,
                 self.in_features,
@@ -91,7 +90,6 @@ class FullyConnectedSteerableGeometricProductLayer(DataclassModule):
         )
         return self.algebra.cayley.table * expanded_weight
 
-    @override
     def forward(self, mv: Tensor):
         weight = self.expand_weight()
         mv_right: Tensor = self.linear_right(mv)
