@@ -19,7 +19,7 @@ def load_experiment(config: Config) -> Experiment:
         batch_size=config.dataset.batch_size,
     )
 
-    model = O3CGMLP(config.model.hidden_features, config.model.num_layers)
+    model = O3CGMLP(hidden_features=config.model.hidden_features, num_layers=config.model.num_layers)
     optimizer = Adam(model.parameters(), lr=config.optimizer.lr)
     scheduler = LambdaLR(optimizer, lr_lambda=lambda epoch: 1.0)
     metrics = Metrics()
