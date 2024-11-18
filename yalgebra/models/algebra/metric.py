@@ -14,6 +14,8 @@ from torch import Tensor, nn
 from icecream import ic
 from torch.types import Number
 
+from yalgebra.models.dataclass_module import DataclassModule
+
 T = TypeVar("T")
 
 
@@ -72,7 +74,7 @@ def print_multivector(mv: Tensor, blade_names: list[str]):
 
 
 @dataclass
-class Blades(nn.Module):
+class Blades(DataclassModule):
     """
     a blade is just the wedge of some basis vectors
     it is also called a basis blade
@@ -85,8 +87,6 @@ class Blades(nn.Module):
     indices: Tensor = field(init=False)
 
     def __post_init__(self):
-        super().__init__()
-
         self.indices = nn.Buffer(torch.arange(self.start, self.end))
 
     def select(self, x: Tensor):
@@ -118,7 +118,7 @@ derived_field = field(init=False, repr=False)
 
 
 @dataclass
-class ShortLexBasis(nn.Module):
+class ShortLexBasis(DataclassModule):
     """
     Implements a basis based on shortlex ordering
 
@@ -160,8 +160,6 @@ class ShortLexBasis(nn.Module):
     grade_to_blades: nn.ModuleList = derived_field
 
     def __post_init__(self):
-        super().__init__()
-
         num_basis_vectors = len(self.signature)
         if self.basis_vector_names is None:
             # e.g. ['1', '2', '3']
@@ -335,14 +333,8 @@ def gmt_element(bitmap_a: int, bitmap_b: int, sig_array: tuple[int, ...]):
 
 
 @dataclass
-class MultiplicationTable(nn.Module):
-    # TODO: this is kinda hacky
-    cayley_input: Tensor
-    cayley: Tensor = field(init=False)
-
-    def __post_init__(self):
-        super().__init__()
-        self.cayley = nn.Buffer(self.cayley_input)
+class MultiplicationTable(DataclassModule):
+    cayley: nn.Buffer
 
     @property
     def table(self):
@@ -364,7 +356,7 @@ class MultiplicationTable(nn.Module):
         l = blades_l.indices[:, None, None]
         o = blades_o.indices[:, None]
         r = blades_r.indices
-        return MultiplicationTable(self.cayley[l, o, r])
+        return MultiplicationTable(nn.Buffer(self.cayley[l, o, r]))
 
     def multiply(self, a: Tensor, b: Tensor):
         """
@@ -418,7 +410,7 @@ def construct_gmt(
     )
     # NOTE: we have densified here, which is probably quite inefficient
     cayley = mul_table.coalesce().to_dense()
-    return MultiplicationTable(cayley)
+    return MultiplicationTable(nn.Buffer(cayley))
 
 
 if __name__ == "__main__":
