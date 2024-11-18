@@ -5,6 +5,8 @@ from itertools import product
 import torch
 from torch import Tensor, nn
 
+from yalgebra.models.dataclass_module import DataclassModule
+
 from .metric import MultiplicationTable, ShortLexBasis, Blades
 
 
@@ -16,7 +18,7 @@ postinitfield = field(init=False, repr=False, hash=False)
 
 
 @dataclass(unsafe_hash=True)
-class Algebra(nn.Module):
+class Algebra(DataclassModule):
     """
     signature describes what the basis vectors square to
     """
@@ -35,8 +37,6 @@ class Algebra(nn.Module):
     all_blades: Blades = field(init=False, repr=False, hash=False)
 
     def __post_init__(self):
-        super().__init__()
-
         # Layout
         self.basis = ShortLexBasis(signature=self.signature)
 
