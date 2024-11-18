@@ -1,9 +1,8 @@
 from dataclasses import dataclass, field
-from typing import override
 
 import torch
-from torch import nn, Tensor
-from torch.nn import MSELoss
+from torch import Tensor
+from torch.nn import MSELoss, Sequential
 
 from yalgebra.models.algebra.algebra import Algebra
 from yalgebra.models.dataclass_module import DataclassModule
@@ -23,12 +22,10 @@ class O3CGMLP(DataclassModule):
     init_normalization: float = 0.0
 
     algebra: Algebra = field(init=False)
-    net: nn.Sequential = field(init=False)
-    loss: nn.MSELoss = field(init=False)
+    net: Sequential = field(init=False)
+    loss: MSELoss = field(init=False)
 
     def __post_init__(self):
-        super().__init__()
-
         self.algebra = Algebra((1, 1, 1))
 
         first_layer = FullyConnectedSteerableGeometricProductLayer(
@@ -48,10 +45,9 @@ class O3CGMLP(DataclassModule):
             out_features=self.out_features,
         )
 
-        self.net = nn.Sequential(first_layer, *hidden_layers, last_layer)
+        self.net = Sequential(first_layer, *hidden_layers, last_layer)
         self.loss = MSELoss(reduction="none")
 
-    @override
     def forward(self, mv: Tensor, target: Tensor) -> Loss:
         grade1 = self.algebra.basis.blades_of_grade(1)
         mv = self.algebra.embed(mv, grade1)
