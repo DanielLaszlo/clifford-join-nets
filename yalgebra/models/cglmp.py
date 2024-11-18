@@ -6,6 +6,7 @@ from torch import nn, Tensor
 from torch.nn import MSELoss
 
 from yalgebra.models.algebra.algebra import Algebra
+from yalgebra.models.dataclass_module import DataclassModule
 from yalgebra.models.layers.gp import FullyConnectedSteerableGeometricProductLayer
 from yalgebra.models.layers.mvsilu import MVSiLU
 
@@ -14,7 +15,7 @@ from .base import Loss
 
 # NOTE: if eq=True (by default), @dataclass will set __hash__ to None, marking this class explicitly unhashable, which conflicts with pytorch's mechanisms
 @dataclass(eq=False)
-class O3CGMLP(nn.Module):
+class O3CGMLP(DataclassModule):
     in_features: int = 3
     hidden_features: int = 32
     out_features: int = 1
