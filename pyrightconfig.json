@@ -3,5 +3,10 @@
     "reportUnknownMemberType": false,
     "reportAny": false,
     "reportPrivateUsage": false,
-    "reportUnknownVariableType": false
+    "reportUnknownVariableType": false,
+    "reportMissingTypeArgument": false,
+    "reportImplicitOverride": false,
+    "reportUntypedFunctionDecorator": false
+
+
 }
