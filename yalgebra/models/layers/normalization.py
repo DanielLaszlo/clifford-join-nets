@@ -5,12 +5,13 @@ import torch
 from torch import nn, Tensor
 
 from yalgebra.models.algebra.algebra import Algebra
+from yalgebra.models.dataclass_module import DataclassModule
 
 EPS = 1e-6
 
 
 @dataclass(eq=False)
-class NormalizationLayer(nn.Module):
+class NormalizationLayer(DataclassModule):
     algebra: Algebra = field(repr=False)
     in_features: int
     init: float = field(default=0.0, repr=False)
@@ -18,8 +19,6 @@ class NormalizationLayer(nn.Module):
     a: nn.Parameter = field(init=False)
 
     def __post_init__(self):
-        super().__init__()
-
         size = (self.in_features, self.algebra.n_subspaces)
         self.a = nn.Parameter(torch.full(size=size, fill_value=self.init))
 

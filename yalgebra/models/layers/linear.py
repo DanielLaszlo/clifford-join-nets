@@ -7,9 +7,11 @@ from yalgebra.models.algebra import Algebra
 import torch
 from torch import nn, Tensor
 
+from yalgebra.models.dataclass_module import DataclassModule
+
 
 @dataclass(eq=False)
-class MVLinear(nn.Module):
+class MVLinear(DataclassModule):
     algebra: Algebra = field(repr=False)
     in_features: int
     out_features: int
@@ -21,8 +23,6 @@ class MVLinear(nn.Module):
     bias: nn.Parameter | None = field(init=False)
 
     def __post_init__(self):
-        super().__init__()
-
         if self.use_per_subspace_weights:
             self.weight = nn.Parameter(
                 torch.empty(
@@ -151,7 +151,7 @@ def test4(algebra: Algebra):
 if __name__ == "__main__":
     from icecream import ic
 
-    algebra = Algebra([1, 1])
+    algebra = Algebra((1, 1))
     ic(algebra)  # pyright: ignore[reportUnusedCallResult]
 
     test1(algebra)

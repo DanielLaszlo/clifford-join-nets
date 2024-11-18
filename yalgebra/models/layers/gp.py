@@ -7,12 +7,13 @@ from torch import nn, Tensor
 
 
 from yalgebra.models.algebra.algebra import Algebra
+from yalgebra.models.dataclass_module import DataclassModule
 from yalgebra.models.layers.linear import MVLinear
 from yalgebra.models.layers.normalization import NormalizationLayer
 
 
 @dataclass(eq=False)
-class FullyConnectedSteerableGeometricProductLayer(nn.Module):
+class FullyConnectedSteerableGeometricProductLayer(DataclassModule):
     algebra: Algebra = field(repr=False)
     in_features: int
     out_features: int
@@ -26,8 +27,6 @@ class FullyConnectedSteerableGeometricProductLayer(nn.Module):
     weight: nn.Parameter = field(init=False)
 
     def __post_init__(self):
-        super().__init__()
-
         if self.normalization_init is not None:
             self.normalization_layer = NormalizationLayer(
                 algebra=self.algebra,

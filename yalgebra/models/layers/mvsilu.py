@@ -6,6 +6,7 @@ import torch
 from torch import nn, Tensor
 
 from yalgebra.models.algebra.algebra import Algebra
+from yalgebra.models.dataclass_module import DataclassModule
 
 
 class Invariant(Enum):
@@ -14,7 +15,7 @@ class Invariant(Enum):
 
 
 @dataclass(eq=False)
-class MVSiLU(nn.Module):
+class MVSiLU(DataclassModule):
     algebra: Algebra
     channels: int
 
@@ -24,8 +25,6 @@ class MVSiLU(nn.Module):
     b: nn.Parameter = field(init=False)
 
     def __post_init__(self):
-        super().__init__()
-
         self.a = nn.Parameter(torch.ones(1, self.channels, self.algebra.n_subspaces))
         self.b = nn.Parameter(torch.zeros(1, self.channels, self.algebra.n_subspaces))
 
