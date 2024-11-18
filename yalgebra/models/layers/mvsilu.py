@@ -50,3 +50,17 @@ class MVSiLU(DataclassModule):
         scaled_mv = self.algebra.basis.expand_grades_to_blades(scaled)
         y = mv * torch.sigmoid(scaled_mv)
         return y
+
+
+if __name__ == "__main__":
+    from icecream import ic
+
+    algebra = Algebra(signature=(1, 1, 1, 1))
+    C = 10
+    m = MVSiLU(algebra=algebra, channels=C, invariant=Invariant.NORM)
+
+    y = m.forward(algebra.example(batch_size=32, features=C))
+
+    ic(algebra)  # pyright: ignore[reportUnusedCallResult]
+    ic(m)  # pyright: ignore[reportUnusedCallResult]
+    ic(y)  # pyright: ignore[reportUnusedCallResult]
