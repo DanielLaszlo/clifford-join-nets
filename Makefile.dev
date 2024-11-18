@@ -1,3 +1,6 @@
 sync:
 	watchexec --workdir . -r -- 'rsync -azP --exclude=.git --filter=":- /.gitignore" ./ halgrok:/home/daniel/t/yalgebra/'
 
+sync-vast:
+	watchexec --workdir . -r -- 'rsync -azP --exclude=.git --filter=":- /.gitignore" ./ vastai:/root/yalgebra/'
+
