@@ -54,7 +54,6 @@ class Algebra(DataclassModule):
         self.all_blades = Blades(0, self.basis.num_basis_blades)
 
     def example(self, batch_size: int, features: int):
-        __import__('pdb').set_trace()
         return torch.ones(
             batch_size,
             features,
