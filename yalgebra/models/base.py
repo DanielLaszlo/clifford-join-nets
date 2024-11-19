@@ -7,3 +7,6 @@ from torch import Tensor
 class Loss:
     loss: Tensor
     losses: Tensor
+
+    def backward(self):
+        _ = self.loss.backward()
