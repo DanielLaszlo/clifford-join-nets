@@ -1,6 +1,5 @@
 import math
 from dataclasses import dataclass, field
-from datetime import datetime
 from pathlib import Path
 
 from loguru import logger
@@ -13,6 +12,7 @@ from torch.utils.data import DataLoader
 
 
 from yalgebra.callbacks.checkpoint import Checkpoint, Metrics
+from yalgebra.data.util import T
 from yalgebra.data.synthetic.o3 import DatasetLoader
 from yalgebra.models.base import Loss
 from yalgebra.trainers.progress import Progress
@@ -25,14 +25,14 @@ class Tester:
         with torch.no_grad():
             self.test_loop(model, optimizer, test_loader, validation=False)
 
-    @torch.no_grad()  # pyright: ignore[reportUntypedFunctionDecorator]
+    @torch.no_grad()
     def test_loop(self, model):
         pass
 
 
 @dataclass
 class Trainer:
-    data: DatasetLoader  # pyright: ignore[reportMissingTypeArgument]
+    data: DatasetLoader
     model: nn.Module
     optimizer: Optimizer
 
@@ -45,7 +45,7 @@ class Trainer:
         loss: Loss = self.model(input, target)
 
         self.optimizer.zero_grad(set_to_none=True)
-        loss.loss.backward()  # pyright: ignore[reportUnusedCallResult]
+        loss.backward()
         self.optimizer.step()
 
         if isnan(loss.loss):
@@ -126,13 +126,13 @@ class Experiment:
         return (self.progress.global_step % self.val_check_interval) == 0
 
     @torch.no_grad()
-    def test_loop(self, testing: bool = False, logging_interval: int = 32):
+    def test_loop(
+        self,
+        data_loader: DataLoader[list[T]],
+        logging_context: str,
+        logging_interval: int = 32,
+    ):
         self.model = self.model.eval()
-
-        if testing:
-            data_loader = self.dataset.test_loader
-        else:
-            data_loader = self.dataset.val_loader
 
         num_iterations = min(len(data_loader), self.max_val_batches)
         for batch_idx, batch in zip(range(num_iterations), data_loader):
@@ -141,11 +141,10 @@ class Experiment:
 
             if batch_idx % logging_interval == 0:
                 logger.info(
-                    f"[Experiment/{'testing' if testing else 'validation'}] Step: {self.progress.global_step} Batch: {batch_idx} / {len(data_loader)}"
+                    f"{logging_context} Step: {self.progress.global_step} Batch: {batch_idx} / {len(data_loader)}"
                 )
 
-        if not testing:
-            self.on_test_end()
+        self.on_test_end()
 
     def on_test_end(self):
         pass
@@ -164,12 +163,17 @@ class Experiment:
                 input, target = to_device(self.device, *batch)
 
                 if self.should_log:
-                    logger.info(f"[Experiment/training] current step: {current_step:>6} ")
+                    logger.info(
+                        f"[Experiment/training] current step: {current_step:>6} "
+                    )
                 self.trainer.train_step(input, target, self.should_log)
                 self.scheduler.step()
 
                 if self.should_validate:
-                    self.test_loop(testing=False)
+                    self.test_loop(
+                        self.dataset.val_loader,
+                        logging_context="[Experiment/validation]",
+                    )
 
 
 def to_device(device: torch.device, *batch: Tensor) -> tuple[Tensor, ...]:
