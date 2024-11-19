@@ -377,48 +377,63 @@ class MultiplicationTable(DataclassModule):
         return (self.cayley != 0).any()
 
 
-def construct_gmt(
-    basis_blades: list[BasisBlade], signature: tuple[int, ...]
-) -> MultiplicationTable:
-    B = len(basis_blades)
+@dataclass
+class GeometricProduct:
+    basis: ShortLexBasis
+    # algebra: Algebra
+    # basis_blades: list[BasisBlade]
+    # signature: tuple[int, ...]
 
-    # e.g. [0, 1, 2, 4, 3, 5, 6, 7]
-    index_to_bitmap = torch.empty(B, dtype=torch.int)
-    bitmap_to_index = torch.empty(B, dtype=torch.int)
-    for bb in basis_blades:
-        index_to_bitmap[bb.idx] = bb.bitmap
-        bitmap_to_index[bb.bitmap] = bb.idx
+    operand_indices: Tensor = field(init=False)
+    mult_table_vals: Tensor = field(init=False)
 
-    # each of the B blades multiplied by each of the B blades will yield another
-    # blade, that can be described by a triplet in the multiplication table (i,j,k)
-    operand_indices = torch.zeros((3, B, B), dtype=torch.int)
-    mult_table_vals = torch.zeros((B, B), dtype=torch.float)
+    def __post_init__(self):
+        basis_blades = self.basis.blades
 
-    blade_indices = list(range(B))
-    for i, j in product(blade_indices, blade_indices):
-        bitmap_i, bitmap_j = index_to_bitmap[i], index_to_bitmap[j]
-        bitmap_v, sign = gmt_element(int(bitmap_i), int(bitmap_j), signature)
-        v = bitmap_to_index[bitmap_v]
-        operand_indices[:, i, j] = torch.tensor([i, v, j])
-        mult_table_vals[i, j] = sign
+        B = len(basis_blades)
 
-    """
-    Example mult_table_vals for Cl(2)
-              1  e1  e2  e12
-       [  1 [ 1,  1,  1,  1],
-         e1 [ 1,  1,  1,  1],
-         e2 [ 1, -1,  1, -1],
-        e12 [ 1, -1,  1, -1] ]
-    """
+        # e.g. [0, 1, 2, 4, 3, 5, 6, 7]
+        index_to_bitmap = torch.empty(B, dtype=torch.int)
+        bitmap_to_index = torch.empty(B, dtype=torch.int)
+        for bb in basis_blades:
+            index_to_bitmap[bb.idx] = bb.bitmap
+            bitmap_to_index[bb.bitmap] = bb.idx
 
-    mul_table = torch.sparse_coo_tensor(
-        indices=operand_indices.flatten(start_dim=1),
-        values=mult_table_vals.flatten(),
-        size=(B, B, B),
-    )
-    # NOTE: we have densified here, which is probably quite inefficient
-    cayley = mul_table.coalesce().to_dense()
-    return MultiplicationTable(Buffer(cayley))
+        # each of the B blades multiplied by each of the B blades will yield another
+        # blade, that can be described by a triplet in the multiplication table (i,j,k)
+        self.operand_indices = torch.zeros((3, B, B), dtype=torch.int)
+        self.mult_table_vals = torch.zeros((B, B), dtype=torch.float)
+
+        blade_indices = list(range(B))
+        for i, j in product(blade_indices, blade_indices):
+            bitmap_i, bitmap_j = index_to_bitmap[i], index_to_bitmap[j]
+            bitmap_v, sign = gmt_element(
+                int(bitmap_i), int(bitmap_j), self.basis.signature
+            )
+            v = bitmap_to_index[bitmap_v]
+            self.operand_indices[:, i, j] = torch.tensor([i, v, j])
+            self.mult_table_vals[i, j] = sign
+
+        """
+        Example mult_table_vals for Cl(2)
+                  1  e1  e2  e12
+           [  1 [ 1,  1,  1,  1],
+             e1 [ 1,  1,  1,  1],
+             e2 [ 1, -1,  1, -1],
+            e12 [ 1, -1,  1, -1] ]
+
+        Example operand_indices for Cl(2)
+           [ [ 0 0 0 0 1 1 1 1 2 2 2 2 3 3 3 3 ]
+             [ 0 1 2 3 1 0 3 2 2 3 0 1 3 2 1 0 ]
+             [ 0 1 2 3 0 1 2 3 0 1 2 3 0 1 2 3 ] ]
+
+        And these two construct the sparse multiplication table
+            e.g.
+            mt[0,0,0] =  1  meaning that 1 * 1 = 1
+            mt[1,3,2] =  1  meaning that e1 * e2 = e12
+            mt[2,3,1] = -1  meaning that e2 * e1 = -e12
+        """
+
 
 
 if __name__ == "__main__":
