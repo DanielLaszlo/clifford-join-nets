@@ -112,7 +112,7 @@ class Experiment:
     def should_stop(self):
         if self.progress.global_step >= self.max_steps:
             logger.info(
-                f"[Experiment] stopping: global_step {self.progress.global_step} reached max_steps ({self.max_steps})"
+                f"[Experiment/stopping]: global_step {self.progress.global_step} reached max_steps ({self.max_steps})"
             )
             return True
         return False
@@ -141,7 +141,7 @@ class Experiment:
 
             if batch_idx % logging_interval == 0:
                 logger.info(
-                    f"[Experiment - {'testing' if testing else 'validation'}] Step: {self.progress.global_step} Batch: {batch_idx} / {len(data_loader)}"
+                    f"[Experiment/{'testing' if testing else 'validation'}] Step: {self.progress.global_step} Batch: {batch_idx} / {len(data_loader)}"
                 )
 
         if not testing:
@@ -156,13 +156,15 @@ class Experiment:
                 break
 
             logger.info(
-                f"[Experiment] current epoch: {self.progress.current_epoch:>6} "
+                f"[Experiment/training] current epoch: {self.progress.current_epoch:>6} "
             )
             for batch, current_step in zip(
                 self.dataset.train_loader, self.progress.count_steps()
             ):
                 input, target = to_device(self.device, *batch)
-                logger.info(f"[Experiment] current step: {current_step:>6} ")
+
+                if self.should_log:
+                    logger.info(f"[Experiment/training] current step: {current_step:>6} ")
                 self.trainer.train_step(input, target, self.should_log)
                 self.scheduler.step()
 
