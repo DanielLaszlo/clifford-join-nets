@@ -26,6 +26,7 @@ install-vast:
 	pip install loguru
 	pip install pydantic_yaml
 	pip install icecream
+	pip install rich
 	
 torch-cpu:
 	pip3 install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cpu
