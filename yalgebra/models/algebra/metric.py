@@ -34,13 +34,22 @@ def or_many(iterable: Iterable[int]) -> int:
     return reduce(operator.or_, iterable, 0)
 
 
-def get_blade_name(basis_vector_names: Iterable[str], prefix: str = "e") -> str:
-    merged = "".join(basis_vector_names)
-    if merged:
-        blade_name = prefix + merged
-    else:
-        blade_name = ""
-    return blade_name
+def get_blade_name(basis_vector_names: Iterable[str], unit_name: str = "1") -> str:
+    """
+    Creates a blade name, by finding the common prefix of the names, and concatenating this with the unique parts of the names
+    """
+    names = list(basis_vector_names)
+    assert len(set(names)) == len(names), "Basis vector names should be unique"
+
+    if not names:
+        return unit_name
+
+    prefix = commonprefix(names)
+    p = len(prefix)
+
+    blade_name = "".join([name[p:] for name in names])
+
+    return prefix + blade_name
 
 
 def print_multivector(mv: Tensor, blade_names: list[str]):
