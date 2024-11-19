@@ -1,6 +1,6 @@
 from pathlib import Path
 from dataclasses import dataclass, field
-from typing import Generic, TypeVar
+from typing import TypeVar
 
 from loguru import logger
 
@@ -37,7 +37,7 @@ def generate_dataset(output_folder: Path):
 
 
 @dataclass
-class DatasetLoader(Generic[T]):
+class DatasetLoader:
     train_loader: DataLoader[list[T]]
     val_loader: DataLoader[list[T]]
     test_loader: DataLoader[list[T]]
@@ -47,18 +47,18 @@ U = TypeVar("U", bound=np.memmap[tuple[int, int], np.dtype[np.float32]])
 
 
 @dataclass
-class O3Dataset(Generic[T]):
+class O3Dataset:
     dataset_folder: Path
     num_samples: int = 256
     batch_size: int = 32
 
-    loader: DatasetLoader[T] = field(init=False)
+    loader: DatasetLoader = field(init=False)
 
     def __post_init__(self):
         def load_split(split: str):
             input = self.dataset_folder / f"{split}_input.npy"
             target = self.dataset_folder / f"{split}_target.npy"
-            dataset: MemmapDataset[T] = MemmapDataset(
+            dataset: MemmapDataset = MemmapDataset(
                 [input, target], num_samples=self.num_samples
             )
             return dataset

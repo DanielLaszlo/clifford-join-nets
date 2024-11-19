@@ -10,7 +10,7 @@ from torch.utils.data import Dataset
 from typing import TypeVar
 
 
-T = TypeVar("T", bound=np.memmap[tuple[int, ...], np.dtype[np.float32]])
+T = np.memmap[tuple[int, ...], np.dtype[np.float32]]
 
 
 @dataclass
