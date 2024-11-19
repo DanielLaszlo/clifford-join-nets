@@ -6,15 +6,18 @@ from functools import reduce
 import re
 import operator
 from dataclasses import dataclass, field
+from os.path import commonprefix
 
 import torch
 from torch import Tensor
 from torch.nn import Buffer, ModuleList
 from torch.types import Number
 
-from icecream import ic
+import numpy as np
 
+from yalgebra.debug.tables import print_multiplication_table
 from yalgebra.models.dataclass_module import DataclassModule
+
 
 T = TypeVar("T")
 
@@ -258,10 +261,6 @@ class ShortLexBasis(DataclassModule):
     def blade_grades(self):
         return [b.grade for b in self.blades]
 
-    def construct_gmt(self):
-        cayley = construct_gmt(basis_blades=self.blades, signature=self.signature)
-        return cayley
-
 
 def count_set_bits(n: int):
     count = 0
@@ -434,9 +433,40 @@ class GeometricProduct:
             mt[2,3,1] = -1  meaning that e2 * e1 = -e12
         """
 
+    def print_table(self):
+        B = len(self.basis.blades)
+        operand_indices = self.operand_indices.flatten(start_dim=1)
+        table = np.zeros((B, B), dtype="<U10")
+        for [i, v, j] in operand_indices.T:
+            if self.mult_table_vals[i, j] == 0:
+                table[int(i), int(j)] = "0"
+            else:
+                minus_sign = bool(self.mult_table_vals[i, j] < 0)
+                sign = "-" if minus_sign else ""
+                table[int(i), int(j)] = sign + self.basis.blades[int(v)].name
+        header = [b.name for b in self.basis.blades]
+        print_multiplication_table(
+            title="Geometric Product Multiplication Table",
+            header=header,
+            first_column=header,
+            table_data=table,
+        )
+
+    def geometric_multiplication_table(self) -> MultiplicationTable:
+        B = len(self.basis.blades)
+        mul_table = torch.sparse_coo_tensor(
+            indices=self.operand_indices.flatten(start_dim=1),
+            values=self.mult_table_vals.flatten(),
+            size=(B, B, B),
+        )
+
+        # NOTE: we have densified here, which is probably quite inefficient
+        cayley = mul_table.coalesce().to_dense()
+        return MultiplicationTable(Buffer(cayley))
 
 
-if __name__ == "__main__":
+
+def test1():
     from icecream import ic
 
     signature = (1, 1, 0)
@@ -445,9 +475,8 @@ if __name__ == "__main__":
     b = ShortLexBasis(signature, basis_vector_names)
     ic(b)  # pyright: ignore[reportUnusedCallResult]
 
-    cayley = b.construct_gmt()
-
-    gmt = construct_gmt(b.blades, signature)
+    gp = GeometricProduct(b)
+    gmt = gp.geometric_multiplication_table()
 
     b = b
     e1 = b.e(1)
