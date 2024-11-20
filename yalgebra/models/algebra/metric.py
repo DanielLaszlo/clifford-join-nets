@@ -259,7 +259,7 @@ class ShortLexBasis(DataclassModule):
 
     @property
     def blade_grades(self):
-        return [b.grade for b in self.blades]
+        return torch.tensor([b.grade for b in self.blades])
 
 
 def count_set_bits(n: int):
