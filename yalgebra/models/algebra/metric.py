@@ -461,6 +461,24 @@ class GeometricProduct:
         cayley = mul_table.coalesce().to_dense()
         return MultiplicationTable(Buffer(cayley))
 
+    def construct_graded_mt(self):
+        B = self.basis.num_basis_blades
+        # E.g. Tensor([0, 1, 1, 2])
+        grades = self.basis.blade_grades
+
+        # Shape: [3, B*B]
+        operands = self.operand_indices.flatten(start_dim=1)
+        values = self.mult_table_vals.flatten()
+        operand_grades = grades[operands]
+        mask = operand_grades[0] + operand_grades[2] == operand_grades[1]
+
+        mul_table = torch.sparse_coo_tensor(
+            indices=operands[:, mask],
+            values=values[mask],
+            size=(B, B, B),
+        )
+        cayley = mul_table.coalesce().to_dense()
+        return MultiplicationTable(Buffer(cayley))
 
 
 def test1():
