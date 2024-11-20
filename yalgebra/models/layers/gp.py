@@ -88,7 +88,7 @@ class FullyConnectedSteerableGeometricProductLayer(DataclassModule):
         expanded_weight = self.algebra.basis.expand_grades_to_blades(
             weight, dims=(-1, -2, -3)
         )
-        return self.algebra.cayley.table * expanded_weight
+        return self.algebra.cayley.cayley * expanded_weight
 
     def forward(self, mv: Tensor):
         weight = self.expand_weight()
