@@ -34,10 +34,7 @@ def test1():
     ic(hash(b))  # pyright: ignore[reportUnusedCallResult]
     ic(hash(b.blades_of_grade(1)))  # pyright: ignore[reportUnusedCallResult]
 
-
-if __name__ == "__main__":
-    test1()
-
+def test2():
     from icecream import ic
 
     basis = ShortLexBasis((1, 1, 0), basis_vector_names=("e1", "e2", "e0"))
@@ -51,3 +48,8 @@ if __name__ == "__main__":
 
     omt = gp.construct_omt()
     omt.print_table(title="Wedge product")
+
+
+if __name__ == "__main__":
+    test1()
+    test2()
