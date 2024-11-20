@@ -34,6 +34,7 @@ def test1():
     ic(hash(b))  # pyright: ignore[reportUnusedCallResult]
     ic(hash(b.blades_of_grade(1)))  # pyright: ignore[reportUnusedCallResult]
 
+
 def test2():
     from icecream import ic
 
@@ -41,13 +42,19 @@ def test2():
     ic(basis)  # pyright: ignore[reportUnusedCallResult]
 
     gp = GeometricProduct(basis=basis)
+    print(gp)
     grade2_blades = basis.blades_of_grade(2)
     all_blades = basis.blades_all()
     st = gp.multiplication_table.subtable(grade2_blades, all_blades, grade2_blades)
-    st.print_table(title="Geometric Product")
+    print(st.pretty_table(title="Geometric Product"))
 
     omt = gp.construct_omt()
-    omt.print_table(title="Wedge product")
+    print(omt.pretty_table(title="Wedge product"))
+
+
+    basis = ShortLexBasis((1, 1, 1))
+    gp = GeometricProduct(basis=basis)
+    print(gp)
 
 
 if __name__ == "__main__":

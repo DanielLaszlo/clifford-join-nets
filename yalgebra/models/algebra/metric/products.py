@@ -158,7 +158,10 @@ class MultiplicationTable(DataclassModule):
         # NOTE: we have densified here, which is probably quite inefficient
         self.cayley = Buffer(subcayley)
 
-    def print_table(self, title: str = "Multiplication Table"):
+    def __repr__(self):
+        return self.pretty_table()
+
+    def pretty_table(self, title: str = "Multiplication Table"):
         B = self.basis.num_basis_blades
         table = np.zeros((B, B), dtype="<U10")
 
@@ -180,9 +183,10 @@ class MultiplicationTable(DataclassModule):
                 print_value = blade_name
             table[int(i), int(j)] = print_value
         header = [b.name for b in self.basis.blades]
-        print_multiplication_table(
+        pretty_table = print_multiplication_table(
             title=title, header=header, first_column=header, table_data=table
         )
+        return pretty_table
 
     # TODO: Could we cache this computation? Should we
     def subtable(

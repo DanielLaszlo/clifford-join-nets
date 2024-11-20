@@ -9,7 +9,7 @@ def print_multiplication_table(
     header: list[str],
     first_column: list[str],
     table_data: np.ndarray[tuple[int, int], np.dtype[Any]],
-):
+) -> str:
 
     # Initialize console
     console = Console()
@@ -31,14 +31,18 @@ def print_multiplication_table(
         row_data = list(map(str, row))
         table.add_row(str(head), *row_data)
 
-    # Print the table
-    console.print(table)
+    with console.capture() as capture:
+        # Print the table
+        console.print(table)
+
+    return capture.get()
 
 
 if __name__ == "__main__":
-    print_multiplication_table(
+    mt = print_multiplication_table(
         title="Multiplication Table",
         header=list(map(str, range(1, 11))),
         first_column=list(map(str, range(1, 11))),
         table_data=np.array([[i * j for i in range(1, 11)] for j in range(1, 11)]),
     )
+    print(mt)
