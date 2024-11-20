@@ -7,7 +7,7 @@ from torch import Tensor, nn
 
 from yalgebra.models.dataclass_module import DataclassModule
 
-from .metric import MultiplicationTable, ShortLexBasis, Blades
+from .metric import GeometricProduct, MultiplicationTable, ShortLexBasis, Blades
 
 
 def smooth_abs_sqrt(x: Tensor, eps: float = 1e-16):
@@ -50,7 +50,7 @@ class Algebra(DataclassModule):
         self.even_grades = nn.Buffer(self.basis_blade_grades % 2 == 0)
         self.odd_grades = nn.Buffer(self.basis_blade_grades % 2 == 1)
 
-        self.cayley = self.basis.construct_gmt()
+        self.cayley = GeometricProduct(self.basis).multiplication_table
         self.signs = nn.Buffer(torch.tensor([1, -1]))
 
         self.all_blades = Blades(0, self.basis.num_basis_blades)
@@ -207,6 +207,7 @@ class Algebra(DataclassModule):
     def norms(self, mv: Tensor, grades: list[int] | None = None) -> list[Tensor]:
         if grades is None:
             grades = self.basis.unique_grades
+
 
         norms: list[Tensor] = []
         for grade in grades:
