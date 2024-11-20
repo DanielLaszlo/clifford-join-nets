@@ -1,4 +1,4 @@
-from typing import NamedTuple, TypeVar
+from typing import Callable, NamedTuple, TypeVar
 from collections.abc import Iterable
 from itertools import product, chain, combinations
 import math
@@ -230,6 +230,9 @@ class ShortLexBasis(DataclassModule):
         b: Blades = self.grade_to_blades[grade]  # pyright: ignore[reportAssignmentType]
         return b
 
+    def blades_all(self) -> Blades:
+        return Blades(0, self.num_basis_blades)
+
     def fn(self, mv: Tensor):
         e = torch.repeat_interleave(mv, self.subspaces, dim=-1)
         return e
@@ -338,7 +341,46 @@ def gmt_element(bitmap_a: int, bitmap_b: int, sig_array: tuple[int, ...]):
 
 @dataclass(eq=False)
 class MultiplicationTable(DataclassModule):
-    cayley: Buffer
+    basis: ShortLexBasis
+    operand_indices: Tensor
+    values: Tensor
+
+    cayley: Buffer = field(init=False)
+
+    def __post_init__(self):
+        # operand_indices should have shape [3, B, B]
+        # and mult_table_vals should have shape [B, B]
+        assert (
+            self.operand_indices.shape[0] == 3 and len(self.operand_indices.shape) == 2
+        )
+        assert self.values.shape[0] == self.operand_indices.shape[1]
+
+        B = self.basis.num_basis_blades
+        mul_table = torch.sparse_coo_tensor(
+            indices=self.operand_indices.flatten(start_dim=1),
+            values=self.values.flatten(),
+            size=(B, B, B),
+        )
+
+        # NOTE: we have densified here, which is probably quite inefficient
+        self.cayley = Buffer(mul_table.coalesce().to_dense())
+
+    def print_table(self, title: str = "Multiplication Table"):
+        B = self.basis.num_basis_blades
+        table = np.zeros((B, B), dtype="<U10")
+        for [i, v, j], value in zip(self.operand_indices.T, self.values):
+            blade_name = self.basis.blades[int(v)].name
+            if value == 0:
+                print_value = "0"
+            elif value < 0:
+                print_value = "-" + blade_name
+            else:
+                print_value = blade_name
+            table[int(i), int(j)] = print_value
+        header = [b.name for b in self.basis.blades]
+        print_multiplication_table(
+            title=title, header=header, first_column=header, table_data=table
+        )
 
     @property
     def table(self):
@@ -357,10 +399,26 @@ class MultiplicationTable(DataclassModule):
         i, j, k = meshgrid(blades_l, blades_o, blades_r, indexing="ij")
         cayley[i, j, k]
         """
-        l = blades_l.indices[:, None, None]
-        o = blades_o.indices[:, None]
+        l = blades_l.indices
+        o = blades_o.indices
         r = blades_r.indices
-        return MultiplicationTable(Buffer(self.cayley[l, o, r]))
+
+        def indices_filter(operand_indices: Tensor):
+            lmask = torch.isin(operand_indices[0], l)
+            omask = torch.isin(operand_indices[1], o)
+            rmask = torch.isin(operand_indices[2], r)
+
+            lrmask = torch.logical_and(lmask, rmask)
+            mask = torch.logical_and(lrmask, omask)
+            return mask
+
+        return self.filter(indices_filter)
+
+    def filter(self, indices_filter: Callable[[Tensor], Tensor]):
+        mask = indices_filter(self.operand_indices)
+        return MultiplicationTable(
+            self.basis, self.operand_indices[:, mask], self.values[mask]
+        )
 
     def multiply(self, a: Tensor, b: Tensor):
         """
@@ -376,12 +434,8 @@ class MultiplicationTable(DataclassModule):
 @dataclass
 class GeometricProduct:
     basis: ShortLexBasis
-    # algebra: Algebra
-    # basis_blades: list[BasisBlade]
-    # signature: tuple[int, ...]
 
-    operand_indices: Tensor = field(init=False)
-    mult_table_vals: Tensor = field(init=False)
+    multiplication_table: MultiplicationTable = field(init=False)
 
     def __post_init__(self):
         basis_blades = self.basis.blades
@@ -397,8 +451,8 @@ class GeometricProduct:
 
         # each of the B blades multiplied by each of the B blades will yield another
         # blade, that can be described by a triplet in the multiplication table (i,j,k)
-        self.operand_indices = torch.zeros((3, B, B), dtype=torch.int)
-        self.mult_table_vals = torch.zeros((B, B), dtype=torch.float)
+        operand_indices = torch.zeros((3, B, B), dtype=torch.int)
+        mult_table_vals = torch.zeros((B, B), dtype=torch.float)
 
         blade_indices = list(range(B))
         for i, j in product(blade_indices, blade_indices):
@@ -407,8 +461,12 @@ class GeometricProduct:
                 int(bitmap_i), int(bitmap_j), self.basis.signature
             )
             v = bitmap_to_index[bitmap_v]
-            self.operand_indices[:, i, j] = torch.tensor([i, v, j])
-            self.mult_table_vals[i, j] = sign
+            operand_indices[:, i, j] = torch.tensor([i, v, j])
+            mult_table_vals[i, j] = sign
+
+        self.multiplication_table = MultiplicationTable(
+            self.basis, operand_indices.flatten(1), mult_table_vals.flatten()
+        )
 
         """
         Example mult_table_vals for Cl(2)
@@ -430,55 +488,14 @@ class GeometricProduct:
             mt[2,3,1] = -1  meaning that e2 * e1 = -e12
         """
 
-    def print_table(self):
-        B = len(self.basis.blades)
-        operand_indices = self.operand_indices.flatten(start_dim=1)
-        table = np.zeros((B, B), dtype="<U10")
-        for [i, v, j] in operand_indices.T:
-            if self.mult_table_vals[i, j] == 0:
-                table[int(i), int(j)] = "0"
-            else:
-                minus_sign = bool(self.mult_table_vals[i, j] < 0)
-                sign = "-" if minus_sign else ""
-                table[int(i), int(j)] = sign + self.basis.blades[int(v)].name
-        header = [b.name for b in self.basis.blades]
-        print_multiplication_table(
-            title="Geometric Product Multiplication Table",
-            header=header,
-            first_column=header,
-            table_data=table,
-        )
+    def construct_omt(self) -> MultiplicationTable:
+        def indices_filter(operand_indices: Tensor):
+            operand_grades = self.basis.blade_grades[operand_indices]
+            mask = operand_grades[0] + operand_grades[2] == operand_grades[1]
+            return mask
 
-    def geometric_multiplication_table(self) -> MultiplicationTable:
-        B = len(self.basis.blades)
-        mul_table = torch.sparse_coo_tensor(
-            indices=self.operand_indices.flatten(start_dim=1),
-            values=self.mult_table_vals.flatten(),
-            size=(B, B, B),
-        )
-
-        # NOTE: we have densified here, which is probably quite inefficient
-        cayley = mul_table.coalesce().to_dense()
-        return MultiplicationTable(Buffer(cayley))
-
-    def construct_graded_mt(self):
-        B = self.basis.num_basis_blades
-        # E.g. Tensor([0, 1, 1, 2])
-        grades = self.basis.blade_grades
-
-        # Shape: [3, B*B]
-        operands = self.operand_indices.flatten(start_dim=1)
-        values = self.mult_table_vals.flatten()
-        operand_grades = grades[operands]
-        mask = operand_grades[0] + operand_grades[2] == operand_grades[1]
-
-        mul_table = torch.sparse_coo_tensor(
-            indices=operands[:, mask],
-            values=values[mask],
-            size=(B, B, B),
-        )
-        cayley = mul_table.coalesce().to_dense()
-        return MultiplicationTable(Buffer(cayley))
+        filtered = self.multiplication_table.filter(indices_filter)
+        return filtered
 
 
 def test1():
@@ -491,7 +508,7 @@ def test1():
     ic(b)  # pyright: ignore[reportUnusedCallResult]
 
     gp = GeometricProduct(b)
-    gmt = gp.geometric_multiplication_table()
+    gmt = gp.multiplication_table
 
     b = b
     e1 = b.e(1)
@@ -515,7 +532,7 @@ def test1():
 
 
 if __name__ == "__main__":
-    # test1()
+    test1()
 
     from icecream import ic
 
@@ -523,10 +540,10 @@ if __name__ == "__main__":
     ic(basis)  # pyright: ignore[reportUnusedCallResult]
 
     gp = GeometricProduct(basis=basis)
-    gp.print_table()
+    grade2_blades = basis.blades_of_grade(2)
+    all_blades = basis.blades_all()
+    st = gp.multiplication_table.subtable(grade2_blades, all_blades, grade2_blades)
+    st.print_table()
 
-    # gmt = gp.geometric_multiplication_table()
-    # ic(gmt)
-    #
-    omt = gp.construct_graded_mt()
-    ic(omt)
+    omt = gp.construct_omt()
+    omt.print_table()
