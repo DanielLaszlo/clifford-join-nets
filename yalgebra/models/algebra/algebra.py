@@ -5,7 +5,7 @@ from itertools import product
 import torch
 from torch import Tensor, nn
 
-from yalgebra.models.dataclass_module import DataclassModule
+from yalgebra.models.dataclass_module import DataclassModule, postinitfield
 
 from .metric import GeometricProduct, MultiplicationTable, ShortLexBasis, Blades
 
@@ -14,7 +14,6 @@ def smooth_abs_sqrt(x: Tensor, eps: float = 1e-16):
     return (x**2 + eps) ** 0.25
 
 
-postinitfield = field(init=False, repr=False, hash=False)
 
 
 @dataclass(eq=False)
@@ -25,16 +24,16 @@ class Algebra(DataclassModule):
 
     signature: tuple[int, ...]
 
-    basis: ShortLexBasis = field(init=False, hash=False)
+    basis: ShortLexBasis = postinitfield(repr=True)
 
-    basis_blade_grades: Tensor = field(init=False, repr=False, hash=False)
-    even_grades: Tensor = field(init=False, repr=False, hash=False)
-    odd_grades: Tensor = field(init=False, repr=False, hash=False)
+    basis_blade_grades: Tensor = postinitfield()
+    even_grades: Tensor = postinitfield()
+    odd_grades: Tensor = postinitfield()
 
-    cayley: MultiplicationTable = field(init=False, repr=False, hash=False)
+    cayley: MultiplicationTable = postinitfield()
 
-    signs: Tensor = field(init=False, repr=False, hash=False)
-    all_blades: Blades = field(init=False, repr=False, hash=False)
+    signs: Tensor = postinitfield()
+    all_blades: Blades = postinitfield()
 
     def __post_init__(self):
         # Layout
