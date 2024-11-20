@@ -125,9 +125,6 @@ class BasisBlade:
     grade: int = field(repr=False)
 
 
-derived_field = field(init=False, repr=False)
-
-
 @dataclass(eq=False)
 class ShortLexBasis(DataclassModule):
     """
@@ -162,13 +159,13 @@ class ShortLexBasis(DataclassModule):
     vectors: list[BasisVector] = field(init=False)
     blades: list[BasisBlade] = field(init=False)
 
-    bitmap_to_index: dict[int, int] = derived_field
+    bitmap_to_index: dict[int, int] = field(init=False, repr=False)
 
-    unique_grades: list[int] = derived_field
+    unique_grades: list[int] = field(init=False, repr=False)
     subspaces: Tensor = field(init=False)  # e.g. [1,3,3,1]
 
-    grade_to_slice: Tensor = derived_field
-    grade_to_blades: ModuleList = derived_field
+    grade_to_slice: Tensor = field(init=False, repr=False)
+    grade_to_blades: ModuleList = field(init=False, repr=False)
 
     def __post_init__(self):
         num_basis_vectors = len(self.signature)
