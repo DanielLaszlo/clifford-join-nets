@@ -6,7 +6,7 @@ from torch import Tensor
 from torch.nn import Parameter
 
 from yalgebra.models.algebra import Algebra
-from yalgebra.models.dataclass_module import DataclassModule
+from yalgebra.models.dataclass_module import DataclassModule, postinitfield
 
 
 @dataclass(eq=False)
@@ -18,8 +18,8 @@ class MVLinear(DataclassModule):
     use_per_subspace_weights: bool = True
     use_bias: bool = True
 
-    weight: Parameter = field(init=False)
-    bias: Parameter | None = field(init=False)
+    weight: Parameter = postinitfield(repr=True)
+    bias: Parameter | None = postinitfield(repr=True)
 
     def __post_init__(self):
         if self.use_per_subspace_weights:

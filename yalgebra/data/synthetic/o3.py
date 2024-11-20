@@ -10,6 +10,7 @@ import torch
 from torch.utils.data import DataLoader
 
 from yalgebra.data.util import MemmapDataset, T
+from yalgebra.models.dataclass_module import postinitfield
 
 
 DIM = 3
@@ -52,7 +53,7 @@ class O3Dataset:
     num_samples: int = 256
     batch_size: int = 32
 
-    loader: DatasetLoader = field(init=False)
+    loader: DatasetLoader = postinitfield()
 
     def __post_init__(self):
         def load_split(split: str):

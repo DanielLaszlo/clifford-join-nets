@@ -5,7 +5,7 @@ from torch import Tensor
 from torch.nn import MSELoss, Sequential
 
 from yalgebra.models.algebra.algebra import Algebra
-from yalgebra.models.dataclass_module import DataclassModule
+from yalgebra.models.dataclass_module import DataclassModule, postinitfield
 from yalgebra.models.layers.gp import FullyConnectedSteerableGeometricProductLayer
 from yalgebra.models.layers.mvsilu import MVSiLU
 
@@ -21,9 +21,9 @@ class O3CGMLP(DataclassModule):
     num_layers: int = 6
     init_normalization: float = 0.0
 
-    algebra: Algebra = field(init=False)
-    net: Sequential = field(init=False)
-    loss: MSELoss = field(init=False)
+    algebra: Algebra = postinitfield(repr=True)
+    net: Sequential = postinitfield()
+    loss: MSELoss = postinitfield()
 
     def __post_init__(self):
         self.algebra = Algebra((1, 1, 1))

@@ -9,6 +9,8 @@ from torch.utils.data import Dataset
 
 from typing import TypeVar
 
+from yalgebra.models.dataclass_module import postinitfield
+
 
 T = np.memmap[tuple[int, ...], np.dtype[np.float32]]
 
@@ -18,8 +20,8 @@ class MemmapDataset(Dataset[list[T]]):
     paths: list[Path]
     num_samples: int | None = None
 
-    memmaps: list[T] = field(init=False)
-    length: int = field(init=False)
+    memmaps: list[T] = postinitfield()
+    length: int = postinitfield(repr=True)
 
     def __post_init__(self):
         assert (

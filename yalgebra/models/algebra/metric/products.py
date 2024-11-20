@@ -10,7 +10,7 @@ from torch.nn import Buffer
 import numpy as np
 
 from yalgebra.debug.tables import print_multiplication_table
-from yalgebra.models.dataclass_module import DataclassModule
+from yalgebra.models.dataclass_module import DataclassModule, postinitfield
 
 from .basis import ShortLexBasis, Blades
 
@@ -132,7 +132,7 @@ class MultiplicationTable(DataclassModule):
 
     view: MTView = field(default_factory=lambda: _UNSET_VIEW)
 
-    cayley: Buffer = field(init=False)
+    cayley: Buffer = postinitfield()
 
     def __post_init__(self):
         # operand_indices should have shape [3, B, B]
@@ -226,7 +226,7 @@ class MultiplicationTable(DataclassModule):
 class GeometricProduct:
     basis: ShortLexBasis
 
-    multiplication_table: MultiplicationTable = field(init=False)
+    multiplication_table: MultiplicationTable = postinitfield(repr=True)
 
     def __post_init__(self):
         basis_blades = self.basis.blades

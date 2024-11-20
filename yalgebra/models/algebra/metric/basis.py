@@ -13,7 +13,7 @@ from torch import Tensor
 from torch.nn import Buffer, ModuleList
 from torch.types import Number
 
-from yalgebra.models.dataclass_module import DataclassModule
+from yalgebra.models.dataclass_module import DataclassModule, postinitfield
 
 
 T = TypeVar("T")
@@ -153,16 +153,16 @@ class ShortLexBasis(DataclassModule):
 
     basis_vector_names: tuple[str, ...] | None = field(default=None, repr=False)
 
-    vectors: list[BasisVector] = field(init=False)
-    blades: list[BasisBlade] = field(init=False)
+    vectors: list[BasisVector] = postinitfield(repr=True)
+    blades: list[BasisBlade] = postinitfield(repr=True)
 
-    bitmap_to_index: dict[int, int] = field(init=False, repr=False)
+    bitmap_to_index: dict[int, int] = postinitfield()
 
-    unique_grades: list[int] = field(init=False, repr=False)
-    subspaces: Tensor = field(init=False)  # e.g. [1,3,3,1]
+    unique_grades: list[int] = postinitfield()
+    subspaces: Tensor = postinitfield(repr=True)  # e.g. [1,3,3,1]
 
-    grade_to_slice: Tensor = field(init=False, repr=False)
-    grade_to_blades: ModuleList = field(init=False, repr=False)
+    grade_to_slice: Tensor = postinitfield()
+    grade_to_blades: ModuleList = postinitfield()
 
     def __post_init__(self):
         num_basis_vectors = len(self.signature)

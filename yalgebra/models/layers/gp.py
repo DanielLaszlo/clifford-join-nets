@@ -6,7 +6,7 @@ from torch import Tensor
 from torch.nn import Parameter, Identity
 
 from yalgebra.models.algebra.algebra import Algebra
-from yalgebra.models.dataclass_module import DataclassModule
+from yalgebra.models.dataclass_module import DataclassModule, postinitfield
 from yalgebra.models.layers.linear import MVLinear
 from yalgebra.models.layers.normalization import NormalizationLayer
 
@@ -19,11 +19,11 @@ class FullyConnectedSteerableGeometricProductLayer(DataclassModule):
     # include_first_order: bool = True  # NOTE: this has always been set to true in the previous code
     normalization_init: float | None = 0.0
 
-    normalization_layer: NormalizationLayer | Identity = field(init=False)
-    linear_right: MVLinear = field(init=False)
-    linear_left: MVLinear = field(init=False)
-    product_paths: Tensor = field(init=False)
-    weight: Parameter = field(init=False)
+    normalization_layer: NormalizationLayer | Identity = postinitfield(repr=True)
+    linear_right: MVLinear = postinitfield(repr=True)
+    linear_left: MVLinear = postinitfield(repr=True)
+    product_paths: Tensor = postinitfield(repr=True)
+    weight: Parameter = postinitfield(repr=True)
 
     def __post_init__(self):
         if self.normalization_init is not None:

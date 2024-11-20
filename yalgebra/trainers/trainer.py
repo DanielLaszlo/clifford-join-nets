@@ -15,6 +15,7 @@ from yalgebra.callbacks.checkpoint import Checkpoint, Metrics
 from yalgebra.data.util import T
 from yalgebra.data.synthetic.o3 import DatasetLoader
 from yalgebra.models.base import Loss
+from yalgebra.models.dataclass_module import postinitfield
 from yalgebra.trainers.progress import Progress
 
 
@@ -74,15 +75,15 @@ class Experiment:
     metrics: Metrics
 
     # default parameters
-    progress: Progress = field(init=False, default_factory=lambda: Progress())
+    progress: Progress = postinitfield(default_factory=lambda: Progress())
     max_val_batches: int = int(1e10)
     logging_interval: int = 256
-    experiments_root_folder: Path = field(init=False, default=Path("experiments"))
+    experiments_root_folder: Path = postinitfield(default=Path("experiments"))
 
     # derived (post_init) parameters
-    checkpoint_file: Path = field(init=False)
-    checkpoint: Checkpoint = field(init=False)
-    trainer: Trainer = field(init=False)
+    checkpoint_file: Path = postinitfield(repr=True)
+    checkpoint: Checkpoint = postinitfield(repr=True)
+    trainer: Trainer = postinitfield(repr=True)
 
     def __post_init__(self):
         self.checkpoint_file = self.experiments_root_folder / self.experiment_name
