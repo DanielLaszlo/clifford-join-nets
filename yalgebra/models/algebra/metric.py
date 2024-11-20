@@ -512,3 +512,21 @@ def test1():
 
     ic(hash(b))  # pyright: ignore[reportUnusedCallResult]
     ic(hash(b.blades_of_grade(1)))  # pyright: ignore[reportUnusedCallResult]
+
+
+if __name__ == "__main__":
+    # test1()
+
+    from icecream import ic
+
+    basis = ShortLexBasis((1, 1, 0), basis_vector_names=("e1", "e2", "e0"))
+    ic(basis)  # pyright: ignore[reportUnusedCallResult]
+
+    gp = GeometricProduct(basis=basis)
+    gp.print_table()
+
+    # gmt = gp.geometric_multiplication_table()
+    # ic(gmt)
+    #
+    omt = gp.construct_graded_mt()
+    ic(omt)
