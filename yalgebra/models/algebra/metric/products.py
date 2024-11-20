@@ -95,8 +95,8 @@ def gmt_element(bitmap_a: int, bitmap_b: int, sig_array: tuple[int, ...]):
     return output_bitmap, output_sign
 
 
-@dataclass(frozen=True)
-class MTView:
+@dataclass(eq=False)
+class MTView(DataclassModule):
     """
     This class is used to view only a part of a multiplication table,
     this part is defined by the blades
@@ -110,6 +110,13 @@ class MTView:
     def default(basis: ShortLexBasis):
         b = Blades(0, basis.num_basis_blades)
         return MTView(b, b, b)
+
+    def forward(self, cayley: Tensor):
+        l = self.left.indices[:, None, None]
+        o = self.out.indices[:, None]
+        r = self.right.indices
+        subcayley = cayley[l, o, r]
+        return subcayley
 
 
 _empty_blade = Blades(0, 0)
