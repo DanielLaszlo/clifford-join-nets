@@ -2,7 +2,7 @@ from typing import Callable, NamedTuple, TypeVar
 from collections.abc import Iterable
 from itertools import product, chain, combinations
 import math
-from functools import reduce
+from functools import cached_property, reduce
 import re
 import operator
 from dataclasses import dataclass, field
@@ -339,13 +339,35 @@ def gmt_element(bitmap_a: int, bitmap_b: int, sig_array: tuple[int, ...]):
     return output_bitmap, output_sign
 
 
+@dataclass(frozen=True)
+class MTView:
+    """
+    This class is used to view only a part of a multiplication table,
+    this part is defined by the blades
+    """
+
+    left: Blades
+    out: Blades
+    right: Blades
+
+    @staticmethod
+    def default(basis: ShortLexBasis):
+        b = Blades(0, basis.num_basis_blades)
+        return MTView(b, b, b)
+
+
+_empty_blade = Blades(0, 0)
+_UNSET_BLADES = MTView(_empty_blade, _empty_blade, _empty_blade)
+
+
 @dataclass(eq=False)
 class MultiplicationTable(DataclassModule):
     basis: ShortLexBasis
+
     operand_indices: Tensor
     values: Tensor
 
-    bladess: tuple[Blades, Blades, Blades] | None = None
+    view: MTView = field(default=_UNSET_BLADES, repr=False)
 
     cayley: Buffer = field(init=False)
 
@@ -357,15 +379,14 @@ class MultiplicationTable(DataclassModule):
         )
         assert self.values.shape[0] == self.operand_indices.shape[1]
 
-        if self.bladess is None:
-            full = self.basis.blades_all()
-            self.bladess = (full, full, full)
+        if self.view == _UNSET_BLADES:
+            self.view = MTView.default(self.basis)
 
-        L, O, R = [len(self.bladess[i].indices) for i in range(3)]
+        B = self.basis.num_basis_blades
         mul_table = torch.sparse_coo_tensor(
-            indices=self.operand_indices.flatten(start_dim=1),
-            values=self.values.flatten(),
-            size=(L, O, R),
+            indices=self.operand_indices,
+            values=self.values,
+            size=(B, B, B),
         )
 
         # NOTE: we have densified here, which is probably quite inefficient
@@ -374,7 +395,16 @@ class MultiplicationTable(DataclassModule):
     def print_table(self, title: str = "Multiplication Table"):
         B = self.basis.num_basis_blades
         table = np.zeros((B, B), dtype="<U10")
-        for [i, v, j], value in zip(self.operand_indices.T, self.values):
+
+        l, o, r = self.view.left.indices, self.view.out.indices, self.view.right.indices
+        lm = torch.isin(self.operand_indices[0], l)
+        om = torch.isin(self.operand_indices[1], o)
+        rm = torch.isin(self.operand_indices[2], r)
+        mask = torch.logical_and(torch.logical_and(lm, om), rm)
+        operand_indices = self.operand_indices[:, mask]
+        values = self.values[mask]
+
+        for [i, v, j], value in zip(operand_indices.T, values):
             blade_name = self.basis.blades[int(v)].name
             if value == 0:
                 print_value = "0"
@@ -388,9 +418,13 @@ class MultiplicationTable(DataclassModule):
             title=title, header=header, first_column=header, table_data=table
         )
 
-    @property
-    def table(self):
-        return self.cayley
+    @cached_property
+    def cayley_table(self):
+        l = self.view.left.indices[:, None, None]
+        o = self.view.out.indices[:, None]
+        r = self.view.right.indices
+        cayley = self.cayley[l, o, r]
+        return cayley
 
     # TODO: Could we cache this computation? Should we
     def subtable(
@@ -405,22 +439,12 @@ class MultiplicationTable(DataclassModule):
         i, j, k = meshgrid(blades_l, blades_o, blades_r, indexing="ij")
         cayley[i, j, k]
         """
-        l = blades_l.indices
-        o = blades_o.indices
-        r = blades_r.indices
-
-        lmask = torch.isin(self.operand_indices[0], l)
-        omask = torch.isin(self.operand_indices[1], o)
-        rmask = torch.isin(self.operand_indices[2], r)
-
-        lrmask = torch.logical_and(lmask, rmask)
-        mask = torch.logical_and(lrmask, omask)
 
         return MultiplicationTable(
             self.basis,
-            self.operand_indices[:, mask],
-            self.values[mask],
-            (blades_l, blades_o, blades_r),
+            self.operand_indices,
+            self.values,
+            MTView(blades_l, blades_o, blades_r),
         )
 
     def filter(self, indices_filter: Callable[[Tensor], Tensor]):
@@ -433,11 +457,11 @@ class MultiplicationTable(DataclassModule):
         """
         Multiplies a and b using the cayley_table
         """
-        result = torch.einsum("...i,ijk,...k->...j", a, self.cayley, b)
+        result = torch.einsum("...i,ijk,...k->...j", a, self.cayley_table, b)
         return result
 
     def has_nonzero(self):
-        return (self.cayley != 0).any()
+        return (self.cayley_table != 0).any()
 
 
 @dataclass
@@ -552,7 +576,7 @@ if __name__ == "__main__":
     grade2_blades = basis.blades_of_grade(2)
     all_blades = basis.blades_all()
     st = gp.multiplication_table.subtable(grade2_blades, all_blades, grade2_blades)
-    st.print_table()
+    st.print_table(title="Geometric Product")
 
     omt = gp.construct_omt()
-    omt.print_table()
+    omt.print_table(title="Wedge product")
