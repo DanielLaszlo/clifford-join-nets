@@ -345,6 +345,8 @@ class MultiplicationTable(DataclassModule):
     operand_indices: Tensor
     values: Tensor
 
+    bladess: tuple[Blades, Blades, Blades] | None = None
+
     cayley: Buffer = field(init=False)
 
     def __post_init__(self):
@@ -355,11 +357,15 @@ class MultiplicationTable(DataclassModule):
         )
         assert self.values.shape[0] == self.operand_indices.shape[1]
 
-        B = self.basis.num_basis_blades
+        if self.bladess is None:
+            full = self.basis.blades_all()
+            self.bladess = (full, full, full)
+
+        L, O, R = [len(self.bladess[i].indices) for i in range(3)]
         mul_table = torch.sparse_coo_tensor(
             indices=self.operand_indices.flatten(start_dim=1),
             values=self.values.flatten(),
-            size=(B, B, B),
+            size=(L, O, R),
         )
 
         # NOTE: we have densified here, which is probably quite inefficient
@@ -403,16 +409,19 @@ class MultiplicationTable(DataclassModule):
         o = blades_o.indices
         r = blades_r.indices
 
-        def indices_filter(operand_indices: Tensor):
-            lmask = torch.isin(operand_indices[0], l)
-            omask = torch.isin(operand_indices[1], o)
-            rmask = torch.isin(operand_indices[2], r)
+        lmask = torch.isin(self.operand_indices[0], l)
+        omask = torch.isin(self.operand_indices[1], o)
+        rmask = torch.isin(self.operand_indices[2], r)
 
-            lrmask = torch.logical_and(lmask, rmask)
-            mask = torch.logical_and(lrmask, omask)
-            return mask
+        lrmask = torch.logical_and(lmask, rmask)
+        mask = torch.logical_and(lrmask, omask)
 
-        return self.filter(indices_filter)
+        return MultiplicationTable(
+            self.basis,
+            self.operand_indices[:, mask],
+            self.values[mask],
+            (blades_l, blades_o, blades_r),
+        )
 
     def filter(self, indices_filter: Callable[[Tensor], Tensor]):
         mask = indices_filter(self.operand_indices)
