@@ -113,7 +113,7 @@ class MTView:
 
 
 _empty_blade = Blades(0, 0)
-_UNSET_BLADES = MTView(_empty_blade, _empty_blade, _empty_blade)
+_UNSET_VIEW = MTView(_empty_blade, _empty_blade, _empty_blade)
 
 
 @dataclass(eq=False)
@@ -123,7 +123,7 @@ class MultiplicationTable(DataclassModule):
     operand_indices: Tensor
     values: Tensor
 
-    view: MTView = field(default=_UNSET_BLADES, repr=False)
+    view: MTView = field(default_factory=lambda: _UNSET_VIEW)
 
     cayley: Buffer = field(init=False)
 
@@ -135,7 +135,9 @@ class MultiplicationTable(DataclassModule):
         )
         assert self.values.shape[0] == self.operand_indices.shape[1]
 
-        if self.view == _UNSET_BLADES:
+        if id(self.view) == id(
+            _UNSET_VIEW
+        ):  # NOTE: need to check the ids, since eq=False for MTView
             self.view = MTView.default(self.basis)
 
         B = self.basis.num_basis_blades
@@ -145,8 +147,9 @@ class MultiplicationTable(DataclassModule):
             size=(B, B, B),
         )
 
+        subcayley = self.view(mul_table.coalesce().to_dense())
         # NOTE: we have densified here, which is probably quite inefficient
-        self.cayley = Buffer(mul_table.coalesce().to_dense())
+        self.cayley = Buffer(subcayley)
 
     def print_table(self, title: str = "Multiplication Table"):
         B = self.basis.num_basis_blades
@@ -173,14 +176,6 @@ class MultiplicationTable(DataclassModule):
         print_multiplication_table(
             title=title, header=header, first_column=header, table_data=table
         )
-
-    @cached_property
-    def cayley_table(self):
-        l = self.view.left.indices[:, None, None]
-        o = self.view.out.indices[:, None]
-        r = self.view.right.indices
-        cayley = self.cayley[l, o, r]
-        return cayley
 
     # TODO: Could we cache this computation? Should we
     def subtable(
@@ -213,7 +208,7 @@ class MultiplicationTable(DataclassModule):
         """
         Multiplies a and b using the cayley_table
         """
-        result = torch.einsum("...i,ijk,...k->...j", a, self.cayley_table, b)
+        result = torch.einsum("...i,ijk,...k->...j", a, self.cayley, b)
         return result
 
     def has_nonzero(self):
