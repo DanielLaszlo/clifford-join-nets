@@ -5,11 +5,9 @@ from torch.optim import Adam
 from torch.optim.lr_scheduler import LambdaLR
 
 from yalgebra.data.synthetic.o3 import O3Dataset
+from yalgebra.experiments.config import Config
 from yalgebra.models.cgmlp import O3CGMLP
 from yalgebra.trainers.trainer import Experiment
-from yalgebra.callbacks.checkpoint import Metrics
-
-from .config import Config
 
 
 def load_experiment(config: Config) -> Experiment:
@@ -26,7 +24,6 @@ def load_experiment(config: Config) -> Experiment:
     ).to(device)
     optimizer = Adam(model.parameters(), lr=config.optimizer.lr)
     scheduler = LambdaLR(optimizer, lr_lambda=lambda epoch: 1.0)
-    metrics = Metrics()
 
     experiment = Experiment(
         experiment_name=config.name,
@@ -37,7 +34,6 @@ def load_experiment(config: Config) -> Experiment:
         model=model,
         optimizer=optimizer,
         scheduler=scheduler,
-        metrics=metrics,
     )
 
     return experiment
