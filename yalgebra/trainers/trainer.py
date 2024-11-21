@@ -68,19 +68,20 @@ class Experiment:
     model: nn.Module
     optimizer: Optimizer
     scheduler: LRScheduler
+
+    # default parameters
+    max_val_batches: int = int(1e10)
+    logging_interval: int = 256
+    experiments_root_folder: Path = Path("experiments")
+
+    # derived (post_init) parameters
+    trainer: Trainer = postinitfield(repr=True)
+    progress: Progress = postinitfield(default_factory=lambda: Progress())
+
     metrics: Metrics = postinitfield(default_factory=Metrics)
     best_metrics: ComputedMetrics = postinitfield(default_factory=ComputedMetrics)
 
-    # default parameters
-    progress: Progress = postinitfield(default_factory=lambda: Progress())
-    max_val_batches: int = int(1e10)
-    logging_interval: int = 256
-    experiments_root_folder: Path = postinitfield(default=Path("experiments"))
-
-    # derived (post_init) parameters
     checkpoint_file: Path = postinitfield(repr=True)
-    # checkpoint: Checkpoint = postinitfield(repr=True)
-    trainer: Trainer = postinitfield(repr=True)
 
     def __post_init__(self):
         checkpoints_folder = (
