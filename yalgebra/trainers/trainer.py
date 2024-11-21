@@ -1,6 +1,9 @@
+from datetime import datetime
 import math
 from dataclasses import dataclass, field
 from pathlib import Path
+from time import time
+from typing import Callable
 
 from loguru import logger
 
@@ -11,24 +14,12 @@ from torch.optim.lr_scheduler import LRScheduler
 from torch.utils.data import DataLoader
 
 
-from yalgebra.callbacks.checkpoint import Checkpoint, Metrics
+from yalgebra.callbacks.checkpoint import Checkpoint
 from yalgebra.data.util import T
 from yalgebra.data.synthetic.o3 import DatasetLoader
-from yalgebra.models.base import Loss
+from yalgebra.models.base import ComputedMetrics, RunningMetrics, Loss, Metrics
 from yalgebra.models.dataclass_module import postinitfield
 from yalgebra.trainers.progress import Progress
-
-
-@dataclass
-class Tester:
-
-    def __call__(self, model: nn.Module, test_loader: DataLoader):
-        with torch.no_grad():
-            self.test_loop(model, optimizer, test_loader, validation=False)
-
-    @torch.no_grad()
-    def test_loop(self, model):
-        pass
 
 
 @dataclass
@@ -41,23 +32,28 @@ class Trainer:
         logger.info("Model Summary:", self.model)
         logger.info(f"Total parameters: {human_format(count_parameters(self.model))}")
 
-    def train_step(self, input: Tensor, target: Tensor, logging_enabled: bool):
+    def train_step(
+        self,
+        input: Tensor,
+        target: Tensor,
+        metrics: RunningMetrics,
+        logging_enabled: bool,
+    ):
         self.model = self.model.train()
-        loss: Loss = self.model(input, target)
+        y: tuple[Tensor, Loss] = self.model(input, target)
+        loss, batch_metrics = y
+
+        metrics.append(batch_metrics)
 
         self.optimizer.zero_grad(set_to_none=True)
-        loss.backward()
+        _ = loss.backward()
         self.optimizer.step()
 
-        if isnan(loss.loss):
+        if isnan(loss):
             raise ValueError("Loss is NaN")
 
         if logging_enabled:
-            logger.info(f"[Trainer] training loss: {loss.loss:.4f}")
-
-    def fit(self):
-
-        pass
+            logger.info(f"[Trainer] training loss: {loss:.4f}")
 
 
 @dataclass
@@ -72,7 +68,8 @@ class Experiment:
     model: nn.Module
     optimizer: Optimizer
     scheduler: LRScheduler
-    metrics: Metrics
+    metrics: Metrics = postinitfield(default_factory=Metrics)
+    best_metrics: ComputedMetrics = postinitfield(default_factory=ComputedMetrics)
 
     # default parameters
     progress: Progress = postinitfield(default_factory=lambda: Progress())
@@ -82,20 +79,27 @@ class Experiment:
 
     # derived (post_init) parameters
     checkpoint_file: Path = postinitfield(repr=True)
-    checkpoint: Checkpoint = postinitfield(repr=True)
+    # checkpoint: Checkpoint = postinitfield(repr=True)
     trainer: Trainer = postinitfield(repr=True)
 
     def __post_init__(self):
-        self.checkpoint_file = self.experiments_root_folder / self.experiment_name
-
+        checkpoints_folder = (
+            self.experiments_root_folder / self.experiment_name / "checkpoints"
+        )
+        checkpoints_folder.mkdir(exist_ok=True, parents=True)
         # NOTE: .load()ing this checkpoint will modify self.model, self.optimizer, ...
-        self.checkpoint = Checkpoint(
+        checkpoint = Checkpoint(
             model=self.model,
             optimizer=self.optimizer,
-            metrics=self.metrics,
+            running_metrics=self.metrics,
+            metrics=self.best_metrics,
             progress=self.progress,
         )
-        self.checkpoint.load_if_exists(self.checkpoint_file)
+        checkpoint.load_if_exists(checkpoints_folder)
+
+        self.checkpoint_file = (
+            checkpoints_folder / f"{datetime.now().strftime("%Y-%m-%d_%H-%M-%S")}"
+        )
 
         self.model = self.model.to(self.device)
         if torch.cuda.is_available() and self.device.type != "cuda":
@@ -126,31 +130,63 @@ class Experiment:
     def should_validate(self):
         return (self.progress.global_step % self.val_check_interval) == 0
 
+    def log_training_metrics(self, train_metrics: ComputedMetrics, **kwds: float):
+        step = {"step": self.progress.global_step}
+        metrics = train_metrics.state_dict() | step | kwds
+        # TODO: log these to comet or somewhere
+        print(metrics)
+
     @torch.no_grad()
     def test_loop(
         self,
         data_loader: DataLoader[list[T]],
+        metrics: RunningMetrics,
         logging_context: str,
         logging_interval: int = 32,
+        callbacks: list[Callable[[ComputedMetrics], None]] | None = None,
     ):
+        callbacks = callbacks or []
         self.model = self.model.eval()
+        t0 = time()
 
         num_iterations = min(len(data_loader), self.max_val_batches)
         for batch_idx, batch in zip(range(num_iterations), data_loader):
             input, target = to_device(self.device, *batch)
-            loss: Loss = self.model(input, target)
+            y: tuple[Tensor, Loss] = self.model(input, target)
+            _, batch_metrics = y
+
+            metrics.append(batch_metrics)
 
             if batch_idx % logging_interval == 0:
                 logger.info(
                     f"{logging_context} Step: {self.progress.global_step} Batch: {batch_idx} / {len(data_loader)}"
                 )
 
-        self.on_test_end()
+        test_metrics = metrics.compute()
+        t1 = time()
+        iteration_speed = (t1 - t0) / num_iterations
 
-    def on_test_end(self):
-        pass
+        self.log_training_metrics(test_metrics, iteration_speed=iteration_speed)
+
+        for callback in callbacks:
+            callback(test_metrics)
+
+    def on_val_end(self, metrics: ComputedMetrics):
+        # Check if the metrics improved, and if they did, let's save the current state
+        if metrics.has_improved(self.best_metrics):
+            self.best_metrics = metrics
+
+            Checkpoint(
+                self.model,
+                self.optimizer,
+                self.metrics,
+                self.best_metrics,
+                self.progress,
+            ).save(self.checkpoint_file)
 
     def run(self):
+        start_time = time()
+        last_global_step = self.progress.global_step
         for epoch in self.progress.count_epochs():
             if self.should_stop:
                 break
@@ -167,14 +203,41 @@ class Experiment:
                     logger.info(
                         f"[Experiment/training] current step: {current_step:>6} "
                     )
-                self.trainer.train_step(input, target, self.should_log)
+                self.trainer.train_step(
+                    input, target, self.metrics.train, self.should_log
+                )
                 self.scheduler.step()
+
+                if self.should_log:
+                    current_time = time()
+                    train_metrics = self.metrics.train.compute()
+                    iteration_speed = (current_time - start_time) / (
+                        self.progress.global_step + 1 - last_global_step
+                    )
+
+                    lr = self.optimizer.param_groups[0]["lr"]
+
+                    self.log_training_metrics(
+                        train_metrics,
+                        step=self.progress.global_step,
+                        iteration_speed=iteration_speed,
+                        lr=lr,
+                        epoch=epoch,
+                    )
 
                 if self.should_validate:
                     self.test_loop(
                         self.dataset.val_loader,
+                        self.metrics.val,
                         logging_context="[Experiment/validation]",
+                        callbacks=[self.on_val_end],
                     )
+        # Test
+        self.test_loop(
+            self.dataset.test_loader,
+            RunningMetrics(),
+            logging_context="[Experiment/testing]",
+        )
 
 
 def to_device(device: torch.device, *batch: Tensor) -> tuple[Tensor, ...]:

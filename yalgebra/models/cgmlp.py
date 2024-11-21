@@ -60,7 +60,7 @@ class O3CGMLP(DataclassModule):
         y = y.squeeze()
 
         loss: Tensor = self.loss(y, target)
-        return Loss(loss.mean(), loss)
+        return loss,mean(), Loss(loss)
 
 
 if __name__ == "__main__":
