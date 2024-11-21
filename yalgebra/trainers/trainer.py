@@ -1,4 +1,5 @@
 from datetime import datetime
+from enum import Enum
 import math
 from dataclasses import dataclass
 from pathlib import Path
@@ -53,6 +54,11 @@ class Trainer:
 
         if logging_enabled:
             logger.info(f"[Trainer] training loss: {loss:.4f}")
+
+
+class ModelStatus(Enum):
+    IMPROVED = "improved"
+    WORSENED = "worsened"
 
 
 @dataclass
@@ -162,29 +168,29 @@ class Experiment:
                         self.progress.global_step + 1 - last_global_step
                     )
 
-                    lr = self.optimizer.param_groups[0]["lr"]
-
                     self.log_training_metrics(
                         train_metrics,
                         step=self.progress.global_step,
                         iteration_speed=iteration_speed,
-                        lr=lr,
+                        lr=self.optimizer.param_groups[0]["lr"],
                         epoch=epoch,
                     )
 
                 if self.should_validate:
-                    self.test_loop(
+                    model_statuses = self.test_loop(
                         self.dataset.val_loader,
                         self.metrics.val,
                         logging_context="[Experiment/validation]",
                         callbacks=[self.on_val_end],
                     )
-        # Test
-        self.test_loop(
-            self.dataset.test_loader,
-            RunningMetrics(),
-            logging_context="[Experiment/testing]",
-        )
+
+                    # Test if the model improved
+                    if model_statuses[0] == ModelStatus.IMPROVED:
+                        _ = self.test_loop(
+                            self.dataset.test_loader,
+                            RunningMetrics(),
+                            logging_context="[Experiment/testing]",
+                        )
 
     @torch.no_grad()
     def test_loop(
@@ -193,7 +199,7 @@ class Experiment:
         metrics: RunningMetrics,
         logging_context: str,
         logging_interval: int = 32,
-        callbacks: list[Callable[[ComputedMetrics], None]] | None = None,
+        callbacks: list[Callable[[ComputedMetrics], ModelStatus]] | None = None,
     ):
         callbacks = callbacks or []
         self.model = self.model.eval()
@@ -218,8 +224,7 @@ class Experiment:
 
         self.log_training_metrics(test_metrics, iteration_speed=iteration_speed)
 
-        for callback in callbacks:
-            callback(test_metrics)
+        return [callback(test_metrics) for callback in callbacks]
 
     def on_val_end(self, metrics: ComputedMetrics):
         # Check if the metrics improved, and if they did, let's save the current state
@@ -233,6 +238,8 @@ class Experiment:
                 self.best_metrics,
                 self.progress,
             ).save(self.checkpoint_file)
+            return ModelStatus.IMPROVED
+        return ModelStatus.WORSENED
 
 
 def to_device(device: torch.device, *batch: Tensor) -> tuple[Tensor, ...]:
