@@ -1,6 +1,6 @@
 from datetime import datetime
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 from time import time
 from typing import Callable
@@ -86,22 +86,20 @@ class Experiment:
         checkpoints_folder = (
             self.experiments_root_folder / self.experiment_name / "checkpoints"
         )
-        checkpoints_folder.mkdir(exist_ok=True, parents=True)
         # NOTE: .load()ing this checkpoint will modify self.model, self.optimizer, ...
-        checkpoint = Checkpoint(
-            model=self.model,
-            optimizer=self.optimizer,
-            running_metrics=self.metrics,
-            metrics=self.best_metrics,
-            progress=self.progress,
-        )
-        checkpoint.load_if_exists(checkpoints_folder)
+        Checkpoint(
+            self.model,
+            self.optimizer,
+            self.metrics,
+            self.best_metrics,
+            self.progress,
+        ).load_if_exists(checkpoints_folder)
 
         self.checkpoint_file = (
             checkpoints_folder / f"{datetime.now().strftime("%Y-%m-%d_%H-%M-%S")}"
         )
+        self.checkpoint_file.parent.mkdir(exist_ok=True, parents=True)
 
-        self.model = self.model.to(self.device)
         if torch.cuda.is_available() and self.device.type != "cuda":
             logger.warning(
                 f"[Experiment] CUDA is available, but we are not using it. Device is {self.device}"

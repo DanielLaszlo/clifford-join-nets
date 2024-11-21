@@ -29,6 +29,10 @@ class Checkpoint:
             )
 
     def load_if_exists(self, checkpoint_folder: Path):
+        if not checkpoint_folder.exists():
+            logger.warning(f"Checkpoints folder {checkpoint_folder} was not found.")
+            return
+
         checkpoints = sorted(list(checkpoint_folder.iterdir()))
         if not checkpoints:
             logger.warning(
