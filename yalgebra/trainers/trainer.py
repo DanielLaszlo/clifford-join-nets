@@ -24,7 +24,6 @@ from yalgebra.trainers.progress import Progress
 
 @dataclass
 class Trainer:
-    data: DatasetLoader
     model: nn.Module
     optimizer: Optimizer
 
@@ -106,9 +105,7 @@ class Experiment:
                 f"[Experiment] CUDA is available, but we are not using it. Device is {self.device}"
             )
 
-        self.trainer = Trainer(
-            data=self.dataset, model=self.model, optimizer=self.optimizer
-        )
+        self.trainer = Trainer(self.model, self.optimizer)
 
         self.progress = Progress()
 
@@ -134,6 +131,60 @@ class Experiment:
         metrics = train_metrics.state_dict() | step | kwds
         # TODO: log these to comet or somewhere
         print(metrics)
+
+    def run(self):
+        start_time = time()
+        last_global_step = self.progress.global_step
+        for epoch in self.progress.count_epochs():
+            if self.should_stop:
+                break
+
+            logger.info(
+                f"[Experiment/training] current epoch: {self.progress.current_epoch:>6} "
+            )
+            for batch, current_step in zip(
+                self.dataset.train_loader, self.progress.count_steps()
+            ):
+                if self.should_log:
+                    logger.info(
+                        f"[Experiment/training] current step: {current_step:>6}"
+                    )
+                input, target = to_device(self.device, *batch)
+                self.trainer.train_step(
+                    input, target, self.metrics.train, self.should_log
+                )
+                self.scheduler.step()
+
+                if self.should_log:
+                    current_time = time()
+                    train_metrics = self.metrics.train.compute()
+                    iteration_speed = (current_time - start_time) / (
+                        self.progress.global_step + 1 - last_global_step
+                    )
+
+                    lr = self.optimizer.param_groups[0]["lr"]
+
+                    self.log_training_metrics(
+                        train_metrics,
+                        step=self.progress.global_step,
+                        iteration_speed=iteration_speed,
+                        lr=lr,
+                        epoch=epoch,
+                    )
+
+                if self.should_validate:
+                    self.test_loop(
+                        self.dataset.val_loader,
+                        self.metrics.val,
+                        logging_context="[Experiment/validation]",
+                        callbacks=[self.on_val_end],
+                    )
+        # Test
+        self.test_loop(
+            self.dataset.test_loader,
+            RunningMetrics(),
+            logging_context="[Experiment/testing]",
+        )
 
     @torch.no_grad()
     def test_loop(
@@ -182,61 +233,6 @@ class Experiment:
                 self.best_metrics,
                 self.progress,
             ).save(self.checkpoint_file)
-
-    def run(self):
-        start_time = time()
-        last_global_step = self.progress.global_step
-        for epoch in self.progress.count_epochs():
-            if self.should_stop:
-                break
-
-            logger.info(
-                f"[Experiment/training] current epoch: {self.progress.current_epoch:>6} "
-            )
-            for batch, current_step in zip(
-                self.dataset.train_loader, self.progress.count_steps()
-            ):
-                input, target = to_device(self.device, *batch)
-
-                if self.should_log:
-                    logger.info(
-                        f"[Experiment/training] current step: {current_step:>6} "
-                    )
-                self.trainer.train_step(
-                    input, target, self.metrics.train, self.should_log
-                )
-                self.scheduler.step()
-
-                if self.should_log:
-                    current_time = time()
-                    train_metrics = self.metrics.train.compute()
-                    iteration_speed = (current_time - start_time) / (
-                        self.progress.global_step + 1 - last_global_step
-                    )
-
-                    lr = self.optimizer.param_groups[0]["lr"]
-
-                    self.log_training_metrics(
-                        train_metrics,
-                        step=self.progress.global_step,
-                        iteration_speed=iteration_speed,
-                        lr=lr,
-                        epoch=epoch,
-                    )
-
-                if self.should_validate:
-                    self.test_loop(
-                        self.dataset.val_loader,
-                        self.metrics.val,
-                        logging_context="[Experiment/validation]",
-                        callbacks=[self.on_val_end],
-                    )
-        # Test
-        self.test_loop(
-            self.dataset.test_loader,
-            RunningMetrics(),
-            logging_context="[Experiment/testing]",
-        )
 
 
 def to_device(device: torch.device, *batch: Tensor) -> tuple[Tensor, ...]:
