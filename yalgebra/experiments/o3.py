@@ -19,16 +19,18 @@ def load_experiment(config: Config) -> Experiment:
         batch_size=config.dataset.batch_size,
     )
 
+    device = torch.device(config.device)
+
     model = O3CGMLP(
         hidden_features=config.model.hidden_features, num_layers=config.model.num_layers
-    )
+    ).to(device)
     optimizer = Adam(model.parameters(), lr=config.optimizer.lr)
     scheduler = LambdaLR(optimizer, lr_lambda=lambda epoch: 1.0)
     metrics = Metrics()
 
     experiment = Experiment(
         experiment_name=config.name,
-        device=torch.device(config.device),
+        device=device,
         max_steps=config.max_steps,
         val_check_interval=config.val_check_interval,
         dataset=dataset.loader,
