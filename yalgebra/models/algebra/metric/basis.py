@@ -168,7 +168,7 @@ class ShortLexBasis(DataclassModule):
         num_basis_vectors = len(self.signature)
         if self.basis_vector_names is None:
             # e.g. ['1', '2', '3']
-            self.basis_vector_names = tuple(f"{i+1}" for i in range(num_basis_vectors))
+            self.basis_vector_names = tuple(f"e{i+1}" for i in range(num_basis_vectors))
 
         assert len(self.signature) == len(
             self.basis_vector_names
