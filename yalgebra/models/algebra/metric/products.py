@@ -1,4 +1,4 @@
-from typing import Callable, TypeVar
+from typing import Any, Callable, TypeVar
 from itertools import product
 from functools import cached_property
 from dataclasses import dataclass, field
@@ -12,7 +12,7 @@ import numpy as np
 from yalgebra.debug.tables import print_multiplication_table
 from yalgebra.models.dataclass_module import DataclassModule, postinitfield
 
-from .basis import ShortLexBasis, Blades
+from .basis import BasisBlade, ShortLexBasis, Blades
 
 
 T = TypeVar("T")
@@ -299,4 +299,78 @@ class GeometricProduct:
 
         filtered = self.multiplication_table.filter(indices_filter)
         return filtered
+
+
+@dataclass(eq=False)
+class LinearMap(DataclassModule):
+    # TODO: Maybe we should call this something else
+    basis: ShortLexBasis
+
+    source_indices: list[int] | Tensor
+    target_indices: list[int] | Tensor
+    values: list[int | float] | Tensor
+
+    mapping: Buffer = postinitfield()
+
+    def __post_init__(self):
+        B = self.basis.num_basis_blades
+
+        assert (
+            len(self.source_indices)
+            == len(self.target_indices)
+            == len(self.values)
+            == B
+        ), f"Linear mapping arguments should have the same length as num_basis_blades, got ({len(self.source_indices)}, {len(self.target_indices)}, {len(self.values)}) != {B}"
+
+        mapping = torch.zeros(B, B)
+        mapping[self.source_indices, self.target_indices] = torch.tensor(
+            self.values, dtype=torch.float
+        )
+        self.mapping = Buffer(mapping)
+
+    def pretty_map(self, title: str = "Mapping"):
+        B = self.basis.num_basis_blades
+        table = np.zeros((B, 1), dtype="<U10")
+
+        for i, j, value in zip(self.source_indices, self.target_indices, self.values):
+            blade_name = self.basis.blades[int(j)].name
+            if value == 0:
+                print_value = "0"
+            elif value < 0:
+                print_value = "-" + blade_name
+            else:
+                print_value = blade_name
+            table[int(i), 0] = print_value
+
+        pretty_table = print_multiplication_table(
+            title=title,
+            header=["f"],
+            first_column=[b.name for b in self.basis.blades],
+            table_data=table,
+        )
+
+        return pretty_table
+
+    def __repr__(self):
+        return self.pretty_map()
+
+    def inverse(self):
+        assert all(self.values), f"Cannot invert mapping with 0 value: {self.values}"
+        return LinearMap(
+            self.basis,
+            self.target_indices,
+            self.source_indices,
+            (
+                [1 / v for v in self.values]
+                if isinstance(self.values, list)
+                else 1 / self.values
+            ),
+        )
+
+    def map(self, mv: Tensor):
+        mapped = torch.einsum("...s,so->o", mv, self.mapping)
+        return mapped
+
+    def forward(self, mv: Tensor):
+        return self.map(mv)
 
