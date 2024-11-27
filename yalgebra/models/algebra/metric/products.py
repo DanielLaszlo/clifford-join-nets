@@ -291,3 +291,12 @@ class GeometricProduct:
 
         filtered = self.multiplication_table.filter(indices_filter)
         return filtered
+
+    def pseudoscalar_table(self) -> MultiplicationTable:
+        def indices_filter(operand_indices: Tensor):
+            mask = operand_indices[1] == self.basis.pseudoscalar.idx
+            return mask
+
+        filtered = self.multiplication_table.filter(indices_filter)
+        return filtered
+
