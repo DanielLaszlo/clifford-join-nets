@@ -374,3 +374,43 @@ class LinearMap(DataclassModule):
     def forward(self, mv: Tensor):
         return self.map(mv)
 
+
+@dataclass
+class RightComplementDual(DataclassModule):
+    """
+    This is a right-complement dual
+    We basically define the dual of a blade b as b ^ *b = I
+    """
+
+    basis: ShortLexBasis
+
+    mapping: LinearMap = postinitfield()
+
+    def __post_init__(self):
+        """
+        if we have Cl(3) with e1 and e2 as basis vectors,
+        our basis and the corresponding dual is
+        [   1,  e1,  e2,  e0, e12, e10, e20, e120]
+        [e120, e20, e10, e12,  e0,  e2,  e1,    1]
+
+        So this is basically a transpose map
+        and the dual is
+        So it is kind of a rearrangement
+
+        In a non-degenerate metric, we can just
+        compute
+        TODO: How to make sure these produce the same thing in non-degenerate metrics?
+        """
+
+        gmt = GeometricProduct(self.basis)
+        pst = gmt.pseudoscalar_table()
+
+        source = pst.operand_indices[0]
+        target = pst.operand_indices[2]
+        values = pst.values
+
+        self.mapping = LinearMap(self.basis, source, target, values)
+
+    def forward(self, mv: Tensor):
+        return self.mapping(mv)
+
