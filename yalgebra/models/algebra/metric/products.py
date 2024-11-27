@@ -469,7 +469,52 @@ def test_dual_example():
     ic(d720)
 
 
+def test_right_complement_dual():
+    basis = ShortLexBasis((1, 1, 0), basis_vector_names=("e1", "e2", "e0"))
+
+    gmt = GeometricProduct(basis)
+    print(gmt)
+
+    omt = gmt.construct_omt()
+    print(omt)
+
+    pst = gmt.pseudoscalar_table()
+    print(pst)
+
+    from icecream import ic
+
+    ic(pst.operand_indices, pst.values)
+
+    source = pst.operand_indices[0]
+    target = pst.operand_indices[2]
+    values = pst.values
+
+    dual = LinearMap(basis, source, target, values)
+
+    mv = torch.arange(basis.num_basis_blades, dtype=torch.float)
+    d180 = dual(mv)
+    d360 = dual(d180)
+    d540 = dual(d360)
+    d720 = dual(d540)
+    ic(d180)
+    ic(d360)
+    ic(d540)
+    ic(d720)
+
+    dual = RightComplementDual(basis)
+    print(dual.mapping)
+    d180 = dual(mv)
+    d360 = dual(d180)
+    d540 = dual(d360)
+    d720 = dual(d540)
+
+    ic(d180)
+    ic(d360)
+    ic(d540)
+    ic(d720)
+
 
 if __name__ == "__main__":
     test_dual_example()
 
+    test_right_complement_dual()
