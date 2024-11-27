@@ -213,6 +213,10 @@ class ShortLexBasis(DataclassModule):
             [Blades(start.item(), end.item()) for start, end in self.grade_to_slice]
         )
 
+    @property
+    def pseudoscalar(self) -> BasisBlade:
+        return self.blades[-1]
+
     def expand_grades_to_blades(self, mv: Tensor, dims: tuple[int, ...] = (-1,)):
         """
         expands the grade level tensor into a full blade level one along the specified dims
