@@ -414,3 +414,62 @@ class RightComplementDual(DataclassModule):
     def forward(self, mv: Tensor):
         return self.mapping(mv)
 
+
+def test_dual_example():
+    from icecream import ic
+
+    basis = ShortLexBasis((1, 1))
+    pseudoscalar = basis.blades[-1]
+    ic(pseudoscalar, pseudoscalar.grade)
+
+    """
+      1*e21 = -e12
+      e1*e21 = -e2
+      e2*e21 = e1
+      e12*e21 = 1
+    """
+    source = [0, 1, 2, 3]
+    target = [3, 2, 1, 0]
+    values: list[int | float] = [-1, -1, 1, 1]
+
+    def test_np():
+        mapping = np.zeros((4, 4), dtype=int)
+
+        mapping[source, target] = values
+
+        mv = np.array([2, 3, 4, 5])
+
+        def dual(mv: np.ndarray):
+            return np.einsum("...s,so->...o", mv, mapping)
+
+        d180 = dual(mv)
+        d360 = dual(d180)
+        d540 = dual(d360)
+        d720 = dual(d540)
+
+        ic(mapping)
+        ic(mv)
+        ic(d180)
+        ic(d360)
+        ic(d540)
+        ic(d720)
+
+    test_np()
+    dual = LinearMap(basis, source, target, values)
+
+    mv = torch.tensor([1, 2, 3, 4], dtype=torch.float)
+    d180 = dual(mv)
+    d360 = dual(d180)
+    d540 = dual(d360)
+    d720 = dual(d540)
+
+    ic(d180)
+    ic(d360)
+    ic(d540)
+    ic(d720)
+
+
+
+if __name__ == "__main__":
+    test_dual_example()
+
