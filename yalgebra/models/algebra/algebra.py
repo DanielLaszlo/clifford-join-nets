@@ -1,4 +1,4 @@
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from functools import cached_property
 from itertools import product
 
@@ -12,8 +12,6 @@ from .metric import GeometricProduct, MultiplicationTable, ShortLexBasis, Blades
 
 def smooth_abs_sqrt(x: Tensor, eps: float = 1e-16):
     return (x**2 + eps) ** 0.25
-
-
 
 
 @dataclass(eq=False)
@@ -218,7 +216,8 @@ class Algebra(DataclassModule):
         return norms
 
 
-if __name__ == "__main__":
+def test1():
+
     from icecream import ic
 
     a = Algebra(signature=(1, 1, 1))
@@ -243,3 +242,33 @@ if __name__ == "__main__":
     ic(norms)  # pyright: ignore[reportUnusedCallResult]
 
     ic(hash(a))  # pyright: ignore[reportUnusedCallResult]
+
+
+if __name__ == "__main__":
+    # test1()
+    from icecream import ic
+
+    algebra = Algebra((1, 1))
+
+    algebra.b
+
+    mv = algebra.example(2, 1) * torch.tensor([1, 2, 3, 4])
+
+    _ = ic(algebra.beta(mv))
+
+    norm = algebra.norm(mv)
+    ic(norm)
+
+    # b = Blades(3, 6)
+    b = Blades(0, 4)
+    a = Blades(0, 4)
+    mvb = b.select(mv)
+    ic(mvb)
+    # mv2 = algebra.geometric_product(mvb, algebra.beta(mvb, b), blades=(b, a, b))
+    # _ = ic(mv2)
+
+    # mv3 = algebra.geometric_product(mvb, mvb, blades=(b, a, b))
+    mvb_reverse = algebra.beta(mvb, b)
+    ic(mvb_reverse)
+    mv3 = algebra.geometric_product(mvb, mvb_reverse, blades=(b, a, b))
+    _ = ic(mv3)
