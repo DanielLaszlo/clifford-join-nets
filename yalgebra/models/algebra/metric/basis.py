@@ -184,6 +184,10 @@ class ShortLexBasis(DataclassModule):
         )
 
     @property
+    def is_non_degenerate(self):
+        return all([i != 0 for i in self.signature])
+
+    @property
     def pseudoscalar(self) -> BasisBlade:
         return self.blades[-1]
 
