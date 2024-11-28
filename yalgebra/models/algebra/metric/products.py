@@ -415,6 +415,21 @@ class RightComplementDual(DataclassModule):
         return self.mapping(mv)
 
 
+def is_even(n: int):
+    return n % 2 == 0
+
+
+def reverse_sign(blade: BasisBlade):
+    """
+    The reverse of a blade b is either b or -b depending on how many basis vector swaps are needed
+    """
+    g = blade.grade
+    num_swaps_to_reverse = (g * (g - 1)) // 2
+
+    sign = 1 if is_even(num_swaps_to_reverse) else -1
+    return sign
+
+
 def test_dual_example():
     from icecream import ic
 
