@@ -163,6 +163,9 @@ class MultiplicationTable(DataclassModule):
         return self.pretty_table()
 
     def pretty_table(self, title: str = "Multiplication Table"):
+        """
+        Creates a pretty string representation of the multiplication table
+        """
         B = self.basis.num_basis_blades
         table = np.zeros((B, B), dtype="<U10")
 
