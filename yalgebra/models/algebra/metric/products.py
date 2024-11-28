@@ -9,6 +9,7 @@ from torch.nn import Buffer
 
 import numpy as np
 
+from yalgebra.debug.multivectors import print_multivector
 from yalgebra.debug.tables import print_multiplication_table
 from yalgebra.models.dataclass_module import DataclassModule, postinitfield
 
