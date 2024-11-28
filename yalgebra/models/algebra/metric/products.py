@@ -216,6 +216,22 @@ class MultiplicationTable(DataclassModule):
             self.basis, self.operand_indices[:, mask], self.values[mask]
         )
 
+    def partial_multiply_right_with_Iinv(self):
+        """
+        Partially applies a right multiplication with the pseudoscalar inverse
+        """
+        mask = self.operand_indices[2] == self.basis.pseudoscalar.idx
+        source_indices = self.operand_indices[0, mask]
+        target_indices = self.operand_indices[1, mask]
+
+        # NOTE: The inverse of a pseudoscalar I is just some scalar * I, where scalar is either 1 or -1 depending on the grade of the pseudoscalar
+        sign = reverse_sign(self.basis.pseudoscalar)
+        values = (
+            self.values[mask] * sign
+        )  # values need to be adjusted, otherwise this linear mapping would be equivalent to right multiplying by the pseudoscalar
+        dual_map = LinearMap(self.basis, source_indices, target_indices, values)
+        return dual_map
+
     def multiply(self, a: Tensor, b: Tensor):
         """
         Multiplies a and b using the cayley_table
@@ -384,33 +400,20 @@ class EuclideanDual(DataclassModule):
 
     basis: ShortLexBasis
 
-    pseudoscalar_inverse: Buffer = postinitfield()
-    multiplication_table: MultiplicationTable = postinitfield()
+    linear_map: LinearMap = postinitfield()
 
     def __post_init__(self):
         assert (
             self.basis.is_non_degenerate
         ), "Can't use the Euclidean dual for a non degenerate metric"
 
-        ps = self.basis.pseudoscalar
-        pseudoscalar_blade = Blades(start=ps.idx, end=ps.idx + 1)
-
-        all_blades = Blades(0, self.basis.num_basis_blades)
         gp = GeometricProduct(self.basis)
+        self.linear_map = gp.multiplication_table.partial_multiply_right_with_Iinv()
 
-        self.multiplication_table = gp.multiplication_table.subtable(
-            all_blades, all_blades, pseudoscalar_blade
-        )
-        print(self.multiplication_table)
-
-        # NOTE: The inverse of a pseudoscalar I is just some scalar * I, where scalar is either 1 or -1 depending on the grade of the pseudoscalar
-        inverse_sign = reverse_sign(self.basis.pseudoscalar)
-
-        self.pseudoscalar_inverse = Buffer(torch.tensor([inverse_sign]))
+        print(self.linear_map)
 
     def dual(self, mv: Tensor):
-        __import__("pdb").set_trace()
-        return self.multiplication_table.multiply(mv, self.pseudoscalar_inverse)
+        return self.linear_map.map(mv)
 
     def forward(self, mv: Tensor):
         return self.dual(mv)
