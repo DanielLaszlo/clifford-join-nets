@@ -376,6 +376,46 @@ class LinearMap(DataclassModule):
 
 
 @dataclass
+class EuclideanDual(DataclassModule):
+    """
+    The euclidean dual, it works by multiplying a multivector by the inverse of the pseudoscalar
+    """
+
+    basis: ShortLexBasis
+
+    pseudoscalar_inverse: Buffer = postinitfield()
+    multiplication_table: MultiplicationTable = postinitfield()
+
+    def __post_init__(self):
+        assert (
+            self.basis.is_non_degenerate
+        ), "Can't use the Euclidean dual for a non degenerate metric"
+
+        ps = self.basis.pseudoscalar
+        pseudoscalar_blade = Blades(start=ps.idx, end=ps.idx + 1)
+
+        all_blades = Blades(0, self.basis.num_basis_blades)
+        gp = GeometricProduct(self.basis)
+
+        self.multiplication_table = gp.multiplication_table.subtable(
+            all_blades, all_blades, pseudoscalar_blade
+        )
+        print(self.multiplication_table)
+
+        # NOTE: The inverse of a pseudoscalar I is just some scalar * I, where scalar is either 1 or -1 depending on the grade of the pseudoscalar
+        inverse_sign = reverse_sign(self.basis.pseudoscalar)
+
+        self.pseudoscalar_inverse = Buffer(torch.tensor([inverse_sign]))
+
+    def dual(self, mv: Tensor):
+        __import__("pdb").set_trace()
+        return self.multiplication_table.multiply(mv, self.pseudoscalar_inverse)
+
+    def forward(self, mv: Tensor):
+        return self.dual(mv)
+
+
+@dataclass
 class RightComplementDual(DataclassModule):
     """
     This is a right-complement dual
