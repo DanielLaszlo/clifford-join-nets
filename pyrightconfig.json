@@ -6,7 +6,9 @@
     "reportUnknownVariableType": false,
     "reportMissingTypeArgument": false,
     "reportImplicitOverride": false,
-    "reportUntypedFunctionDecorator": false
-
-
+    "reportUntypedFunctionDecorator": false,
+    "reportUnusedCallResult": false,
+    "reportUnknownParameterType": false,
+    "reportUnknownArgumentType": false,
+    "reportImplicitStringConcatenation": false
 }
