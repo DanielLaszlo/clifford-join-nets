@@ -45,6 +45,15 @@ class B:
     @cached_property
     def beta_signs(self):
         """
+        the number of swaps needed for reversion
+        depends only on the grade of the blade
+        e.g.
+        e123 // 2 swaps
+        e231 // 1 swap  
+        e321
+
+        so it is basically (g-1)+(g-2)+...+1 = g(g-1)/2
+
         [ + + - - + + - - ...]
         """
         # [0, 0, 1, 1, 2, 2, 3, 3, ...]
