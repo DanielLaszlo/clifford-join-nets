@@ -232,7 +232,9 @@ class MultiplicationTable(DataclassModule):
         values = (
             self.values[mask] * sign
         )  # values need to be adjusted, otherwise this linear mapping would be equivalent to right multiplying by the pseudoscalar
-        dual_map = LinearMap(self.basis, source_indices, target_indices, values)
+        dual_map = LinearMap(
+            self.basis, source_indices, target_indices, values, name="Dual"
+        )
         return dual_map
 
     def multiply(self, a: Tensor, b: Tensor):
@@ -330,6 +332,8 @@ class LinearMap(DataclassModule):
     target_indices: list[int] | Tensor
     values: list[int | float] | Tensor
 
+    name: str = field(default="Mapping")
+
     mapping: Buffer = postinitfield()
 
     def __post_init__(self):
@@ -348,7 +352,7 @@ class LinearMap(DataclassModule):
         )
         self.mapping = Buffer(mapping)
 
-    def pretty_map(self, title: str = "Mapping"):
+    def pretty_map(self):
         B = self.basis.num_basis_blades
         table = np.zeros((B, 1), dtype="<U10")
 
@@ -363,7 +367,7 @@ class LinearMap(DataclassModule):
             table[int(i), 0] = print_value
 
         pretty_table = print_multiplication_table(
-            title=title,
+            title=self.name,
             header=["f"],
             first_column=[b.name for b in self.basis.blades],
             table_data=table,
@@ -582,8 +586,18 @@ if __name__ == "__main__":
     # test_dual_example()
     # test_right_complement_dual()
 
-    basis = ShortLexBasis(signature=(1, 1, 1))
+    pga_basis = ShortLexBasis(
+        signature=(1, 1, 1, 0), basis_vector_names=("e1", "e2", "e3", "e0")
+    )
+    ic(pga_basis)
 
+    ic(pga_basis.tangent_space)
+    ic(pga_basis.positional_space)
+
+    gmt = GeometricProduct(pga_basis)
+    print(gmt)
+
+    basis = ShortLexBasis(signature=(1, 1, 1))
     ed = EuclideanDual(basis)
 
     mv = torch.arange(1, basis.num_basis_blades + 1, dtype=torch.float)
