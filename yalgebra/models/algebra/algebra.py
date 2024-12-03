@@ -149,6 +149,18 @@ class Algebra(DataclassModule):
         signs = self.signs[indicator]
         return signs
 
+    def alpha(self, mv: Tensor, blades: Blades | None = None):
+        """
+        This is just the grade involution,
+        odd grade elements in the multivector get a negative sign
+        """
+        signs = self.alpha_signs
+
+        if blades is not None:
+            signs = blades.select(signs)
+
+        return mv * signs
+
     def beta(self, mv: Tensor, blades: Blades | None = None):
         """
         This is just the adjoint/reversion function
