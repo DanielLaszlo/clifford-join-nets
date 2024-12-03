@@ -85,6 +85,7 @@ class Blades(DataclassModule):
 class BasisVector(NamedTuple):
     bitmap: int
     name: str
+    square: int
 
 
 @dataclass
@@ -93,6 +94,7 @@ class BasisBlade:
     bitmap: int = field()
     name: str = field()
     grade: int = field(repr=False)
+    squares_to_0: bool = field(repr=False)
 
 
 @dataclass(eq=False)
@@ -137,30 +139,37 @@ class ShortLexBasis(DataclassModule):
     grade_to_slice: Tensor = postinitfield()
     grade_to_blades: ModuleList = postinitfield()
 
+    tangent_space: Blades = postinitfield()
+    positional_space: Blades = postinitfield()
+
     def __post_init__(self):
         num_basis_vectors = len(self.signature)
+
         if self.basis_vector_names is None:
             # e.g. ['1', '2', '3']
             self.basis_vector_names = tuple(f"e{i+1}" for i in range(num_basis_vectors))
 
-        assert len(self.signature) == len(
-            self.basis_vector_names
+        assert (
+            len(self.signature) == len(self.basis_vector_names)
         ), f"signature and basis_vector_names should have the same len, got {len(self.signature)} and {len(self.basis_vector_names)}"
 
-        basis_vector_bitmaps = [0b1 << i for i in range(num_basis_vectors)]
-
-        self.vectors = [
-            BasisVector(bitmap=bitmap, name=name)
-            for bitmap, name in zip(basis_vector_bitmaps, self.basis_vector_names)
-        ]
+        self.vectors = []
+        for i in range(num_basis_vectors):
+            basis_vector = BasisVector(
+                0b1 << i,
+                self.basis_vector_names[i],
+                self.signature[i],
+            )
+            self.vectors.append(basis_vector)
 
         self.blades = []
         self.bitmap_to_index = dict()
         for idx, basis_vector_set in enumerate(powerset(self.vectors)):
             bitmap = or_many(bs.bitmap for bs in basis_vector_set)
             name = get_blade_name(bs.name for bs in basis_vector_set)
+            squares_to_0 = any(bs.square == 0 for bs in basis_vector_set)
             grade = len(basis_vector_set)
-            self.blades.append(BasisBlade(idx, bitmap, name, grade))
+            self.blades.append(BasisBlade(idx, bitmap, name, grade, squares_to_0))
             self.bitmap_to_index[bitmap] = idx
 
         # comb(n, k) = the number of ways we can select k basis vectors out of n
@@ -183,8 +192,22 @@ class ShortLexBasis(DataclassModule):
         #              [7, 8]])
         self.grade_to_slice = torch.stack([starts, ends], dim=1)
         self.grade_to_blades = ModuleList(
-            [Blades(start.item(), end.item()) for start, end in self.grade_to_slice]
+            [
+                Blades.from_range(start.item(), end.item())
+                for start, end in self.grade_to_slice
+            ]
         )
+
+        positional_mask = torch.tensor(
+            [b.squares_to_0 for b in self.blades], dtype=torch.bool
+        )
+        all_indices = torch.arange(len(positional_mask))
+
+        positional_indices = all_indices[positional_mask]
+        tangential_indices = all_indices[~positional_mask]
+
+        self.tangent_space = Blades(tangential_indices)
+        self.positional_space = Blades(positional_indices)
 
     @property
     def is_non_degenerate(self):
@@ -209,7 +232,7 @@ class ShortLexBasis(DataclassModule):
         return b
 
     def blades_all(self) -> Blades:
-        return Blades(0, self.num_basis_blades)
+        return Blades.from_range(0, self.num_basis_blades)
 
     def fn(self, mv: Tensor):
         e = torch.repeat_interleave(mv, self.subspaces, dim=-1)
