@@ -50,7 +50,7 @@ class Algebra(DataclassModule):
         self.cayley = GeometricProduct(self.basis).multiplication_table
         self.signs = nn.Buffer(torch.tensor([1, -1]))
 
-        self.all_blades = Blades(0, self.basis.num_basis_blades)
+        self.all_blades = Blades.from_range(0, self.basis.num_basis_blades)
 
     def example(self, batch_size: int, features: int):
         return torch.ones(
@@ -171,7 +171,7 @@ class Algebra(DataclassModule):
         if blade_pair is None:
             blade_pair = (self.all_blades, self.all_blades)
         l, r = blade_pair
-        o = Blades(0, 1)
+        o = Blades.from_range(0, 1)
         r = self.geometric_product(self.beta(x, blades=l), y, blades=(l, o, r))
         return r
 
@@ -258,8 +258,8 @@ if __name__ == "__main__":
     ic(norm)
 
     # b = Blades(3, 6)
-    b = Blades(0, 4)
-    a = Blades(0, 4)
+    b = Blades.from_range(0, 4)
+    a = Blades.from_range(0, 4)
     mvb = b.select(mv)
     ic(mvb)
     # mv2 = algebra.geometric_product(mvb, algebra.beta(mvb, b), blades=(b, a, b))

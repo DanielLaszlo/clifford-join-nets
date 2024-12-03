@@ -60,13 +60,16 @@ class Blades(DataclassModule):
     this class wraps a list of indices to blades in a multivector representation
     """
 
-    start: Number
-    end: Number
-
+    blade_indices: list[Number] | Tensor = field(init=True, repr=False)
     indices: Tensor = field(init=False)
 
     def __post_init__(self):
-        self.indices = Buffer(torch.arange(self.start, self.end))
+        self.indices = Buffer(torch.tensor(self.blade_indices))
+
+    @classmethod
+    def from_range(cls, start: Number, end: Number):
+        indices = torch.arange(start, end)
+        return cls(indices)
 
     def select(self, x: Tensor):
         """
@@ -235,3 +238,11 @@ class ShortLexBasis(DataclassModule):
     @property
     def blade_grades(self):
         return torch.tensor([b.grade for b in self.blades])
+
+
+if __name__ == "__main__":
+    from icecream import ic
+
+    indices = torch.tensor([1, 2, 3])
+    blades = Blades(indices)
+    ic(blades)

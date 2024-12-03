@@ -109,7 +109,7 @@ class MTView(DataclassModule):
 
     @staticmethod
     def default(basis: ShortLexBasis):
-        b = Blades(0, basis.num_basis_blades)
+        b = Blades.from_range(0, basis.num_basis_blades)
         return MTView(b, b, b)
 
     def forward(self, cayley: Tensor):
@@ -120,7 +120,7 @@ class MTView(DataclassModule):
         return subcayley
 
 
-_empty_blade = Blades(0, 0)
+_empty_blade = Blades.from_range(0, 0)
 _UNSET_VIEW = MTView(_empty_blade, _empty_blade, _empty_blade)
 
 
