@@ -104,7 +104,7 @@ class Algebra(DataclassModule):
             *tensor.shape[:-1],
             self.basis.num_basis_blades,
             device=tensor.device,
-            dtype=tensor.dtype
+            dtype=tensor.dtype,
         )
 
         # TODO: Test this
@@ -205,7 +205,6 @@ class Algebra(DataclassModule):
         if grades is None:
             grades = self.basis.unique_grades
 
-
         norms: list[Tensor] = []
         for grade in grades:
             blades = self.basis.blades_of_grade(grade)
@@ -217,31 +216,30 @@ class Algebra(DataclassModule):
 
 
 def test1():
-
     from icecream import ic
 
     a = Algebra(signature=(1, 1, 1))
-    ic(a)  # pyright: ignore[reportUnusedCallResult]
+    ic(a)
 
     gs = a.basis
-    ic(gs)  # pyright: ignore[reportUnusedCallResult]
+    ic(gs)
 
     grade2slice = [gs.blades_of_grade(i) for i in range(4)]
-    ic(grade2slice)  # pyright: ignore[reportUnusedCallResult]
+    ic(grade2slice)
 
     x = torch.randn(2, 8)
-    ic(x)  # pyright: ignore[reportUnusedCallResult]
+    ic(x)
     b = grade2slice[1]
     y = b.select(x)
-    ic(y)  # pyright: ignore[reportUnusedCallResult]
+    ic(y)
 
     ex = a.example(3, 4)
-    ic(ex)  # pyright: ignore[reportUnusedCallResult]
+    ic(ex)
 
     norms = a.norms(ex)
-    ic(norms)  # pyright: ignore[reportUnusedCallResult]
+    ic(norms)
 
-    ic(hash(a))  # pyright: ignore[reportUnusedCallResult]
+    ic(hash(a))
 
 
 if __name__ == "__main__":
