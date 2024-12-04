@@ -220,6 +220,15 @@ class ShortLexBasis(DataclassModule):
     def is_non_degenerate(self):
         return all([i != 0 for i in self.signature])
 
+    def euclidean_basis(self) -> "ShortLexBasis":
+        signature = []
+        vector_names = []
+        for s, name in zip(self.signature, self.basis_vector_names):
+            if s != 0:
+                signature.append(s)
+                vector_names.append(name)
+
+        return ShortLexBasis(tuple(signature), tuple(vector_names))
 
     def embed(self, mv: Tensor, blade: Blades, into: Tensor | None = None):
         if into is None:
