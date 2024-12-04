@@ -2,11 +2,12 @@ from typing import NamedTuple, TypeVar
 from collections.abc import Iterable
 from itertools import chain, combinations
 import math
-from functools import reduce
-import re
+from functools import cached_property, reduce
 import operator
 from dataclasses import dataclass, field
 from os.path import commonprefix
+
+from icecream import ic
 
 import torch
 from torch import Tensor
@@ -286,10 +287,38 @@ class ShortLexBasis(DataclassModule):
         t[blade.idx] = 1
         return t
 
+    @cached_property
+    def alpha_signs(self):
+        """
+        Grade involution signs
+        [ + - + - ...]
+        """
+        indicator = self.blade_grades % 2
+        signs = self.signs[indicator]
+        return signs
+
+    @cached_property
+    def beta_signs(self):
+        """
+        [ + + - - + + - - ...]
+        """
+        # [0, 0, 1, 1, 2, 2, 3, 3, ...]
+        indicator = (self.blade_grades // 2) % 2
+        signs = self.signs[indicator]
+        return signs
+
+    @cached_property
+    def gamma_signs(self):
+        """
+        [ + - - + + - - + + ...
+        """
+        # [0, 1, 1, 2, 2, 3, 3, ...]
+        indicator = ((self.blade_grades + 1) // 2) % 2
+        signs = self.signs[indicator]
+        return signs
+
 
 def test_embed():
-    from icecream import ic
-
     basis = ShortLexBasis((1, 1, 1))
 
     mv = torch.arange(3) + 1
@@ -302,8 +331,13 @@ def test_embed():
 
 
 if __name__ == "__main__":
-    from icecream import ic
+    test_embed()
 
     indices = torch.tensor([1, 2, 3])
     blades = Blades(indices)
     ic(blades)
+
+    b = ShortLexBasis((1, 1, 1))
+    ic(b.alpha_signs)
+    ic(b.beta_signs)
+    ic(b.gamma_signs)

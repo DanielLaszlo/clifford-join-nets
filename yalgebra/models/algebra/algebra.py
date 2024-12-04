@@ -105,42 +105,12 @@ class Algebra(DataclassModule):
         """
         return self.basis.num_basis_vectors + 1
 
-    @cached_property
-    def alpha_signs(self):
-        """
-        [ + - + - ...]
-        """
-        # [0,  1,  0,  1, ...]
-        indicator = self.basis_blade_grades % 2
-        signs = self.signs[indicator]
-        return signs
-
-    @cached_property
-    def beta_signs(self):
-        """
-        [ + + - - + + - - ...]
-        """
-        # [0, 0, 1, 1, 2, 2, 3, 3, ...]
-        indicator = (self.basis_blade_grades // 2) % 2
-        signs = self.signs[indicator]
-        return signs
-
-    @cached_property
-    def gamma_signs(self):
-        """
-        [ + - - + + - - + + ...
-        """
-        # [0, 1, 1, 2, 2, 3, 3, ...]
-        indicator = ((self.basis_blade_grades + 1) // 2) % 2
-        signs = self.signs[indicator]
-        return signs
-
     def alpha(self, mv: Tensor, blades: Blades | None = None):
         """
         This is just the grade involution,
         odd grade elements in the multivector get a negative sign
         """
-        signs = self.alpha_signs
+        signs = self.basis.alpha_signs
 
         if blades is not None:
             signs = blades.select(signs)
@@ -154,7 +124,7 @@ class Algebra(DataclassModule):
         if blades is None:
             blades = self.all_blades
 
-        signs = blades.select(self.beta_signs)
+        signs = blades.select(self.basis.beta_signs)
 
         # WARN: There was an mv.clone() here before, do we actually need that?
         adjusted = signs * mv
