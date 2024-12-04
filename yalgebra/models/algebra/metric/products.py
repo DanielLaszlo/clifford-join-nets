@@ -3,6 +3,9 @@ from itertools import product
 from functools import cached_property
 from dataclasses import dataclass, field
 
+
+from icecream import ic
+
 import torch
 from torch import Tensor
 from torch.nn import Buffer
@@ -671,15 +674,10 @@ def test_euclidean_dual():
     mv = torch.arange(1, basis.num_basis_blades + 1, dtype=torch.float)
     d180 = ed(mv)
     print_multivector(d180, blade_names=[b.name for b in basis.blades])
-    # ic(d180)
+    ic(d180)
 
 
-if __name__ == "__main__":
-    from icecream import ic
-
-    # test_dual_example()
-    # test_right_complement_dual()
-
+def test_tangent_and_positional_spaces():
     pga_basis = ShortLexBasis(
         signature=(1, 1, 1, 0), basis_vector_names=("e1", "e2", "e3", "e0")
     )
@@ -691,10 +689,33 @@ if __name__ == "__main__":
     gmt = GeometricProduct(pga_basis)
     print(gmt)
 
-    basis = ShortLexBasis(signature=(1, 1, 1))
-    ed = EuclideanDual(basis)
+    print(gmt.tangent_table())
+    print(gmt.positional_table())
 
-    mv = torch.arange(1, basis.num_basis_blades + 1, dtype=torch.float)
-    d180 = ed(mv)
-    print_multivector(d180, blade_names=[b.name for b in basis.blades])
-    # ic(d180)
+
+if __name__ == "__main__":
+    # test_dual_example()
+    # test_right_complement_dual()
+    # test_euclidean_dual
+    test_tangent_and_positional_spaces()
+
+    pga_basis = ShortLexBasis(
+        signature=(1, 1, 1, 0), basis_vector_names=("e1", "e2", "e3", "e0")
+    )
+    ic(pga_basis)
+
+    # NOTE: is this gonna be the same? yes!
+    # e3_basis = ShortLexBasis(signature=(1, 1, 1))
+    # gmt = GeometricProduct(e3_basis)
+    # print(gmt.multiplication_table)
+    #
+
+    join = PGAJoin(pga_basis)
+
+    mv = torch.arange(pga_basis.num_basis_blades, dtype=torch.float) + 1
+
+    e1 = torch.tensor([0, 1] + [0] * 14, dtype=torch.float)
+    e2 = torch.tensor([0, 0, 1] + [0] * 13, dtype=torch.float)
+
+    joined = join(e1, e2)
+    ic(joined)
