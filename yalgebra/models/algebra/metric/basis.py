@@ -270,9 +270,19 @@ class ShortLexBasis(DataclassModule):
         t[blade.idx] = 1
         return t
 
-    @property
-    def blade_grades(self):
-        return torch.tensor([b.grade for b in self.blades])
+
+def test_embed():
+    from icecream import ic
+
+    basis = ShortLexBasis((1, 1, 1))
+
+    mv = torch.arange(3) + 1
+
+    blades = basis.blades_of_grade(1)
+
+    full_mv = basis.embed(mv, blades)
+
+    ic(full_mv)
 
 
 if __name__ == "__main__":
