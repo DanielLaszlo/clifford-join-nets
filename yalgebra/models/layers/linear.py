@@ -66,7 +66,7 @@ class MVLinear(DataclassModule):
 
         if self.bias is not None:
             grade0 = self.algebra.basis.blades_of_grade(0)
-            bias = self.algebra.embed(self.bias, grade0)
+            bias = self.algebra.basis.embed(self.bias, grade0)
         else:
             bias = 0
 

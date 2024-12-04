@@ -213,6 +213,18 @@ class ShortLexBasis(DataclassModule):
     def is_non_degenerate(self):
         return all([i != 0 for i in self.signature])
 
+
+    def embed(self, mv: Tensor, blade: Blades, into: Tensor | None = None):
+        if into is None:
+            into = torch.zeros(
+                *mv.shape[:-1],
+                self.basis.num_basis_blades,
+                device=mv.device,
+                dtype=mv.dtype,
+            )
+        into[..., blade.indices] = mv
+        return into
+
     @property
     def pseudoscalar(self) -> BasisBlade:
         return self.blades[-1]

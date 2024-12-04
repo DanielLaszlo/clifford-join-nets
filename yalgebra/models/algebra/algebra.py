@@ -97,20 +97,6 @@ class Algebra(DataclassModule):
 
         return paths
 
-    def embed(self, tensor: Tensor, blade: Blades):
-        """ """
-        # TODO: this feels quite wasteful, and super sparse...
-        mv = torch.zeros(
-            *tensor.shape[:-1],
-            self.basis.num_basis_blades,
-            device=tensor.device,
-            dtype=tensor.dtype,
-        )
-
-        # TODO: Test this
-        blade.select(mv)[...] = tensor
-        return mv
-
     @property
     def n_subspaces(self):
         """
