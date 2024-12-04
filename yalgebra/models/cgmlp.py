@@ -48,9 +48,10 @@ class O3CGMLP(DataclassModule):
         self.net = Sequential(first_layer, *hidden_layers, last_layer)
         self.loss = MSELoss(reduction="none")
 
-    def forward(self, mv: Tensor, target: Tensor) -> Loss:
+    def forward(self, mv: Tensor, target: Tensor) -> tuple[Tensor, Loss]:
         grade1 = self.algebra.basis.blades_of_grade(1)
-        mv = self.algebra.embed(mv, grade1)
+
+        mv = self.algebra.basis.embed(mv, grade1)
         predictions: Tensor = self.net(mv)
         pseudoscalar_grade = self.algebra.basis.unique_grades[-1]
         blades = self.algebra.basis.blades_of_grade(pseudoscalar_grade)
