@@ -325,6 +325,26 @@ class GeometricProduct:
         filtered = self.multiplication_table.filter(indices_filter)
         return filtered
 
+    def tangent_table(self) -> MultiplicationTable:
+        def indices_filter(operand_indices: Tensor):
+            l_mask = torch.isin(operand_indices[0], self.basis.tangent_space.indices)
+            r_mask = torch.isin(operand_indices[2], self.basis.tangent_space.indices)
+            mask = torch.logical_and(l_mask, r_mask)
+            return mask
+
+        filtered = self.multiplication_table.filter(indices_filter)
+        return filtered
+
+    def positional_table(self) -> MultiplicationTable:
+        def indices_filter(operand_indices: Tensor):
+            l_mask = torch.isin(operand_indices[0], self.basis.positional_space.indices)
+            r_mask = torch.isin(operand_indices[2], self.basis.positional_space.indices)
+            mask = torch.logical_and(l_mask, r_mask)
+            return mask
+
+        filtered = self.multiplication_table.filter(indices_filter)
+        return filtered
+
 
 @dataclass(eq=False)
 class LinearMap(DataclassModule):
