@@ -234,7 +234,7 @@ class ShortLexBasis(DataclassModule):
         if into is None:
             into = torch.zeros(
                 *mv.shape[:-1],
-                self.basis.num_basis_blades,
+                self.num_basis_blades,
                 device=mv.device,
                 dtype=mv.dtype,
             )
