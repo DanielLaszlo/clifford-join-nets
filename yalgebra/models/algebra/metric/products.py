@@ -489,6 +489,67 @@ class RightComplementDual(DataclassModule):
         return self.mapping(mv)
 
 
+@dataclass
+class PGAJoin(DataclassModule):
+    """
+    Implements this class implements the PGA Join
+    """
+
+    basis: ShortLexBasis
+
+    gp: GeometricProduct = postinitfield()
+    euclidean_basis: ShortLexBasis = postinitfield()
+    euclidean_meet: MultiplicationTable = postinitfield()
+    euclidean_dual: EuclideanDual = postinitfield()
+
+    multiplication_table: MultiplicationTable = postinitfield()
+
+    def __post_init__(self):
+        self.euclidean_basis = self.basis.euclidean_basis()
+
+        self.gp = GeometricProduct(self.euclidean_basis)
+        self.euclidean_meet = self.gp.construct_omt()
+        self.euclidean_dual = EuclideanDual(self.euclidean_basis)
+
+    def grade_involution(self, mv: Tensor):
+        signs = self.euclidean_basis.alpha_signs
+        return mv * signs
+
+    def forward(self, a: Tensor, b: Tensor):
+        tangent_space_blades = self.basis.tangent_space
+        positional_space_blades = self.basis.positional_space
+
+        TA = tangent_space_blades.select(a)
+        TB = tangent_space_blades.select(b)
+
+        PA = positional_space_blades.select(a)
+        PB = positional_space_blades.select(b)
+
+        dual = self.euclidean_dual.linear_map
+        TA_dual = dual(TA)
+        TB_dual = dual(TB)
+        PA_dual = dual(PA)
+        PB_dual = dual(PB)
+
+        meet = self.euclidean_meet
+        grade_invol = self.grade_involution
+
+        # TODO: this is quite inefficient
+        undual = dual.inverse()
+
+        x = meet(TB_dual, PA_dual)
+        y = meet(grade_invol(PB_dual), TA_dual)
+        z = meet(PB_dual, PA_dual)
+
+        tangential = undual(x + y)
+        positional = -undual(z)
+
+        joined = self.basis.embed(tangential, tangent_space_blades)
+        joined = self.basis.embed(positional, positional_space_blades, joined)
+
+        return joined
+
+
 def is_even(n: int):
     return n % 2 == 0
 
