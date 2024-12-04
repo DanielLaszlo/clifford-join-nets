@@ -126,10 +126,11 @@ class ShortLexBasis(DataclassModule):
 
     signature: tuple[int, ...] = field(repr=False)
 
-    basis_vector_names: tuple[str, ...] | None = field(default=None, repr=False)
+    basis_vector_names: tuple[str, ...] = field(default=tuple(), repr=False)
 
     vectors: list[BasisVector] = postinitfield(repr=True)
     blades: list[BasisBlade] = postinitfield(repr=True)
+    blade_grades: Buffer = postinitfield()
 
     bitmap_to_index: dict[int, int] = postinitfield()
 
@@ -142,10 +143,12 @@ class ShortLexBasis(DataclassModule):
     tangent_space: Blades = postinitfield()
     positional_space: Blades = postinitfield()
 
+    signs: Buffer = postinitfield()
+
     def __post_init__(self):
         num_basis_vectors = len(self.signature)
 
-        if self.basis_vector_names is None:
+        if not self.basis_vector_names:
             # e.g. ['1', '2', '3']
             self.basis_vector_names = tuple(f"e{i+1}" for i in range(num_basis_vectors))
 
@@ -171,6 +174,8 @@ class ShortLexBasis(DataclassModule):
             grade = len(basis_vector_set)
             self.blades.append(BasisBlade(idx, bitmap, name, grade, squares_to_0))
             self.bitmap_to_index[bitmap] = idx
+
+        self.blade_grades = Buffer(torch.tensor([b.grade for b in self.blades]))
 
         # comb(n, k) = the number of ways we can select k basis vectors out of n
         # e.g. comb(3, [0,1,2,3]) = [1,3,3,1]
@@ -208,6 +213,8 @@ class ShortLexBasis(DataclassModule):
 
         self.tangent_space = Blades(tangential_indices)
         self.positional_space = Blades(positional_indices)
+
+        self.signs = Buffer(torch.tensor([1, -1]))
 
     @property
     def is_non_degenerate(self):
