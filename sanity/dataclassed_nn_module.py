@@ -1,4 +1,5 @@
 from dataclasses import dataclass, field
+from attrs import define
 from typing import Any
 
 from torch import Tensor, nn
@@ -15,6 +16,12 @@ class DataclassModule(nn.Module):
         return instance
 
 
+class AttrsModule(nn.Module):
+    def __attrs_pre_init__(self):
+        print("Calling nn.Module.__init__")
+        super().__init__()
+
+
 @dataclass(eq=False)
 class A(DataclassModule):
     l: nn.Linear
@@ -24,13 +31,26 @@ class A(DataclassModule):
         print("post init")
 
 
+@define(eq=False)
+class B(AttrsModule):
+    l: nn.Linear
+    x: int = 2
+
+    def __attrs_post_init__(self):
+        print("Post init")
+
+
 l = nn.Linear(1, 2)
 a = A(l, 1)
+
+b = B(l, 2)
 
 from icecream import ic
 
 ic(a)  # pyright: ignore[reportUnusedCallResult]
 ic(list(a.parameters()))  # pyright: ignore[reportUnusedCallResult]
-ic(
-    isinstance(a, nn.Module)
-)  # pyright: ignore[reportUnusedCallResult, reportUnnecessaryIsInstance]
+ic(isinstance(a, nn.Module))  # pyright: ignore[reportUnusedCallResult, reportUnnecessaryIsInstance]
+
+ic(b)
+ic(list(b.parameters()))
+ic(isinstance(b, nn.Module))
