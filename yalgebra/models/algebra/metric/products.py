@@ -580,6 +580,16 @@ def test_right_complement_dual():
     ic(d720)
 
 
+def test_euclidean_dual():
+    basis = ShortLexBasis(signature=(1, 1, 1))
+    ed = EuclideanDual(basis)
+
+    mv = torch.arange(1, basis.num_basis_blades + 1, dtype=torch.float)
+    d180 = ed(mv)
+    print_multivector(d180, blade_names=[b.name for b in basis.blades])
+    # ic(d180)
+
+
 if __name__ == "__main__":
     from icecream import ic
 
