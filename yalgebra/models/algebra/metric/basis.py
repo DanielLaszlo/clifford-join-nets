@@ -278,7 +278,7 @@ class ShortLexBasis(DataclassModule):
     def e(self, *basis_vector_indices: int) -> BasisBlade:
         bitmap = 0
         for i in basis_vector_indices:
-            bitmap |= 0b1 << i
+            bitmap |= 0b1 << (i-1)
         index = self.bitmap_to_index[bitmap]
         return self.blades[index]
 
@@ -330,7 +330,16 @@ def test_embed():
     ic(full_mv)
 
 
+def test_e123():
+    basis = ShortLexBasis((1, 1, 1))
+    e123 = basis.e(1, 2, 3)
+    blades = Blades([e123.idx])
+    ic(e123)
+    ic(blades)
+
+
 if __name__ == "__main__":
+    test_e123()
     test_embed()
 
     indices = torch.tensor([1, 2, 3])
