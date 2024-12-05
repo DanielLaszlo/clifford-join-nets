@@ -697,7 +697,7 @@ if __name__ == "__main__":
     # test_dual_example()
     # test_right_complement_dual()
     # test_euclidean_dual
-    test_tangent_and_positional_spaces()
+    # test_tangent_and_positional_spaces()
 
     pga_basis = ShortLexBasis(
         signature=(1, 1, 1, 0), basis_vector_names=("e1", "e2", "e3", "e0")
@@ -714,8 +714,23 @@ if __name__ == "__main__":
 
     mv = torch.arange(pga_basis.num_basis_blades, dtype=torch.float) + 1
 
-    e1 = torch.tensor([0, 1] + [0] * 14, dtype=torch.float)
-    e2 = torch.tensor([0, 0, 1] + [0] * 13, dtype=torch.float)
+    e = pga_basis.e
 
-    joined = join(e1, e2)
+    p1 = e(123) + 1 * e(230)
+    p2 = e(123) - 1 * e(230)
+    ic(p1)
+    ic(p2)
+
+    joined = join(p1, p2)
     ic(joined)
+
+    res = []
+    for l, r in product(pga_basis.blades, pga_basis.blades):
+        mvl = e(l.name)
+        mvr = e(r.name)
+
+        joined = join(mvl, mvr)
+        res.append(joined)
+
+    ic(res)
+
