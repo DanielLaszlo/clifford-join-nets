@@ -275,12 +275,20 @@ class ShortLexBasis(DataclassModule):
     def num_basis_blades(self):
         return len(self.blades)
 
-    def e(self, *basis_vector_indices: int) -> BasisBlade:
-        bitmap = 0
-        for i in basis_vector_indices:
-            bitmap |= 0b1 << (i-1)
-        index = self.bitmap_to_index[bitmap]
-        return self.blades[index]
+    def e(self, *basis_vector_indices: int | str) -> Tensor:
+        blade_name = f'{"".join(map(str, basis_vector_indices))}'
+        if not blade_name.startswith("e"):
+            blade_name = "e" + blade_name
+
+        for b in self.blades:
+            if b.name == blade_name:
+                index = b.idx
+                break
+        else:
+            raise ValueError(f"Couldn't find blade with name {blade_name}")
+
+        blade = Blades([index])
+        return self.embed(torch.ones(1), blade)
 
     def t(self, blade: BasisBlade) -> Tensor:
         t = torch.zeros(self.num_basis_blades)
@@ -331,11 +339,14 @@ def test_embed():
 
 
 def test_e123():
-    basis = ShortLexBasis((1, 1, 1))
-    e123 = basis.e(1, 2, 3)
-    blades = Blades([e123.idx])
-    ic(e123)
-    ic(blades)
+    basis = ShortLexBasis((1, 1, 1, 0), basis_vector_names=("e1", "e2", "e3", "e0"))
+    e = basis.e
+
+    p1 = e(1) + 2 * e(2) + e(0)
+    p2 = 3 * e(1) + e(2) + e(0)
+
+    ic(p1)
+    ic(p2)
 
 
 if __name__ == "__main__":
