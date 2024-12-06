@@ -1,4 +1,4 @@
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 import torch
 from torch import Tensor
@@ -68,12 +68,12 @@ if __name__ == "__main__":
     from icecream import ic
 
     model = O3CGMLP()
-    ic(model)  # pyright: ignore[reportUnusedCallResult]
+    ic(model)
 
     points = torch.randn(62, 3, 3)
     products = torch.det(points) / 10
     loss: Loss = model(points, products)
 
-    ic(loss)  # pyright: ignore[reportUnusedCallResult]
+    ic(loss)
 
-    ic(list(model.parameters()))  # pyright: ignore[reportUnusedCallResult]
+    ic(list(model.parameters()))

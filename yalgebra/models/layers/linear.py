@@ -75,7 +75,7 @@ class MVLinear(DataclassModule):
 
 
 def test1(algebra: Algebra):
-    ic("Running test1")  # pyright: ignore[reportUnusedCallResult]
+    ic("Running test1")
     layer = MVLinear(
         algebra=algebra,
         in_features=2,
@@ -83,17 +83,17 @@ def test1(algebra: Algebra):
         use_bias=True,
         use_per_subspace_weights=True,
     )
-    ic(layer)  # pyright: ignore[reportUnusedCallResult]
+    ic(layer)
 
     input = algebra.example(batch_size=2, features=2)
 
-    ic(input, input.shape)  # pyright: ignore[reportUnusedCallResult]
+    ic(input, input.shape)
     output = layer.forward(input)
-    ic(output, output.shape)  # pyright: ignore[reportUnusedCallResult]
+    ic(output, output.shape)
 
 
 def test2(algebra: Algebra):
-    ic("Running test2")  # pyright: ignore[reportUnusedCallResult]
+    ic("Running test2")
     layer = MVLinear(
         algebra=algebra,
         in_features=2,
@@ -101,17 +101,17 @@ def test2(algebra: Algebra):
         use_bias=False,
         use_per_subspace_weights=False,
     )
-    ic(layer)  # pyright: ignore[reportUnusedCallResult]
+    ic(layer)
 
     input = algebra.example(batch_size=2, features=2)
 
-    ic(input, input.shape)  # pyright: ignore[reportUnusedCallResult]
+    ic(input, input.shape)
     output = layer.forward(input)
-    ic(output, output.shape)  # pyright: ignore[reportUnusedCallResult]
+    ic(output, output.shape)
 
 
 def test3(algebra: Algebra):
-    ic("Running test3")  # pyright: ignore[reportUnusedCallResult]
+    ic("Running test3")
     layer = MVLinear(
         algebra=algebra,
         in_features=2,
@@ -119,17 +119,17 @@ def test3(algebra: Algebra):
         use_bias=True,
         use_per_subspace_weights=False,
     )
-    ic(layer)  # pyright: ignore[reportUnusedCallResult]
+    ic(layer)
 
     input = algebra.example(batch_size=3, features=2)
 
-    ic(input, input.shape)  # pyright: ignore[reportUnusedCallResult]
+    ic(input, input.shape)
     output = layer.forward(input)
-    ic(output, output.shape)  # pyright: ignore[reportUnusedCallResult]
+    ic(output, output.shape)
 
 
 def test4(algebra: Algebra):
-    ic("Running test3")  # pyright: ignore[reportUnusedCallResult]
+    ic("Running test3")
     layer = MVLinear(
         algebra=algebra,
         in_features=2,
@@ -137,20 +137,20 @@ def test4(algebra: Algebra):
         use_bias=False,
         use_per_subspace_weights=True,
     )
-    ic(layer)  # pyright: ignore[reportUnusedCallResult]
+    ic(layer)
 
     input = algebra.example(batch_size=3, features=2)
 
-    ic(input, input.shape)  # pyright: ignore[reportUnusedCallResult]
+    ic(input, input.shape)
     output = layer.forward(input)
-    ic(output, output.shape)  # pyright: ignore[reportUnusedCallResult]
+    ic(output, output.shape)
 
 
 if __name__ == "__main__":
     from icecream import ic
 
     algebra = Algebra((1, 1))
-    ic(algebra)  # pyright: ignore[reportUnusedCallResult]
+    ic(algebra)
 
     test1(algebra)
     test2(algebra)
