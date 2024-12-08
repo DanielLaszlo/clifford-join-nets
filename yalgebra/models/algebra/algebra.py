@@ -33,7 +33,7 @@ class Algebra(DataclassModule):
     signs: Tensor = postinitfield()
     all_blades: Blades = postinitfield()
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         # Layout
         assert isinstance(
             self.signature, tuple

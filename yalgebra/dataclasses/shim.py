@@ -14,13 +14,6 @@ class DataclassModule(nn.Module):
         # Call torch.nn.Module.__init__(), so that the internal mechanism of Module is initialized correctly
         super().__init__()
 
-    def __post_init__(self):
-        # The default __post_init__, it does nothing, subclasses can overwrite this
-        pass
-
-    def __attrs_post_init__(self):
-        self.__post_init__()
-
 
 def postinitfield(**kwds: Any):
     default: dict[str, Any] = dict(

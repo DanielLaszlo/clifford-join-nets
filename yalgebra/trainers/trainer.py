@@ -27,7 +27,7 @@ class Trainer:
     model: nn.Module
     optimizer: Optimizer
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         logger.info("Model Summary:", self.model)
         logger.info(f"Total parameters: {human_format(count_parameters(self.model))}")
 
@@ -87,7 +87,7 @@ class Experiment:
 
     checkpoint_file: Path = postinitfield(repr=True)
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         checkpoints_folder = (
             self.experiments_root_folder / self.experiment_name / "checkpoints"
         )

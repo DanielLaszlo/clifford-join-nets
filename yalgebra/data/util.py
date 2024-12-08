@@ -20,7 +20,7 @@ class MemmapDataset(Dataset[list[T]]):
     memmaps: list[T] = postinitfield()
     length: int = postinitfield(repr=True)
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         assert (
             len(self.paths) > 1
         ), "You must provide at least one dataset for a MemmapDataset"

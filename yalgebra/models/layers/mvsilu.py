@@ -23,7 +23,7 @@ class MVSiLU(DataclassModule):
     a: Parameter = postinitfield(repr=True)
     b: Parameter = postinitfield(repr=True)
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         self.a = Parameter(torch.ones(1, self.channels, self.algebra.n_subspaces))
         self.b = Parameter(torch.zeros(1, self.channels, self.algebra.n_subspaces))
 

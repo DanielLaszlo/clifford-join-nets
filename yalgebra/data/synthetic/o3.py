@@ -54,7 +54,7 @@ class O3Dataset:
 
     loader: DatasetLoader = postinitfield()
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         def load_split(split: str):
             input = self.dataset_folder / f"{split}_input.npy"
             target = self.dataset_folder / f"{split}_target.npy"

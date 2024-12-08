@@ -136,7 +136,7 @@ class MultiplicationTable(DataclassModule):
 
     cayley: Buffer = postinitfield()
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         # operand_indices should have shape [3, B, B]
         # and mult_table_vals should have shape [B, B]
         assert (
@@ -360,7 +360,7 @@ class LinearMap(DataclassModule):
 
     mapping: Buffer = postinitfield()
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         B = self.basis.num_basis_blades
 
         assert (
@@ -433,7 +433,7 @@ class EuclideanDual(DataclassModule):
 
     linear_map: LinearMap = postinitfield()
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         assert (
             self.basis.is_non_degenerate
         ), "Can't use the Euclidean dual for a non degenerate metric"
@@ -461,7 +461,7 @@ class RightComplementDual(DataclassModule):
 
     mapping: LinearMap = postinitfield()
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         """
         if we have Cl(3) with e1 and e2 as basis vectors,
         our basis and the corresponding dual is
@@ -505,7 +505,7 @@ class PGAJoin(DataclassModule):
 
     multiplication_table: MultiplicationTable = postinitfield()
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         self.euclidean_basis = self.basis.euclidean_basis()
 
         self.gp = GeometricProduct(self.euclidean_basis)

@@ -63,7 +63,7 @@ class Blades(DataclassModule):
     blade_indices: list[Number] | Tensor = field(init=True, repr=False)
     indices: Tensor = field(init=False)
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         self.indices = Buffer(torch.tensor(self.blade_indices))
 
     @classmethod
@@ -145,7 +145,7 @@ class ShortLexBasis(DataclassModule):
 
     signs: Buffer = postinitfield()
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         num_basis_vectors = len(self.signature)
 
         if not self.basis_vector_names:

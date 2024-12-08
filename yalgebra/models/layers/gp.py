@@ -24,7 +24,7 @@ class FullyConnectedSteerableGeometricProductLayer(DataclassModule):
     product_paths: Tensor = postinitfield(repr=True)
     weight: Parameter = postinitfield(repr=True)
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         if self.normalization_init is not None:
             self.normalization_layer = NormalizationLayer(
                 algebra=self.algebra,

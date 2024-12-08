@@ -23,7 +23,7 @@ class O3CGMLP(DataclassModule):
     net: Sequential = postinitfield()
     loss: MSELoss = postinitfield()
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         self.algebra = Algebra((1, 1, 1))
 
         first_layer = FullyConnectedSteerableGeometricProductLayer(

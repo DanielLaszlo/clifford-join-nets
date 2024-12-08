@@ -17,7 +17,7 @@ class NormalizationLayer(DataclassModule):
 
     a: Parameter = postinitfield()
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         size = (self.in_features, self.algebra.n_subspaces)
         self.a = Parameter(torch.full(size=size, fill_value=self.init))
 
