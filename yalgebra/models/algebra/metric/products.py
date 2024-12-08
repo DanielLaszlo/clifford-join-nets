@@ -693,11 +693,32 @@ def test_tangent_and_positional_spaces():
     print(gmt.positional_table())
 
 
+def test_compare_baseline():
+    basis = ShortLexBasis(signature=(1, 1, 0))
+
+    mvs = []
+    for i in basis.unique_grades:
+        b = basis.blades_of_grade(i)
+
+        mv = torch.ones_like(b.indices, dtype=torch.float)
+        mv = basis.embed(mv, b)
+        mvs.append(mv)
+        print_multivector(mv, [b.name for b in basis.blades])
+
+    join = PGAJoin(basis)
+
+    for mva, mvb in product(mvs, mvs):
+        mvj = join(mva, mvb)
+        print(mvj)
+
+
 if __name__ == "__main__":
     # test_dual_example()
     # test_right_complement_dual()
     # test_euclidean_dual
     # test_tangent_and_positional_spaces()
+    test_compare_baseline()
+    __import__("pdb").set_trace()
 
     pga_basis = ShortLexBasis(
         signature=(1, 1, 1, 0), basis_vector_names=("e1", "e2", "e3", "e0")
