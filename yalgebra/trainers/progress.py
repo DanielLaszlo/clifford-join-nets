@@ -1,4 +1,4 @@
-from dataclasses import dataclass, field
+from yalgebra.dataclasses import dataclass, field
 from datetime import datetime
 
 
@@ -6,7 +6,7 @@ from datetime import datetime
 class Progress:
     current_epoch: int = 0
     global_step: int = 0
-    start_time: datetime = field(default_factory=lambda: datetime.now())
+    start_time: datetime = field(factory=lambda: datetime.now())
 
     def count_epochs(self):
         while True:

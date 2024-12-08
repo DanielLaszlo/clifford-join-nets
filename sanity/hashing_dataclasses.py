@@ -1,4 +1,4 @@
-from dataclasses import dataclass, field
+from yalgebra.dataclasses import dataclass, field
 from icecream import ic
 
 from torch import nn
@@ -15,7 +15,7 @@ class N(nn.Module):
     x: nn.Linear = field(init=False)
     f: F = field(init=False)
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         super().__init__()
 
         self.x = nn.Linear(3, 4)

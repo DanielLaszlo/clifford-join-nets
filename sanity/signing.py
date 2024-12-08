@@ -1,5 +1,5 @@
 from types import SimpleNamespace
-from dataclasses import dataclass
+from yalgebra.dataclasses import dataclass
 from functools import cached_property
 
 import torch

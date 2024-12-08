@@ -1,8 +1,6 @@
 from typing import Any, Callable, TypeVar
 from itertools import product
 from functools import cached_property
-from dataclasses import dataclass, field
-
 
 from icecream import ic
 
@@ -14,7 +12,7 @@ import numpy as np
 
 from yalgebra.debug.multivectors import print_multivector
 from yalgebra.debug.tables import print_multiplication_table
-from yalgebra.models.dataclass_module import DataclassModule, postinitfield
+from yalgebra.dataclasses import dataclass, field, DataclassModule, postinitfield
 
 from .basis import BasisBlade, ShortLexBasis, Blades
 
@@ -134,7 +132,7 @@ class MultiplicationTable(DataclassModule):
     operand_indices: Tensor
     values: Tensor
 
-    view: MTView = field(default_factory=lambda: _UNSET_VIEW)
+    view: MTView = field(factory=lambda: _UNSET_VIEW)
 
     cayley: Buffer = postinitfield()
 
@@ -260,7 +258,7 @@ class GeometricProduct:
 
     multiplication_table: MultiplicationTable = postinitfield(repr=True)
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         basis_blades = self.basis.blades
 
         B = len(basis_blades)
@@ -718,7 +716,6 @@ if __name__ == "__main__":
     # test_euclidean_dual
     # test_tangent_and_positional_spaces()
     test_compare_baseline()
-    __import__("pdb").set_trace()
 
     pga_basis = ShortLexBasis(
         signature=(1, 1, 1, 0), basis_vector_names=("e1", "e2", "e3", "e0")
@@ -754,4 +751,3 @@ if __name__ == "__main__":
         res.append(joined)
 
     ic(res)
-

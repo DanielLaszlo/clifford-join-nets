@@ -2,7 +2,7 @@
 This demonstrates the use of multiplication tables on a simple example
 """
 
-from dataclasses import dataclass
+from yalgebra.dataclasses import dataclass
 import numpy as np
 
 from icecream import ic

@@ -1,11 +1,9 @@
-from dataclasses import dataclass
-
 import torch
 from torch import Tensor
 from torch.nn import MSELoss, Sequential
 
+from yalgebra.dataclasses import dataclass, postinitfield, DataclassModule
 from yalgebra.models.algebra.algebra import Algebra
-from yalgebra.models.dataclass_module import DataclassModule, postinitfield
 from yalgebra.models.layers.gp import FullyConnectedSteerableGeometricProductLayer
 from yalgebra.models.layers.mvsilu import MVSiLU
 

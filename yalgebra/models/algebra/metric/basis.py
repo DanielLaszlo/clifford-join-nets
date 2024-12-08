@@ -4,7 +4,6 @@ from itertools import chain, combinations
 import math
 from functools import cached_property, reduce
 import operator
-from dataclasses import dataclass, field
 from os.path import commonprefix
 
 from icecream import ic
@@ -14,7 +13,7 @@ from torch import Tensor
 from torch.nn import Buffer, ModuleList
 from torch.types import Number
 
-from yalgebra.models.dataclass_module import DataclassModule, postinitfield
+from yalgebra.dataclasses import dataclass, field, DataclassModule, postinitfield
 
 
 T = TypeVar("T")

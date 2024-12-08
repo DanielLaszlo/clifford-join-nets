@@ -1,4 +1,4 @@
-from dataclasses import dataclass, field
+from yalgebra.dataclasses import dataclass, field
 from enum import Enum, auto
 from pathlib import Path
 
@@ -13,7 +13,7 @@ class Loss:
 
 @dataclass
 class ComputedMetrics:
-    loss: Tensor | None = field(default_factory=lambda: None)
+    loss: Tensor | None = field(factory=lambda: None)
 
     def has_improved(self, baseline: "ComputedMetrics") -> bool:
         assert (
@@ -36,7 +36,7 @@ class ComputedMetrics:
 
 @dataclass
 class RunningMetrics:
-    losses: list[Tensor] = field(default_factory=list)
+    losses: list[Tensor] = field(factory=list)
 
     def append(self, metric: Loss):
         self.losses.append(metric.losses)
@@ -61,8 +61,8 @@ class RunningMetrics:
 
 @dataclass
 class Metrics:
-    train: RunningMetrics = field(default_factory=RunningMetrics)
-    val: RunningMetrics = field(default_factory=RunningMetrics)
+    train: RunningMetrics = field(factory=RunningMetrics)
+    val: RunningMetrics = field(factory=RunningMetrics)
 
     def state_dict(self):
         return dict(

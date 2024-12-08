@@ -1,7 +1,6 @@
 from datetime import datetime
 from enum import Enum
 import math
-from dataclasses import dataclass
 from pathlib import Path
 from time import time
 from typing import Callable
@@ -19,7 +18,7 @@ from yalgebra.callbacks.checkpoint import Checkpoint
 from yalgebra.data.util import T
 from yalgebra.data.synthetic.o3 import DatasetLoader
 from yalgebra.models.base import ComputedMetrics, RunningMetrics, Loss, Metrics
-from yalgebra.models.dataclass_module import postinitfield
+from yalgebra.dataclasses import dataclass, postinitfield
 from yalgebra.trainers.progress import Progress
 
 
@@ -81,10 +80,10 @@ class Experiment:
 
     # derived (post_init) parameters
     trainer: Trainer = postinitfield(repr=True)
-    progress: Progress = postinitfield(default_factory=lambda: Progress())
+    progress: Progress = postinitfield(factory=lambda: Progress())
 
-    metrics: Metrics = postinitfield(default_factory=Metrics)
-    best_metrics: ComputedMetrics = postinitfield(default_factory=ComputedMetrics)
+    metrics: Metrics = postinitfield(factory=Metrics)
+    best_metrics: ComputedMetrics = postinitfield(factory=ComputedMetrics)
 
     checkpoint_file: Path = postinitfield(repr=True)
 

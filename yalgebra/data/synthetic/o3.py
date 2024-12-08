@@ -1,5 +1,4 @@
 from pathlib import Path
-from dataclasses import dataclass, field
 from typing import TypeVar
 
 from loguru import logger
@@ -10,7 +9,7 @@ import torch
 from torch.utils.data import DataLoader
 
 from yalgebra.data.util import MemmapDataset, T
-from yalgebra.models.dataclass_module import postinitfield
+from yalgebra.dataclasses import dataclass, postinitfield
 
 
 DIM = 3

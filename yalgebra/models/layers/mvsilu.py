@@ -1,4 +1,3 @@
-from dataclasses import dataclass, field
 from enum import Enum
 
 import torch
@@ -6,7 +5,7 @@ from torch import Tensor
 from torch.nn import Parameter
 
 from yalgebra.models.algebra.algebra import Algebra
-from yalgebra.models.dataclass_module import DataclassModule, postinitfield
+from yalgebra.dataclasses import dataclass, DataclassModule, postinitfield
 
 
 class Invariant(Enum):

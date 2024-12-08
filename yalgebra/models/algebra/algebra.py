@@ -1,11 +1,11 @@
-from dataclasses import dataclass
+from yalgebra.dataclasses import dataclass
 from functools import cached_property
 from itertools import product
 
 import torch
 from torch import Tensor, nn
 
-from yalgebra.models.dataclass_module import DataclassModule, postinitfield
+from yalgebra.dataclasses import DataclassModule, postinitfield
 
 from .metric import GeometricProduct, MultiplicationTable, ShortLexBasis, Blades
 

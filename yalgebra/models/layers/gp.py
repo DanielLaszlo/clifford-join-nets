@@ -1,4 +1,3 @@
-from dataclasses import dataclass, field
 import math
 
 import torch
@@ -6,7 +5,7 @@ from torch import Tensor
 from torch.nn import Parameter, Identity
 
 from yalgebra.models.algebra.algebra import Algebra
-from yalgebra.models.dataclass_module import DataclassModule, postinitfield
+from yalgebra.dataclasses import dataclass, field, DataclassModule, postinitfield
 from yalgebra.models.layers.linear import MVLinear
 from yalgebra.models.layers.normalization import NormalizationLayer
 

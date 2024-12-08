@@ -1,15 +1,12 @@
 from pathlib import Path
 
-from dataclasses import dataclass, field
-
 import numpy as np
 from numpy.lib.format import open_memmap  # pyright: ignore[reportUnknownVariableType]
 from torch.utils.data import Dataset
 
-
 from typing import TypeVar
 
-from yalgebra.models.dataclass_module import postinitfield
+from yalgebra.dataclasses import dataclass, postinitfield
 
 
 T = np.memmap[tuple[int, ...], np.dtype[np.float32]]

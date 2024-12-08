@@ -1,4 +1,3 @@
-from dataclasses import dataclass, field
 import math
 
 import torch
@@ -6,7 +5,7 @@ from torch import Tensor
 from torch.nn import Parameter
 
 from yalgebra.models.algebra import Algebra
-from yalgebra.models.dataclass_module import DataclassModule, postinitfield
+from yalgebra.dataclasses import dataclass, field, DataclassModule, postinitfield
 
 
 @dataclass(eq=False)

@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from yalgebra.dataclasses import dataclass
 from pathlib import Path
 
 from torch import nn
