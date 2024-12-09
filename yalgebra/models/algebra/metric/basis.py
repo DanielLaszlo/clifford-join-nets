@@ -71,6 +71,11 @@ class Blades(DataclassModule):
         indices = torch.arange(start, end)
         return cls(indices)
 
+    @classmethod
+    def from_basis_blade(cls, blade: "BasisBlade"):
+        indices = torch.arange(blade.idx, blade.idx + 1)
+        return cls(indices)
+
     def select(self, x: Tensor):
         """
         selects the part of the multivector corresponding to the blade,
@@ -274,11 +279,11 @@ class ShortLexBasis(DataclassModule):
     def num_basis_blades(self):
         return len(self.blades)
 
-    def e(self, *basis_vector_indices: int | str) -> Tensor:
-        blade_name = f'{"".join(map(str, basis_vector_indices))}'
-        if not blade_name.startswith("e"):
-            blade_name = "e" + blade_name
-
+    def e(self, blade_name: str) -> Tensor:
+        if blade_name:
+            blade_name = f"e{blade_name}"
+        else:
+            blade_name = "1"
         for b in self.blades:
             if b.name == blade_name:
                 index = b.idx
@@ -341,8 +346,8 @@ def test_e123():
     basis = ShortLexBasis((1, 1, 1, 0), basis_vector_names=("e1", "e2", "e3", "e0"))
     e = basis.e
 
-    p1 = e(1) + 2 * e(2) + e(0)
-    p2 = 3 * e(1) + e(2) + e(0)
+    p1 = e("1") + 2 * e("2") + e("0")
+    p2 = 3 * e("1") + e("2") + e("0")
 
     ic(p1)
     ic(p2)

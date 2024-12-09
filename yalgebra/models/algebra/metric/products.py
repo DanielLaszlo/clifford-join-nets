@@ -491,6 +491,42 @@ class RightComplementDual(DataclassModule):
 
 
 @dataclass
+class EuclideanJoin(DataclassModule):
+    basis: ShortLexBasis
+
+    gp: GeometricProduct = postinitfield()
+    euclidean_basis: ShortLexBasis = postinitfield()
+    euclidean_meet: MultiplicationTable = postinitfield()
+    euclidean_dual: EuclideanDual = postinitfield()
+
+    multiplication_table: MultiplicationTable = postinitfield()
+
+    def __attrs_post_init__(self):
+        self.euclidean_basis = self.basis.euclidean_basis()
+
+        self.gp = GeometricProduct(self.euclidean_basis)
+        self.euclidean_meet = self.gp.construct_omt()
+        self.euclidean_dual = EuclideanDual(self.euclidean_basis)
+
+    def grade_involution(self, mv: Tensor):
+        signs = self.euclidean_basis.alpha_signs
+        return mv * signs
+
+    def forward(self, a: Tensor, b: Tensor):
+        dual = self.euclidean_dual.linear_map
+        undual = dual.inverse()
+        meet = self.euclidean_meet
+
+        A_dual = dual(a)
+        B_dual = dual(b)
+
+        x = meet(A_dual, B_dual)
+        y = undual(x)
+
+        return y
+
+
+@dataclass
 class PGAJoin(DataclassModule):
     """
     Implements this class implements the PGA Join
@@ -710,13 +746,7 @@ def test_compare_baseline():
         print(mvj)
 
 
-if __name__ == "__main__":
-    # test_dual_example()
-    # test_right_complement_dual()
-    # test_euclidean_dual
-    # test_tangent_and_positional_spaces()
-    test_compare_baseline()
-
+def pga_join_test():
     pga_basis = ShortLexBasis(
         signature=(1, 1, 1, 0), basis_vector_names=("e1", "e2", "e3", "e0")
     )
@@ -734,8 +764,8 @@ if __name__ == "__main__":
 
     e = pga_basis.e
 
-    p1 = e(123) + 1 * e(230)
-    p2 = e(123) - 1 * e(230)
+    p1 = e('123') + 1 * e('230')
+    p2 = e('123') - 1 * e('230')
     ic(p1)
     ic(p2)
 
@@ -744,10 +774,52 @@ if __name__ == "__main__":
 
     res = []
     for l, r in product(pga_basis.blades, pga_basis.blades):
-        mvl = e(l.name)
-        mvr = e(r.name)
+        mvl = e(l.name[1:])
+        mvr = e(r.name[1:])
 
         joined = join(mvl, mvr)
         res.append(joined)
 
     ic(res)
+
+
+def create_join_multiplication_table():
+    # basis = ShortLexBasis(signature=(1, 1, 1), basis_vector_names=("e1", "e2", "e3"))
+    # basis = ShortLexBasis(signature=(1, 1, 0), basis_vector_names=("e1", "e2", "e0"))
+    basis = ShortLexBasis(signature=(0, 1, 1), basis_vector_names=("e0", "e1", "e2"))
+    # join = EuclideanJoin(basis)
+    join = PGAJoin(basis)
+
+    e = basis.e
+    res = []
+    B = basis.num_basis_blades
+    res = torch.zeros(B, B, B, dtype=torch.float)
+    for l, r in product(basis.blades, basis.blades):
+        mvl = e(l.name[1:])
+        mvr = e(r.name[1:])
+
+        joined = join(mvl, mvr)
+        idx = joined.nonzero()
+        if len(idx) == 0:
+            name = '0'
+        else:
+            value = int(joined[idx])
+            name = f"{value}*{basis.blades[int(idx)].name}"
+        res[l.idx, :, r.idx] = joined
+        ic(l.name, r.name, mvl, mvr, name)
+
+    indices = res.nonzero().T
+    values = res[indices[0], indices[1], indices[2]]
+    mt = MultiplicationTable(basis, operand_indices=indices, values=values)
+
+    print(mt.pretty_table("Join"))
+
+
+if __name__ == "__main__":
+    # test_dual_example()
+    # test_right_complement_dual()
+    # test_euclidean_dual
+    # test_tangent_and_positional_spaces()
+    # test_compare_baseline()
+    # pga_join_test()
+    create_join_multiplication_table()
