@@ -52,7 +52,7 @@ def get_blade_name(basis_vector_names: Iterable[str], unit_name: str = "1") -> s
     return prefix + blade_name
 
 
-@dataclass(eq=False)
+@dataclass
 class Blades(DataclassModule):
     """
     a blade is just the wedge of some basis vectors
@@ -102,7 +102,7 @@ class BasisBlade:
     squares_to_0: bool = field(repr=False)
 
 
-@dataclass(eq=False)
+@dataclass
 class ShortLexBasis(DataclassModule):
     """
     Implements a basis based on shortlex ordering

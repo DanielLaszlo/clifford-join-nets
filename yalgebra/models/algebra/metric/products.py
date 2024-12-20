@@ -1,6 +1,5 @@
-from typing import Any, Callable, TypeVar
+from typing import Callable, TypeVar
 from itertools import product
-from functools import cached_property
 
 from icecream import ic
 
@@ -97,7 +96,7 @@ def gmt_element(bitmap_a: int, bitmap_b: int, sig_array: tuple[int, ...]):
     return output_bitmap, output_sign
 
 
-@dataclass(eq=False)
+@dataclass
 class MTView(DataclassModule):
     """
     This class is used to view only a part of a multiplication table,
@@ -125,7 +124,7 @@ _empty_blade = Blades.from_range(0, 0)
 _UNSET_VIEW = MTView(_empty_blade, _empty_blade, _empty_blade)
 
 
-@dataclass(eq=False)
+@dataclass
 class MultiplicationTable(DataclassModule):
     basis: ShortLexBasis
 
@@ -347,7 +346,7 @@ class GeometricProduct:
         return filtered
 
 
-@dataclass(eq=False)
+@dataclass
 class LinearMap(DataclassModule):
     # TODO: Maybe we should call this something else
     basis: ShortLexBasis
@@ -529,7 +528,7 @@ class EuclideanJoin(DataclassModule):
 @dataclass
 class PGAJoin(DataclassModule):
     """
-    Implements this class implements the PGA Join
+    This class implements the PGA Join
     """
 
     basis: ShortLexBasis

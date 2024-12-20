@@ -5,8 +5,15 @@ from attrs import define, field as attrsfield
 from torch import nn
 
 # Export these
-dataclass = define
 field = attrsfield
+
+
+# NOTE: if eq=True (by default), attrs will create an __eq__, and then python will set __hash__ to None, 
+# marking the wrapped class explicitly unhashable, which conflicts with pytorch's mechanisms
+def dataclass(*args, **kwds):
+    default = dict(eq=False)
+    default.update(kwds)
+    return define(*args, **default)
 
 
 class DataclassModule(nn.Module):

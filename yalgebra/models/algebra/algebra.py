@@ -14,7 +14,7 @@ def smooth_abs_sqrt(x: Tensor, eps: float = 1e-16):
     return (x**2 + eps) ** 0.25
 
 
-@dataclass(eq=False)
+@dataclass
 class Algebra(DataclassModule):
     """
     signature describes what the basis vectors square to

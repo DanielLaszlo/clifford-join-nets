@@ -10,8 +10,7 @@ from yalgebra.models.layers.mvsilu import MVSiLU
 from .base import Loss
 
 
-# NOTE: if eq=True (by default), @dataclass will set __hash__ to None, marking this class explicitly unhashable, which conflicts with pytorch's mechanisms
-@dataclass(eq=False)
+@dataclass
 class O3CGMLP(DataclassModule):
     in_features: int = 3
     hidden_features: int = 32

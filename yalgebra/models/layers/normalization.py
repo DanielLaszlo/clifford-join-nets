@@ -9,7 +9,7 @@ from yalgebra.dataclasses import dataclass, field, DataclassModule, postinitfiel
 EPS = 1e-6
 
 
-@dataclass(eq=False)
+@dataclass
 class NormalizationLayer(DataclassModule):
     algebra: Algebra = field(repr=False)
     in_features: int

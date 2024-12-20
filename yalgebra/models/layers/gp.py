@@ -10,7 +10,7 @@ from yalgebra.models.layers.linear import MVLinear
 from yalgebra.models.layers.normalization import NormalizationLayer
 
 
-@dataclass(eq=False)
+@dataclass
 class FullyConnectedSteerableGeometricProductLayer(DataclassModule):
     algebra: Algebra = field(repr=False)
     in_features: int

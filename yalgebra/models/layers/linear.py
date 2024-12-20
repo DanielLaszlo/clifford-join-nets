@@ -8,7 +8,7 @@ from yalgebra.models.algebra import Algebra
 from yalgebra.dataclasses import dataclass, field, DataclassModule, postinitfield
 
 
-@dataclass(eq=False)
+@dataclass
 class MVLinear(DataclassModule):
     algebra: Algebra = field(repr=False)
     in_features: int
