@@ -1,6 +1,8 @@
 from typing import Any
+
 from rich.table import Table
 from rich.console import Console
+
 import numpy as np
 
 
@@ -10,7 +12,6 @@ def print_multiplication_table(
     first_column: list[str],
     table_data: np.ndarray[tuple[int, int], np.dtype[Any]],
 ) -> str:
-
     # Initialize console
     console = Console()
 

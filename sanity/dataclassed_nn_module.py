@@ -2,7 +2,9 @@ from dataclasses import dataclass, field
 from attrs import define
 from typing import Any
 
-from torch import Tensor, nn
+from torch import nn
+
+from icecream import ic
 
 
 class DataclassModule(nn.Module):
@@ -45,12 +47,11 @@ a = A(l, 1)
 
 b = B(l, 2)
 
-from icecream import ic
 
-ic(a)  # pyright: ignore[reportUnusedCallResult]
-ic(list(a.parameters()))  # pyright: ignore[reportUnusedCallResult]
-ic(isinstance(a, nn.Module))  # pyright: ignore[reportUnusedCallResult, reportUnnecessaryIsInstance]
+ic(a)
+ic(list(a.parameters()))
+ic(isinstance(a, nn.Module))  # pyright: ignore[reportUnnecessaryIsInstance]
 
 ic(b)
 ic(list(b.parameters()))
-ic(isinstance(b, nn.Module))
+ic(isinstance(b, nn.Module))  # pyright: ignore[reportUnnecessaryIsInstance]

@@ -59,6 +59,6 @@ if __name__ == "__main__":
 
     y = m.forward(algebra.example(batch_size=32, features=C))
 
-    ic(algebra)  # pyright: ignore[reportUnusedCallResult]
-    ic(m)  # pyright: ignore[reportUnusedCallResult]
-    ic(y)  # pyright: ignore[reportUnusedCallResult]
+    ic(algebra)
+    ic(m)
+    ic(y)

@@ -9,7 +9,7 @@ def test1():
     basis_vector_names = ("0", "1", "2")
 
     b = ShortLexBasis(signature, basis_vector_names)
-    ic(b)  # pyright: ignore[reportUnusedCallResult]
+    ic(b)
 
     gp = GeometricProduct(b)
     gmt = gp.multiplication_table
@@ -19,27 +19,27 @@ def test1():
     e12 = b.e(1, 2)
     e2 = b.e(2)
 
-    ic(e1, b.t(e1))  # pyright: ignore[reportUnusedCallResult]
-    ic(e12, b.t(e12))  # pyright: ignore[reportUnusedCallResult]
+    ic(e1, b.t(e1))
+    ic(e12, b.t(e12))
     m = gmt.multiply(b.t(e1), b.t(e12))
-    ic(m)  # pyright: ignore[reportUnusedCallResult]
-    ic(hash(m))  # pyright: ignore[reportUnusedCallResult]
-    ic(b.t(e2))  # pyright: ignore[reportUnusedCallResult]
+    ic(m)
+    ic(hash(m))
+    ic(b.t(e2))
 
     # e1e2(e3e1)e2 = -e1e2e1(e3e2) = --e1(e2e1)e2e3 = ---e1e1e2e2e3
     assert canonical_reordering_sign(0b111, 0b011, (1, 1, 1)) == -1
     assert canonical_reordering_sign(0b111, 0b011, (1, -1, -1)) == 1
     assert canonical_reordering_sign(0b111, 0b011, (-1, -1, 1)) == -1
 
-    ic(hash(b))  # pyright: ignore[reportUnusedCallResult]
-    ic(hash(b.blades_of_grade(1)))  # pyright: ignore[reportUnusedCallResult]
+    ic(hash(b))
+    ic(hash(b.blades_of_grade(1)))
 
 
 def test2():
     from icecream import ic
 
     basis = ShortLexBasis((1, 1, 0), basis_vector_names=("e1", "e2", "e0"))
-    ic(basis)  # pyright: ignore[reportUnusedCallResult]
+    ic(basis)
 
     gp = GeometricProduct(basis=basis)
     print(gp)

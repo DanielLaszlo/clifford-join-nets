@@ -102,20 +102,20 @@ if __name__ == "__main__":
     from icecream import ic
 
     algebra = Algebra(signature=(1, 1, 1))
-    ic(algebra)  # pyright: ignore[reportUnusedCallResult]
+    ic(algebra)
 
     in_features = 10
     out_features = 20
 
     mv = algebra.example(batch_size=16, features=in_features)
-    ic(mv.shape)  # pyright: ignore[reportUnusedCallResult]
+    ic(mv.shape)
     layer = FullyConnectedSteerableGeometricProductLayer(
         algebra,
         in_features,
         out_features,
     )
-    ic(layer)  # pyright: ignore[reportUnusedCallResult]
+    ic(layer)
 
     y: Tensor = layer(mv)
 
-    ic(y)  # pyright: ignore[reportUnusedCallResult]
+    ic(y)
