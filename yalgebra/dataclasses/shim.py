@@ -1,19 +1,21 @@
-from typing import Any
+from functools import partial
+from typing import Any, TypeVar, dataclass_transform
 
-from attrs import define, field as attrsfield
-
+import attrs
+import attr
 from torch import nn
 
 # Export these
-field = attrsfield
+field = attrs.field
+
+T = TypeVar("T")
 
 
-# NOTE: if eq=True (by default), attrs will create an __eq__, and then python will set __hash__ to None, 
+# NOTE: if eq=True (by default), attrs will create an __eq__, and then python will set __hash__ to None,
 # marking the wrapped class explicitly unhashable, which conflicts with pytorch's mechanisms
-def dataclass(*args, **kwds):
-    default = dict(eq=False)
-    default.update(kwds)
-    return define(*args, **default)
+@dataclass_transform(eq_default=False, field_specifiers=(attr.attrib, attrs.field))
+def dataclass(cls: type[T]) -> type[T]:
+    return attrs.define(cls, eq=False)
 
 
 class DataclassModule(nn.Module):
@@ -22,14 +24,7 @@ class DataclassModule(nn.Module):
         super().__init__()
 
 
-def postinitfield(**kwds: Any):
-    default: dict[str, Any] = dict(
-        init=False,
-        repr=False,
-    )
-    default.update(kwds)
-    f = field(**default)
-    return f
+postinitfield = partial(field, init=False)
 
 
 @dataclass
@@ -41,7 +36,9 @@ if __name__ == "__main__":
     from icecream import ic
 
     f = postinitfield(repr=True)
+    g = postinitfield(repr=True)
     ic(f)
+    ic(g)
 
     x = X()
 
