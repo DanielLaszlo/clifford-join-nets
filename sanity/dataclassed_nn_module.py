@@ -55,3 +55,45 @@ ic(isinstance(a, nn.Module))  # pyright: ignore[reportUnnecessaryIsInstance]
 ic(b)
 ic(list(b.parameters()))
 ic(isinstance(b, nn.Module))  # pyright: ignore[reportUnnecessaryIsInstance]
+
+
+import typing
+import attrs
+import attr
+
+
+@typing.dataclass_transform(
+    eq_default=False, field_specifiers=(attr.attrib, attrs.field)
+)
+def custom_define(f):
+    return attrs.define(f, eq=False)
+
+
+@custom_define
+class Point:
+    x: int
+    y: int
+
+
+p = Point(3, 4)
+q = Point(3, 4)
+
+ic(p)
+ic(p == q)
+
+
+@typing.dataclass_transform(eq_default=False)
+class Base:
+    pass
+
+
+class Point2(Base):
+    x: int
+    y: int
+
+
+p = Point2(5, 12)
+q = Point2(5, 12)
+
+ic(p)
+ic(p == q)
