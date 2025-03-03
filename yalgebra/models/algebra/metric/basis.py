@@ -209,7 +209,7 @@ class ShortLexBasis(DataclassModule):
         )
 
         positional_mask = torch.tensor(
-            [b.squares_to_0 for b in self.blades], dtype=torch.bool
+            [blade.squares_to_0 for blade in self.blades], dtype=torch.bool
         )
         all_indices = torch.arange(len(positional_mask))
 
