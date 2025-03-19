@@ -180,7 +180,7 @@ class MultiplicationTable(DataclassModule):
         for [i, v, j], value in zip(operand_indices.T, values):
             blade_name = self.basis.blades[int(v)].name
             if value == 0:
-                print_value = "0"
+                print_value = " "
             elif value < 0:
                 print_value = "-" + blade_name
             else:
@@ -188,7 +188,11 @@ class MultiplicationTable(DataclassModule):
             table[int(i), int(j)] = print_value
         header = [b.name for b in self.basis.blades]
         pretty_table = print_multiplication_table(
-            title=title, header=header, first_column=header, table_data=table
+            title=title,
+            header=header,
+            first_column=header,
+            table_data=table,
+            cell_min_width=self.basis.num_basis_vectors + 1,
         )
         return pretty_table
 
@@ -367,7 +371,9 @@ class LinearMap(DataclassModule):
             == len(self.target_indices)
             == len(self.values)
             == B
-        ), f"Linear mapping arguments should have the same length as num_basis_blades, got ({len(self.source_indices)}, {len(self.target_indices)}, {len(self.values)}) != {B}"
+        ), (
+            f"Linear mapping arguments should have the same length as num_basis_blades, got ({len(self.source_indices)}, {len(self.target_indices)}, {len(self.values)}) != {B}"
+        )
 
         mapping = torch.zeros(B, B)
         mapping[self.source_indices, self.target_indices] = torch.tensor(
@@ -433,9 +439,9 @@ class EuclideanDual(DataclassModule):
     linear_map: LinearMap = postinitfield()
 
     def __attrs_post_init__(self):
-        assert (
-            self.basis.is_non_degenerate
-        ), "Can't use the Euclidean dual for a non degenerate metric"
+        assert self.basis.is_non_degenerate, (
+            "Can't use the Euclidean dual for a non degenerate metric"
+        )
 
         gp = GeometricProduct(self.basis)
         self.linear_map = gp.multiplication_table.partial_multiply_right_with_Iinv()
@@ -763,8 +769,8 @@ def pga_join_test():
 
     e = pga_basis.e
 
-    p1 = e('123') + 1 * e('230')
-    p2 = e('123') - 1 * e('230')
+    p1 = e("123") + 1 * e("230")
+    p2 = e("123") - 1 * e("230")
     ic(p1)
     ic(p2)
 
@@ -800,7 +806,7 @@ def create_join_multiplication_table():
         joined = join(mvl, mvr)
         idx = joined.nonzero()
         if len(idx) == 0:
-            name = '0'
+            name = "0"
         else:
             value = int(joined[idx])
             name = f"{value}*{basis.blades[int(idx)].name}"
@@ -813,6 +819,37 @@ def create_join_multiplication_table():
 
     print(mt.pretty_table("Join"))
 
+    gp = GeometricProduct(basis)
+    print(gp.multiplication_table.pretty_table("Geometric Product"))
+
+    op = gp.construct_omt()
+    print(op.pretty_table("Wedge"))
+
+
+def compile_pga_join(basis: ShortLexBasis) -> MultiplicationTable:
+    assert not basis.is_non_degenerate, (
+        "PGA join can only be applied on degenerate metrics"
+    )
+
+    join = PGAJoin(basis)
+
+    e = basis.e
+    res = []
+    B = basis.num_basis_blades
+    res = torch.zeros(B, B, B, dtype=torch.float)
+    for left, right in product(basis.blades, basis.blades):
+        # TODO: Why did I do this?
+        mvl = e(left.name[1:])
+        mvr = e(right.name[1:])
+
+        joined = join(mvl, mvr)
+        res[left.idx, :, right.idx] = joined
+
+    indices = res.nonzero().T
+    values = res[indices[0], indices[1], indices[2]]
+    mt = MultiplicationTable(basis, operand_indices=indices, values=values)
+    return mt
+
 
 if __name__ == "__main__":
     # test_dual_example()
@@ -822,3 +859,8 @@ if __name__ == "__main__":
     # test_compare_baseline()
     # pga_join_test()
     create_join_multiplication_table()
+    join_mt = compile_pga_join(
+        basis=ShortLexBasis(signature=(0, 1, 1), basis_vector_names=("e0", "e1", "e2"))
+    )
+
+    print(join_mt.pretty_table("compiled join"))
