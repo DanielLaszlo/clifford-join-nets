@@ -14,6 +14,10 @@ T = TypeVar("T")
 
 @dataclass_transform(eq_default=False, field_specifiers=(attr.attrib, attrs.field))
 def dataclass(cls: type[T]) -> type[T]:
+    def post_init(self: object):
+        if hasattr(self, "__post_init__"):
+            self.__post_init__()
+    cls.__attrs_post_init__ = post_init
     return attrs.define(cls)
 
 

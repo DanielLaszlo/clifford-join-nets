@@ -3,7 +3,7 @@ from itertools import product
 
 import torch
 from torch import Tensor
-from torch.nn import Module
+from torch.nn import Module, Buffer
 
 from yalgebra.dataclasses import nn_dataclass, postinitfield
 
@@ -45,12 +45,12 @@ class Algebra(Module):
         # Tensors
 
         # represents the grade of a basis blade, e.g. [0, 1, 1, 1, 2, 2, 2, 3] for Cl(3), meaning that c has grade 0, e1, e2, e3 has grade 1, e12, e23, e31 has grade 2, and e123 has grade3
-        self.basis_blade_grades = nn.Buffer(self.basis.blade_grades)
-        self.even_grades = nn.Buffer(self.basis_blade_grades % 2 == 0)
-        self.odd_grades = nn.Buffer(self.basis_blade_grades % 2 == 1)
+        self.basis_blade_grades = Buffer(self.basis.blade_grades)
+        self.even_grades = Buffer(self.basis_blade_grades % 2 == 0)
+        self.odd_grades = Buffer(self.basis_blade_grades % 2 == 1)
 
         self.cayley = GeometricProduct(self.basis).multiplication_table
-        self.signs = nn.Buffer(torch.tensor([1, -1]))
+        self.signs = Buffer(torch.tensor([1, -1]))
 
         self.all_blades = Blades.from_range(0, self.basis.num_basis_blades)
 

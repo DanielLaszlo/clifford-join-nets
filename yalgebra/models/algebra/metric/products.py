@@ -252,7 +252,7 @@ class MultiplicationTable(Module):
         return self.multiply(a, b)
 
     def has_nonzero(self):
-        return (self.cayley_table != 0).any()
+        return (self.cayley != 0).any()
 
 
 @dataclass
