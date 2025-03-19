@@ -8,6 +8,7 @@ from torch import Tensor, nn
 from yalgebra.dataclasses import DataclassModule, postinitfield
 
 from .metric import GeometricProduct, MultiplicationTable, ShortLexBasis, Blades
+from .metric.products import compile_pga_join
 
 
 def smooth_abs_sqrt(x: Tensor, eps: float = 1e-16):
@@ -17,7 +18,8 @@ def smooth_abs_sqrt(x: Tensor, eps: float = 1e-16):
 @dataclass
 class Algebra(DataclassModule):
     """
-    signature describes what the basis vectors square to
+    This is a representation of a Clifford Algebra
+    the signature describes what the basis vectors square to
     """
 
     signature: tuple[int, ...]
@@ -35,9 +37,9 @@ class Algebra(DataclassModule):
 
     def __attrs_post_init__(self):
         # Layout
-        assert isinstance(
-            self.signature, tuple
-        ), "Algebra expects the passed signature to be of type tuple[int]"
+        assert isinstance(self.signature, tuple), (
+            "Algebra expects the passed signature to be of type tuple[int]"
+        )
         self.basis = ShortLexBasis(signature=self.signature)
 
         # Tensors
@@ -93,6 +95,29 @@ class Algebra(DataclassModule):
         for i, j, k in product(indices, indices, indices):
             l, o, r = grade2blades[i], grade2blades[j], grade2blades[k]
             subtable = self.cayley.subtable(l, o, r)
+            paths[i, j, k] = subtable.has_nonzero()
+
+        return paths
+
+    @cached_property
+    def join_paths(self):
+        """
+        This property collects the grade-interdependence, when multiplying two multivectors i.e. what grades does the resulting multivector have, if the multiplicands have a given grade.
+        Multiplying two multivectors of different grades will produce a new multivector, that will consist of parts with different grades.
+         We would like to store what kind of paths yield a non-zero result, so that we can parameterize these.
+
+        """
+        cayley = compile_pga_join(self.basis)
+
+        grade2blades = [self.basis.blades_of_grade(g) for g in self.basis.unique_grades]
+
+        n_subspaces = self.n_subspaces
+        paths = torch.zeros((n_subspaces, n_subspaces, n_subspaces), dtype=torch.bool)
+
+        indices = list(range(len(grade2blades)))
+        for i, j, k in product(indices, indices, indices):
+            l, o, r = grade2blades[i], grade2blades[j], grade2blades[k]
+            subtable = cayley.subtable(l, o, r)
             paths[i, j, k] = subtable.has_nonzero()
 
         return paths
