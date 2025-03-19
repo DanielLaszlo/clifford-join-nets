@@ -7,3 +7,5 @@ generate-o3-default-config:
 o3:
 	python -m yalgebra o3 configs/default.yaml
 
+o3-join:
+	python -m yalgebra o3-join configs/o3_join.yaml

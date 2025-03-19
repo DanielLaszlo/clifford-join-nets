@@ -50,3 +50,13 @@ def default() -> Config:
         optimizer=Optimizer(),
         trainer=Trainer(),
     )
+
+
+def o3_join() -> Config:
+    return Config(
+        name="o3-join",
+        dataset=Dataset(dataset_folder=Path("datasets/o3")),
+        model=Model(),
+        optimizer=Optimizer(),
+        trainer=Trainer(),
+    )

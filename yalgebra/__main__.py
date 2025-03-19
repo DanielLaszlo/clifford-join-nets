@@ -8,6 +8,7 @@ from pydantic_yaml import to_yaml_file
 
 from yalgebra.experiments.o3 import o3 as o3_experiment
 from yalgebra.data.synthetic.o3 import generate_dataset
+from yalgebra.experiments.o3_join import o3_join as o3_join_experiment
 
 
 load_dotenv()
@@ -38,6 +39,12 @@ def generate_default_configs():
 def o3(config_file: Path):
     print("Running o3 experiment")
     o3_experiment(config_file)
+
+
+@app.command()
+def o3_join(config_file: Path):
+    print("Running o3 join experiment")
+    o3_join_experiment(config_file)
 
 
 if __name__ == "__main__":
