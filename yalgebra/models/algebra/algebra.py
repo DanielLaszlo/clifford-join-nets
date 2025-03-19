@@ -164,7 +164,7 @@ class Algebra(Module):
         if blade_pair is None:
             blade_pair = (self.all_blades, self.all_blades)
         l, r = blade_pair
-        o = Blades.from_range(0, 1)
+        o = Blades.from_range(0, 1).to(l.blade_indices.device)
         r = self.geometric_product(self.beta(x, blades=l), y, blades=(l, o, r))
         return r
 

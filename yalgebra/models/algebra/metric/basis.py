@@ -61,7 +61,7 @@ class Blades(Module):
     """
 
     blade_indices: Tensor = field(repr=False)
-    indices: Tensor = field(init=False)
+    indices: Buffer = field(init=False)
 
     def __post_init__(self):
         self.indices = Buffer(self.blade_indices)

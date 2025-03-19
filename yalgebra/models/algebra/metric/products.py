@@ -128,25 +128,26 @@ _UNSET_VIEW = MTView(_empty_blade, _empty_blade, _empty_blade)
 class MultiplicationTable(Module):
     basis: ShortLexBasis
 
-    operand_indices: Tensor
-    values: Tensor
+    indices: Tensor
+    vals: Tensor
 
     view: MTView = field(factory=lambda: _UNSET_VIEW)
+
+    operand_indices: Buffer = postinitfield()
+    values: Buffer = postinitfield()
 
     cayley: Buffer = postinitfield()
 
     def __post_init__(self):
+        self.operand_indices = Buffer(self.indices)
+        self.values = Buffer(self.vals)
+
         # operand_indices should have shape [3, B, B]
-        # and mult_table_vals should have shape [B, B]
+        # and values should have shape [B, B]
         assert (
             self.operand_indices.shape[0] == 3 and len(self.operand_indices.shape) == 2
         )
         assert self.values.shape[0] == self.operand_indices.shape[1]
-
-        if id(self.view) == id(
-            _UNSET_VIEW
-        ):  # NOTE: need to check the ids, since eq=False for MTView
-            self.view = MTView.default(self.basis)
 
         B = self.basis.num_basis_blades
         mul_table = torch.sparse_coo_tensor(
@@ -155,9 +156,19 @@ class MultiplicationTable(Module):
             size=(B, B, B),
         )
 
-        subcayley = self.view(mul_table.coalesce().to_dense())
         # NOTE: we have densified here, which is probably quite inefficient
-        self.cayley = Buffer(subcayley)
+        dense_mul_table = mul_table.coalesce().to_dense()
+
+        # TODO: Not sure if the next note is true, need to check
+        if id(self.view) == id(
+            _UNSET_VIEW
+        ):  # NOTE: need to check the ids, since eq=False for MTView
+            self.view = MTView.default(self.basis)
+
+            cayley = self.view(dense_mul_table)
+        else:
+            cayley = dense_mul_table
+        self.cayley = Buffer(cayley)
 
     def __repr__(self):
         return self.pretty_table()
@@ -245,7 +256,8 @@ class MultiplicationTable(Module):
         """
         Multiplies a and b using the cayley_table
         """
-        result = torch.einsum("...i,ijk,...k->...j", a, self.cayley, b)
+        cayley = self.view(self.cayley)
+        result = torch.einsum("...i,ijk,...k->...j", a, cayley, b)
         return result
 
     def forward(self, a: Tensor, b: Tensor):
@@ -255,8 +267,8 @@ class MultiplicationTable(Module):
         return (self.cayley != 0).any()
 
 
-@dataclass
-class GeometricProduct:
+@nn_dataclass
+class GeometricProduct(Module):
     basis: ShortLexBasis
 
     multiplication_table: MultiplicationTable = postinitfield(repr=True)
@@ -289,11 +301,14 @@ class GeometricProduct:
             mult_table_vals[i, j] = sign
 
         self.multiplication_table = MultiplicationTable(
-            self.basis, operand_indices.flatten(1), mult_table_vals.flatten()
+            self.basis,
+            Buffer(operand_indices.flatten(1)),
+            Buffer(mult_table_vals.flatten()),
         )
 
         """
         Example mult_table_vals for Cl(2)
+          index:  0   1   2    3
                   1  e1  e2  e12
            [  1 [ 1,  1,  1,  1],
              e1 [ 1,  1,  1,  1],
