@@ -44,7 +44,7 @@ class Config(BaseModel):
 
 def default() -> Config:
     return Config(
-        name="example",
+        name="o3",
         dataset=Dataset(dataset_folder=Path("datasets/o3")),
         model=Model(),
         optimizer=Optimizer(),
