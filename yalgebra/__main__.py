@@ -32,7 +32,7 @@ def generate_default_configs():
 
 @app.command()
 def o3(config_file: Path):
-    print("Hello O3")
+    print("Running o3 experiment")
     o3_experiment(config_file)
 
 

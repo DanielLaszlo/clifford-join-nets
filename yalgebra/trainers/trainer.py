@@ -142,6 +142,7 @@ class Experiment:
         last_global_step = self.progress.global_step
         for epoch in self.progress.count_epochs():
             if self.should_stop:
+                logger.info("[Experiment/training] FINISHED")
                 break
 
             logger.info(
