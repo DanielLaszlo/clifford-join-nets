@@ -13,7 +13,6 @@ from yalgebra.dataclasses import nn_dataclass, postinitfield
 
 
 DIM = 3
-_ = torch.manual_seed(42)
 
 
 def generate_split(num_samples: int, dim: int):
@@ -24,6 +23,7 @@ def generate_split(num_samples: int, dim: int):
 
 
 def generate_dataset(output_folder: Path):
+    _ = torch.manual_seed(42)
     logger.info(f"Generating O3 dataset in output folder: {output_folder}")
     output_folder.mkdir(exist_ok=True, parents=True)
 

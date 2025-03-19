@@ -8,7 +8,7 @@ from torch.nn import Module, Buffer
 from yalgebra.dataclasses import nn_dataclass, postinitfield
 
 from .metric import GeometricProduct, MultiplicationTable, ShortLexBasis, Blades
-from .metric.products import compile_pga_join
+from .metric.products import compile_join
 
 
 def smooth_abs_sqrt(x: Tensor, eps: float = 1e-16):
@@ -31,6 +31,7 @@ class Algebra(Module):
     odd_grades: Tensor = postinitfield()
 
     cayley: MultiplicationTable = postinitfield()
+    join_product: MultiplicationTable = postinitfield()
 
     signs: Tensor = postinitfield()
     all_blades: Blades = postinitfield()
@@ -49,7 +50,10 @@ class Algebra(Module):
         self.even_grades = Buffer(self.basis_blade_grades % 2 == 0)
         self.odd_grades = Buffer(self.basis_blade_grades % 2 == 1)
 
-        self.cayley = GeometricProduct(self.basis).multiplication_table
+        gp = GeometricProduct(self.basis)
+        self.cayley = gp.multiplication_table
+        self.join_product = compile_join(self.basis)
+
         self.signs = Buffer(torch.tensor([1, -1]))
 
         self.all_blades = Blades.from_range(0, self.basis.num_basis_blades)
@@ -107,7 +111,7 @@ class Algebra(Module):
          We would like to store what kind of paths yield a non-zero result, so that we can parameterize these.
 
         """
-        cayley = compile_pga_join(self.basis)
+        cayley = self.join_product
 
         grade2blades = [self.basis.blades_of_grade(g) for g in self.basis.unique_grades]
 

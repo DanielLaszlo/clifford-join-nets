@@ -9,6 +9,8 @@ from torch.nn import Buffer, Module
 
 import numpy as np
 
+from loguru import logger
+
 from yalgebra.debug.multivectors import print_multivector
 from yalgebra.debug.tables import print_multiplication_table
 from yalgebra.dataclasses import dataclass, nn_dataclass, field, postinitfield
@@ -841,12 +843,15 @@ def create_join_multiplication_table():
     print(op.pretty_table("Wedge"))
 
 
-def compile_pga_join(basis: ShortLexBasis) -> MultiplicationTable:
-    assert not basis.is_non_degenerate, (
-        "PGA join can only be applied on degenerate metrics"
-    )
-
-    join = PGAJoin(basis)
+def compile_join(basis: ShortLexBasis) -> MultiplicationTable:
+    if basis.is_non_degenerate:
+        logger.info(
+            f"Using a Euclidean Join for a non-degenerate metric {basis.signature}"
+        )
+        join = EuclideanJoin(basis)
+    else:
+        logger.info(f"Using PGA join on degenerate metrics {basis.signature}")
+        join = PGAJoin(basis)
 
     e = basis.e
     res = []
@@ -862,7 +867,7 @@ def compile_pga_join(basis: ShortLexBasis) -> MultiplicationTable:
 
     indices = res.nonzero().T
     values = res[indices[0], indices[1], indices[2]]
-    mt = MultiplicationTable(basis, operand_indices=indices, values=values)
+    mt = MultiplicationTable(basis, indices=indices, vals=values)
     return mt
 
 
@@ -874,7 +879,7 @@ if __name__ == "__main__":
     # test_compare_baseline()
     # pga_join_test()
     create_join_multiplication_table()
-    join_mt = compile_pga_join(
+    join_mt = compile_join(
         basis=ShortLexBasis(signature=(0, 1, 1), basis_vector_names=("e0", "e1", "e2"))
     )
 

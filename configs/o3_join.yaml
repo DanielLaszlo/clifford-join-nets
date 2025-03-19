@@ -1,0 +1,16 @@
+dataset:
+  batch_size: 128
+  dataset_folder: datasets/o3
+  num_samples: 65536
+device: cuda
+max_steps: 131072
+model:
+  hidden_features: 96
+  num_layers: 4
+name: o3_join
+optimizer:
+  lr: 0.001
+trainer:
+  max_steps: 131072
+  val_check_interval: 1024
+val_check_interval: 1024
