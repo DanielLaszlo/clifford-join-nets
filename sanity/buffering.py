@@ -32,6 +32,8 @@ from torch.optim import Adam, Optimizer
 from torch import nn
 from torch.nn.parameter import Buffer
 
+from yalgebra.dataclasses.shim import nn_dataclass, field as nn_field
+
 
 class A(nn.Module):
     pass
@@ -67,23 +69,22 @@ T = TypeVar("T")
 # # ic(mt)
 
 
-@dataclass
-class Module(nn.Module):
-    pass
+# @dataclass
+# class Module(nn.Module):
+#     pass
+#
+#     def __setattr__(self, name: str, value: Tensor | nn.Module) -> None:
+#         return super().__setattr__(name, value)
 
-    def __setattr__(self, name: str, value: Tensor | nn.Module) -> None:
-        return super().__setattr__(name, value)
 
-
-@dataclass
-class MultiplicationTable(Module):
-    cayley_values: list[int] = field(repr=False)
+@nn_dataclass
+class MultiplicationTable(nn.Module):
+    cayley_values: list[int] = nn_field(repr=False)
     # x: W
     a: A
-    cayley: Buffer = field(init=False)
+    cayley: Buffer = nn_field(init=False)
 
     def __post_init__(self):
-        super().__init__()
         self.cayley = Buffer(torch.tensor(self.cayley_values))
 
 

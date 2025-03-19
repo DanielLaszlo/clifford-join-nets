@@ -60,7 +60,7 @@ class Blades(Module):
     this class wraps a list of indices to blades in a multivector representation
     """
 
-    blade_indices: Tensor = field(init=True, repr=False)
+    blade_indices: Tensor = field(repr=False)
     indices: Tensor = field(init=False)
 
     def __post_init__(self):
