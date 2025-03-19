@@ -5,7 +5,7 @@ from torch import Tensor
 from torch.nn import Parameter
 
 from yalgebra.models.algebra.algebra import Algebra
-from yalgebra.dataclasses import dataclass, DataclassModule, postinitfield
+from yalgebra.dataclasses import nn_dataclass, DataclassModule, postinitfield
 
 
 class Invariant(Enum):
@@ -13,7 +13,7 @@ class Invariant(Enum):
     MAG2 = "mag2"
 
 
-@dataclass
+@nn_dataclass
 class MVSiLU(DataclassModule):
     algebra: Algebra
     channels: int
@@ -23,7 +23,7 @@ class MVSiLU(DataclassModule):
     a: Parameter = postinitfield(repr=True)
     b: Parameter = postinitfield(repr=True)
 
-    def __attrs_post_init__(self):
+    def __post_init__(self):
         self.a = Parameter(torch.ones(1, self.channels, self.algebra.n_subspaces))
         self.b = Parameter(torch.zeros(1, self.channels, self.algebra.n_subspaces))
 

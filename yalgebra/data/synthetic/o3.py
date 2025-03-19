@@ -9,7 +9,7 @@ import torch
 from torch.utils.data import DataLoader
 
 from yalgebra.data.util import MemmapDataset, T
-from yalgebra.dataclasses import dataclass, postinitfield
+from yalgebra.dataclasses import nn_dataclass, postinitfield
 
 
 DIM = 3
@@ -36,7 +36,7 @@ def generate_dataset(output_folder: Path):
         np.save(target_file, target)
 
 
-@dataclass
+@nn_dataclass
 class DatasetLoader:
     train_loader: DataLoader[list[T]]
     val_loader: DataLoader[list[T]]
@@ -46,7 +46,7 @@ class DatasetLoader:
 U = TypeVar("U", bound=np.memmap[tuple[int, int], np.dtype[np.float32]])
 
 
-@dataclass
+@nn_dataclass
 class O3Dataset:
     dataset_folder: Path
     num_samples: int = 256
@@ -54,7 +54,7 @@ class O3Dataset:
 
     loader: DatasetLoader = postinitfield()
 
-    def __attrs_post_init__(self):
+    def __post_init__(self):
         def load_split(split: str):
             input = self.dataset_folder / f"{split}_input.npy"
             target = self.dataset_folder / f"{split}_target.npy"

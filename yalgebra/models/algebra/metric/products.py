@@ -11,7 +11,7 @@ import numpy as np
 
 from yalgebra.debug.multivectors import print_multivector
 from yalgebra.debug.tables import print_multiplication_table
-from yalgebra.dataclasses import dataclass, field, DataclassModule, postinitfield
+from yalgebra.dataclasses import nn_dataclass, field, DataclassModule, postinitfield
 
 from .basis import BasisBlade, ShortLexBasis, Blades
 
@@ -96,7 +96,7 @@ def gmt_element(bitmap_a: int, bitmap_b: int, sig_array: tuple[int, ...]):
     return output_bitmap, output_sign
 
 
-@dataclass
+@nn_dataclass
 class MTView(DataclassModule):
     """
     This class is used to view only a part of a multiplication table,
@@ -124,7 +124,7 @@ _empty_blade = Blades.from_range(0, 0)
 _UNSET_VIEW = MTView(_empty_blade, _empty_blade, _empty_blade)
 
 
-@dataclass
+@nn_dataclass
 class MultiplicationTable(DataclassModule):
     basis: ShortLexBasis
 
@@ -135,7 +135,7 @@ class MultiplicationTable(DataclassModule):
 
     cayley: Buffer = postinitfield()
 
-    def __attrs_post_init__(self):
+    def __post_init__(self):
         # operand_indices should have shape [3, B, B]
         # and mult_table_vals should have shape [B, B]
         assert (
@@ -261,7 +261,7 @@ class GeometricProduct:
 
     multiplication_table: MultiplicationTable = postinitfield(repr=True)
 
-    def __attrs_post_init__(self):
+    def __post_init__(self):
         basis_blades = self.basis.blades
 
         B = len(basis_blades)
@@ -350,7 +350,7 @@ class GeometricProduct:
         return filtered
 
 
-@dataclass
+@nn_dataclass
 class LinearMap(DataclassModule):
     # TODO: Maybe we should call this something else
     basis: ShortLexBasis
@@ -363,7 +363,7 @@ class LinearMap(DataclassModule):
 
     mapping: Buffer = postinitfield()
 
-    def __attrs_post_init__(self):
+    def __post_init__(self):
         B = self.basis.num_basis_blades
 
         assert (
@@ -428,7 +428,7 @@ class LinearMap(DataclassModule):
         return self.map(mv)
 
 
-@dataclass
+@nn_dataclass
 class EuclideanDual(DataclassModule):
     """
     The euclidean dual, it works by multiplying a multivector by the inverse of the pseudoscalar
@@ -438,7 +438,7 @@ class EuclideanDual(DataclassModule):
 
     linear_map: LinearMap = postinitfield()
 
-    def __attrs_post_init__(self):
+    def __post_init__(self):
         assert self.basis.is_non_degenerate, (
             "Can't use the Euclidean dual for a non degenerate metric"
         )
@@ -455,7 +455,7 @@ class EuclideanDual(DataclassModule):
         return self.dual(mv)
 
 
-@dataclass
+@nn_dataclass
 class RightComplementDual(DataclassModule):
     """
     This is a right-complement dual
@@ -466,7 +466,7 @@ class RightComplementDual(DataclassModule):
 
     mapping: LinearMap = postinitfield()
 
-    def __attrs_post_init__(self):
+    def __post_init__(self):
         """
         if we have Cl(3) with e1 and e2 as basis vectors,
         our basis and the corresponding dual is
@@ -495,7 +495,7 @@ class RightComplementDual(DataclassModule):
         return self.mapping(mv)
 
 
-@dataclass
+@nn_dataclass
 class EuclideanJoin(DataclassModule):
     basis: ShortLexBasis
 
@@ -506,7 +506,7 @@ class EuclideanJoin(DataclassModule):
 
     multiplication_table: MultiplicationTable = postinitfield()
 
-    def __attrs_post_init__(self):
+    def __post_init__(self):
         self.euclidean_basis = self.basis.euclidean_basis()
 
         self.gp = GeometricProduct(self.euclidean_basis)
@@ -531,7 +531,7 @@ class EuclideanJoin(DataclassModule):
         return y
 
 
-@dataclass
+@nn_dataclass
 class PGAJoin(DataclassModule):
     """
     This class implements the PGA Join
@@ -546,7 +546,7 @@ class PGAJoin(DataclassModule):
 
     multiplication_table: MultiplicationTable = postinitfield()
 
-    def __attrs_post_init__(self):
+    def __post_init__(self):
         self.euclidean_basis = self.basis.euclidean_basis()
 
         self.gp = GeometricProduct(self.euclidean_basis)

@@ -5,10 +5,10 @@ from torch import Tensor
 from torch.nn import Parameter
 
 from yalgebra.models.algebra import Algebra
-from yalgebra.dataclasses import dataclass, field, DataclassModule, postinitfield
+from yalgebra.dataclasses import nn_dataclass, field, DataclassModule, postinitfield
 
 
-@dataclass
+@nn_dataclass
 class MVLinear(DataclassModule):
     algebra: Algebra = field(repr=False)
     in_features: int
@@ -20,7 +20,7 @@ class MVLinear(DataclassModule):
     weight: Parameter = postinitfield(repr=True)
     bias: Parameter | None = postinitfield(repr=True)
 
-    def __attrs_post_init__(self):
+    def __post_init__(self):
         if self.use_per_subspace_weights:
             self.weight = Parameter(
                 torch.empty(

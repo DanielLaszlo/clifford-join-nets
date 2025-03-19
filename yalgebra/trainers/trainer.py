@@ -18,16 +18,16 @@ from yalgebra.callbacks.checkpoint import Checkpoint
 from yalgebra.data.util import T
 from yalgebra.data.synthetic.o3 import DatasetLoader
 from yalgebra.models.base import ComputedMetrics, RunningMetrics, Loss, Metrics
-from yalgebra.dataclasses import dataclass, postinitfield
+from yalgebra.dataclasses import nn_dataclass, postinitfield
 from yalgebra.trainers.progress import Progress
 
 
-@dataclass
+@nn_dataclass
 class Trainer:
     model: nn.Module
     optimizer: Optimizer
 
-    def __attrs_post_init__(self):
+    def __post_init__(self):
         logger.info("Model Summary:", self.model)
         logger.info(f"Total parameters: {human_format(count_parameters(self.model))}")
 
@@ -87,7 +87,7 @@ class Experiment:
 
     checkpoint_file: Path = postinitfield(repr=True)
 
-    def __attrs_post_init__(self):
+    def __post_init__(self):
         checkpoints_folder = (
             self.experiments_root_folder / self.experiment_name / "checkpoints"
         )

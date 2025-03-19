@@ -6,13 +6,13 @@ from torch.utils.data import Dataset
 
 from typing import TypeVar
 
-from yalgebra.dataclasses import dataclass, postinitfield
+from yalgebra.dataclasses import nn_dataclass, postinitfield
 
 
 T = np.memmap[tuple[int, ...], np.dtype[np.float32]]
 
 
-@dataclass
+@nn_dataclass
 class MemmapDataset(Dataset[list[T]]):
     paths: list[Path]
     num_samples: int | None = None
@@ -20,7 +20,7 @@ class MemmapDataset(Dataset[list[T]]):
     memmaps: list[T] = postinitfield()
     length: int = postinitfield(repr=True)
 
-    def __attrs_post_init__(self):
+    def __post_init__(self):
         assert len(self.paths) > 1, (
             "You must provide at least one dataset for a MemmapDataset"
         )

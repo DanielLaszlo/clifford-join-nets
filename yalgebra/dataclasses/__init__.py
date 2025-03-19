@@ -1,7 +1,8 @@
-from .shim import dataclass, field, DataclassModule, postinitfield
+from .shim import dataclass, nn_dataclass, field, DataclassModule, postinitfield
 
 __all__ = [
     "dataclass",
+    "nn_dataclass",
     "field",
     "DataclassModule",
     "postinitfield",

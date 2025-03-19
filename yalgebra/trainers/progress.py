@@ -1,8 +1,8 @@
-from yalgebra.dataclasses import dataclass, field
+from yalgebra.dataclasses import nn_dataclass, field
 from datetime import datetime
 
 
-@dataclass
+@nn_dataclass
 class Progress:
     current_epoch: int = 0
     global_step: int = 0

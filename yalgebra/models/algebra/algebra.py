@@ -1,11 +1,10 @@
-from yalgebra.dataclasses import dataclass
 from functools import cached_property
 from itertools import product
 
 import torch
 from torch import Tensor, nn
 
-from yalgebra.dataclasses import DataclassModule, postinitfield
+from yalgebra.dataclasses import nn_dataclass, DataclassModule, postinitfield
 
 from .metric import GeometricProduct, MultiplicationTable, ShortLexBasis, Blades
 from .metric.products import compile_pga_join
@@ -15,7 +14,7 @@ def smooth_abs_sqrt(x: Tensor, eps: float = 1e-16):
     return (x**2 + eps) ** 0.25
 
 
-@dataclass
+@nn_dataclass
 class Algebra(DataclassModule):
     """
     This is a representation of a Clifford Algebra
@@ -35,7 +34,7 @@ class Algebra(DataclassModule):
     signs: Tensor = postinitfield()
     all_blades: Blades = postinitfield()
 
-    def __attrs_post_init__(self):
+    def __post_init__(self):
         # Layout
         assert isinstance(self.signature, tuple), (
             "Algebra expects the passed signature to be of type tuple[int]"

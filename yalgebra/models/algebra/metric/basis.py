@@ -9,11 +9,11 @@ from os.path import commonprefix
 from icecream import ic
 
 import torch
-from torch import Tensor
+from torch import Tensor, nn
 from torch.nn import Buffer, ModuleList
 from torch.types import Number
 
-from yalgebra.dataclasses import dataclass, field, DataclassModule, postinitfield
+from yalgebra.dataclasses import nn_dataclass, field, DataclassModule, postinitfield
 
 
 T = TypeVar("T")
@@ -52,8 +52,8 @@ def get_blade_name(basis_vector_names: Iterable[str], unit_name: str = "1") -> s
     return prefix + blade_name
 
 
-@dataclass
-class Blades(DataclassModule):
+@nn_dataclass
+class Blades(nn.Module):
     """
     a blade is just the wedge of some basis vectors
     it is also called a basis blade
@@ -63,7 +63,7 @@ class Blades(DataclassModule):
     blade_indices: list[Number] | Tensor = field(init=True, repr=False)
     indices: Tensor = field(init=False)
 
-    def __attrs_post_init__(self):
+    def __post_init__(self):
         self.indices = Buffer(torch.tensor(self.blade_indices))
 
     @classmethod
@@ -93,7 +93,7 @@ class BasisVector(NamedTuple):
     square: int
 
 
-@dataclass
+@nn_dataclass
 class BasisBlade:
     idx: int = field(repr=False)
     bitmap: int = field()
@@ -102,7 +102,7 @@ class BasisBlade:
     squares_to_0: bool = field(repr=False)
 
 
-@dataclass
+@nn_dataclass
 class ShortLexBasis(DataclassModule):
     """
     Implements a basis based on shortlex ordering
@@ -150,7 +150,7 @@ class ShortLexBasis(DataclassModule):
 
     signs: Buffer = postinitfield()
 
-    def __attrs_post_init__(self):
+    def __post_init__(self):
         num_basis_vectors = len(self.signature)
 
         if not self.basis_vector_names:

@@ -1,12 +1,13 @@
-from yalgebra.dataclasses import dataclass, field
 from enum import Enum, auto
 from pathlib import Path
 
 import torch
 from torch import Tensor
 
+from yalgebra.dataclasses import nn_dataclass, field
 
-@dataclass
+
+@nn_dataclass
 class Loss:
     losses: Tensor
 

@@ -3,12 +3,12 @@ from torch import Tensor
 from torch.nn import Parameter
 
 from yalgebra.models.algebra.algebra import Algebra
-from yalgebra.dataclasses import dataclass, field, DataclassModule, postinitfield
+from yalgebra.dataclasses import nn_dataclass, field, DataclassModule, postinitfield
 
 EPS = 1e-6
 
 
-@dataclass
+@nn_dataclass
 class NormalizationLayer(DataclassModule):
     algebra: Algebra = field(repr=False)
     in_features: int
@@ -16,7 +16,7 @@ class NormalizationLayer(DataclassModule):
 
     a: Parameter = postinitfield()
 
-    def __attrs_post_init__(self):
+    def __post_init__(self):
         size = (self.in_features, self.algebra.n_subspaces)
         self.a = Parameter(torch.full(size=size, fill_value=self.init))
 

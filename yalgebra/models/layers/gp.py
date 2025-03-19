@@ -5,12 +5,12 @@ from torch import Tensor
 from torch.nn import Parameter, Identity
 
 from yalgebra.models.algebra.algebra import Algebra
-from yalgebra.dataclasses import dataclass, field, DataclassModule, postinitfield
+from yalgebra.dataclasses import nn_dataclass, field, DataclassModule, postinitfield
 from yalgebra.models.layers.linear import MVLinear
 from yalgebra.models.layers.normalization import NormalizationLayer
 
 
-@dataclass
+@nn_dataclass
 class FullyConnectedSteerableGeometricProductLayer(DataclassModule):
     algebra: Algebra = field(repr=False)
     in_features: int
@@ -24,7 +24,7 @@ class FullyConnectedSteerableGeometricProductLayer(DataclassModule):
     product_paths: Tensor = postinitfield(repr=True)
     weight: Parameter = postinitfield(repr=True)
 
-    def __attrs_post_init__(self):
+    def __post_init__(self):
         if self.normalization_init is not None:
             self.normalization_layer = NormalizationLayer(
                 algebra=self.algebra,
