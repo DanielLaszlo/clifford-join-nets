@@ -15,6 +15,7 @@ from torch.utils.data import DataLoader
 
 
 from yalgebra.callbacks.checkpoint import Checkpoint
+from yalgebra.callbacks.logging import WandBLogger
 from yalgebra.data.util import T
 from yalgebra.data.synthetic.o3 import DatasetLoader
 from yalgebra.models.base import ComputedMetrics, RunningMetrics, Loss, Metrics
@@ -72,6 +73,8 @@ class Experiment:
     model: nn.Module
     optimizer: Optimizer
     scheduler: LRScheduler
+
+    metrics_logger: WandBLogger | None
 
     # default parameters
     max_val_batches: int = int(1e10)
@@ -135,6 +138,8 @@ class Experiment:
         step = {"step": self.progress.global_step}
         metrics = train_metrics.state_dict() | step | kwds
         # TODO: log these to comet or somewhere
+        if self.metrics_logger is not None:
+            self.metrics_logger.log(train_metrics, "train")
         print(metrics)
 
     def run(self):
