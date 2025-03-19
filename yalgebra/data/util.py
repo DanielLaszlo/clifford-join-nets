@@ -21,9 +21,9 @@ class MemmapDataset(Dataset[list[T]]):
     length: int = postinitfield(repr=True)
 
     def __attrs_post_init__(self):
-        assert (
-            len(self.paths) > 1
-        ), "You must provide at least one dataset for a MemmapDataset"
+        assert len(self.paths) > 1, (
+            "You must provide at least one dataset for a MemmapDataset"
+        )
 
         memmaps: list[T] = [open_memmap(path, mode="r") for path in self.paths]
         memmap_length = memmaps[0].shape[0]

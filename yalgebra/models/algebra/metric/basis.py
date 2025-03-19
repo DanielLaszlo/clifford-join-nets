@@ -155,11 +155,13 @@ class ShortLexBasis(DataclassModule):
 
         if not self.basis_vector_names:
             # e.g. ['1', '2', '3']
-            self.basis_vector_names = tuple(f"e{i+1}" for i in range(num_basis_vectors))
+            self.basis_vector_names = tuple(
+                f"e{i + 1}" for i in range(num_basis_vectors)
+            )
 
-        assert (
-            len(self.signature) == len(self.basis_vector_names)
-        ), f"signature and basis_vector_names should have the same len, got {len(self.signature)} and {len(self.basis_vector_names)}"
+        assert len(self.signature) == len(self.basis_vector_names), (
+            f"signature and basis_vector_names should have the same len, got {len(self.signature)} and {len(self.basis_vector_names)}"
+        )
 
         self.vectors = []
         for i in range(num_basis_vectors):

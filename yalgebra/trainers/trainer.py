@@ -101,7 +101,7 @@ class Experiment:
         ).load_if_exists(checkpoints_folder)
 
         self.checkpoint_file = (
-            checkpoints_folder / f"{datetime.now().strftime("%Y-%m-%d_%H-%M-%S")}"
+            checkpoints_folder / f"{datetime.now().strftime('%Y-%m-%d_%H-%M-%S')}"
         )
         self.checkpoint_file.parent.mkdir(exist_ok=True, parents=True)
 

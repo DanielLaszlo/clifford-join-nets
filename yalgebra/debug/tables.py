@@ -11,7 +11,7 @@ def print_multiplication_table(
     header: list[str],
     first_column: list[str],
     table_data: np.ndarray[tuple[int, int], np.dtype[Any]],
-    cell_min_width: int | None= None,
+    cell_min_width: int | None = None,
 ) -> str:
     # Initialize console
     console = Console()

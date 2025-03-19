@@ -16,9 +16,9 @@ class ComputedMetrics:
     loss: Tensor | None = field(factory=lambda: None)
 
     def has_improved(self, baseline: "ComputedMetrics") -> bool:
-        assert (
-            self.loss is not None
-        ), "There are no losses attached to this metrics object"
+        assert self.loss is not None, (
+            "There are no losses attached to this metrics object"
+        )
 
         if baseline.loss is None:
             # There is no baseline, so we improved

@@ -51,7 +51,6 @@ def test2():
     omt = gp.construct_omt()
     print(omt.pretty_table(title="Wedge product"))
 
-
     basis = ShortLexBasis((1, 1, 1))
     gp = GeometricProduct(basis=basis)
     print(gp)
