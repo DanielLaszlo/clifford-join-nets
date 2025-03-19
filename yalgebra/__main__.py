@@ -3,10 +3,14 @@ from pathlib import Path
 import typer
 from loguru import logger
 
+from dotenv import load_dotenv
 from pydantic_yaml import to_yaml_file
 
 from yalgebra.experiments.o3 import o3 as o3_experiment
 from yalgebra.data.synthetic.o3 import generate_dataset
+
+
+load_dotenv()
 
 app = typer.Typer()
 

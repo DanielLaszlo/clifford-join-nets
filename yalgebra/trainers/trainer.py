@@ -15,7 +15,7 @@ from torch.utils.data import DataLoader
 
 
 from yalgebra.callbacks.checkpoint import Checkpoint
-from yalgebra.callbacks.logging import WandBLogger
+from yalgebra.callbacks.logging import CometLogger
 from yalgebra.data.util import T
 from yalgebra.data.synthetic.o3 import DatasetLoader
 from yalgebra.models.base import ComputedMetrics, RunningMetrics, Loss, Metrics
@@ -74,7 +74,7 @@ class Experiment:
     optimizer: Optimizer
     scheduler: LRScheduler
 
-    metrics_logger: WandBLogger | None
+    metrics_logger: CometLogger | None
 
     # default parameters
     max_val_batches: int = int(1e10)
