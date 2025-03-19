@@ -60,11 +60,11 @@ class Blades(Module):
     this class wraps a list of indices to blades in a multivector representation
     """
 
-    blade_indices: list[Number] | Tensor = field(init=True, repr=False)
+    blade_indices: Tensor = field(init=True, repr=False)
     indices: Tensor = field(init=False)
 
     def __post_init__(self):
-        self.indices = Buffer(torch.tensor(self.blade_indices))
+        self.indices = Buffer(self.blade_indices)
 
     @classmethod
     def from_range(cls, start: Number, end: Number):
@@ -293,7 +293,7 @@ class ShortLexBasis(Module):
         else:
             raise ValueError(f"Couldn't find blade with name {blade_name}")
 
-        blade = Blades([index])
+        blade = Blades(torch.tensor([index]))
         return self.embed(torch.ones(1), blade)
 
     def t(self, blade: BasisBlade) -> Tensor:

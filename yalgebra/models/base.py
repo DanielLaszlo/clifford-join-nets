@@ -4,10 +4,10 @@ from pathlib import Path
 import torch
 from torch import Tensor
 
-from yalgebra.dataclasses import nn_dataclass, field
+from yalgebra.dataclasses import dataclass, field
 
 
-@nn_dataclass
+@dataclass
 class Loss:
     losses: Tensor
 

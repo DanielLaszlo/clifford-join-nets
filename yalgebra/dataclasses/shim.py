@@ -7,16 +7,18 @@ from torch import nn
 
 # Export these
 field = attrs.field
+postinitfield = partial(field, init=False)
 
 T = TypeVar("T")
 
 
-# NOTE: if eq=True (by default), attrs will create an __eq__, and then python will set __hash__ to None,
-# marking the wrapped class explicitly unhashable, which conflicts with pytorch's mechanisms
 @dataclass_transform(eq_default=False, field_specifiers=(attr.attrib, attrs.field))
 def dataclass(cls: type[T]) -> type[T]:
-    return attrs.define(cls, eq=False)
+    return attrs.define(cls)
 
+
+# NOTE: if eq=True (by default), attrs will create an __eq__, and then python will set __hash__ to None,
+# marking the wrapped class explicitly unhashable, which conflicts with pytorch's mechanisms
 @dataclass_transform(eq_default=False, field_specifiers=(attr.attrib, attrs.field))
 def nn_dataclass(cls: type[T]) -> type[T]:
     def pre_init(self: object):
@@ -29,9 +31,6 @@ def nn_dataclass(cls: type[T]) -> type[T]:
     cls.__attrs_pre_init__ = pre_init
     cls.__attrs_post_init__ = post_init
     return attrs.define(cls, eq=False)
-
-
-postinitfield = partial(field, init=False)
 
 
 @dataclass

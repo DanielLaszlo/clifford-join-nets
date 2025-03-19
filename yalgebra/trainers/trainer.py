@@ -18,7 +18,7 @@ from yalgebra.callbacks.checkpoint import Checkpoint
 from yalgebra.data.util import T
 from yalgebra.data.synthetic.o3 import DatasetLoader
 from yalgebra.models.base import ComputedMetrics, RunningMetrics, Loss, Metrics
-from yalgebra.dataclasses import nn_dataclass, postinitfield
+from yalgebra.dataclasses import dataclass, nn_dataclass, postinitfield
 from yalgebra.trainers.progress import Progress
 
 

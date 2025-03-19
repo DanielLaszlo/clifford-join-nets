@@ -11,7 +11,7 @@ import numpy as np
 
 from yalgebra.debug.multivectors import print_multivector
 from yalgebra.debug.tables import print_multiplication_table
-from yalgebra.dataclasses import nn_dataclass, field, postinitfield
+from yalgebra.dataclasses import dataclass, nn_dataclass, field, postinitfield
 
 from .basis import BasisBlade, ShortLexBasis, Blades
 
