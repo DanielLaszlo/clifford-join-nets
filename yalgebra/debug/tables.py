@@ -11,6 +11,7 @@ def print_multiplication_table(
     header: list[str],
     first_column: list[str],
     table_data: np.ndarray[tuple[int, int], np.dtype[Any]],
+    cell_min_width: int | None= None,
 ) -> str:
     # Initialize console
     console = Console()
@@ -25,7 +26,7 @@ def print_multiplication_table(
     # Add column headers
     table.add_column(" ", justify="right", style="bold blue")
     for i in header:
-        table.add_column(str(i), justify="right")
+        table.add_column(str(i), justify="right", min_width=cell_min_width)
 
     # Add rows
     for head, row in zip(first_column, table_data):
