@@ -12,7 +12,7 @@ from yalgebra.data.synthetic.o3 import generate_dataset
 
 load_dotenv()
 
-app = typer.Typer()
+app = typer.Typer(pretty_exceptions_show_locals=False)
 
 
 @app.command()

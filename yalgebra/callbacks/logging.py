@@ -1,4 +1,5 @@
 import os
+from typing import Any
 from loguru import logger
 
 from comet_ml import CometExperiment, start
@@ -6,8 +7,6 @@ from comet_ml import CometExperiment, start
 
 from yalgebra.dataclasses import dataclass, postinitfield
 from yalgebra.experiments.config import Config
-
-from yalgebra.models.base import ComputedMetrics
 
 
 @dataclass
@@ -29,11 +28,18 @@ class CometLogger:
                 project_name="experiments",
                 workspace="yalgebra",
             )
+            self.experiment.log_parameters(self.config.model_dump())
 
-    def log(self, metrics: ComputedMetrics, namespace: str):
+    def log(
+        self,
+        metrics: dict[str, Any],
+        namespace: str,
+        epoch: int,
+        step: int | None,
+    ):
         if self.experiment is not None:
             self.experiment.log_metrics(
-                {f"{namespace}/{k}": v for k, v in metrics.state_dict().items()}
+                metrics, prefix=namespace, step=step, epoch=epoch
             )
         else:
             logger.info(metrics)

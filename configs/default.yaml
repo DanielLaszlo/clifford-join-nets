@@ -7,7 +7,7 @@ max_steps: 131072
 model:
   hidden_features: 96
   num_layers: 4
-name: example
+name: o3
 optimizer:
   lr: 0.001
 trainer:

@@ -61,6 +61,11 @@ class ModelStatus(Enum):
     WORSENED = "worsened"
 
 
+class Split(Enum):
+    TRAIN = "train"
+    TEST = "test"
+
+
 @dataclass
 class Experiment:
     # Parameters
@@ -134,13 +139,36 @@ class Experiment:
     def should_validate(self):
         return (self.progress.global_step % self.val_check_interval) == 0
 
-    def log_training_metrics(self, train_metrics: ComputedMetrics, **kwds: float):
-        step = {"step": self.progress.global_step}
-        metrics = train_metrics.state_dict() | step | kwds
-        # TODO: log these to comet or somewhere
+    def log_training_metrics(
+        self,
+        epoch: int,
+        step: int,
+        metrics: ComputedMetrics,
+        **kwds: float,
+    ):
+        m = metrics.state_dict() | kwds
         if self.metrics_logger is not None:
-            self.metrics_logger.log(train_metrics, "train")
-        print(metrics)
+            self.metrics_logger.log(
+                metrics=m,
+                namespace="train",
+                epoch=epoch,
+                step=step,
+            )
+
+    def log_test_metrics(
+        self,
+        step: int,
+        metrics: ComputedMetrics,
+        **kwds: float,
+    ):
+        m = metrics.state_dict() | kwds
+        if self.metrics_logger is not None:
+            self.metrics_logger.log(
+                metrics=m,
+                namespace="test",
+                epoch=None,
+                step=step,
+            )
 
     def run(self):
         start_time = time()
@@ -174,15 +202,16 @@ class Experiment:
                     )
 
                     self.log_training_metrics(
-                        train_metrics,
-                        step=self.progress.global_step,
+                        epoch=epoch,
+                        step=current_step,
+                        metrics=train_metrics,
                         iteration_speed=iteration_speed,
                         lr=self.optimizer.param_groups[0]["lr"],
-                        epoch=epoch,
                     )
 
                 if self.should_validate:
                     model_statuses = self.test_loop(
+                        epoch,
                         self.dataset.val_loader,
                         self.metrics.val,
                         logging_context="[Experiment/validation]",
@@ -192,6 +221,7 @@ class Experiment:
                     # Test if the model improved
                     if model_statuses[0] == ModelStatus.IMPROVED:
                         _ = self.test_loop(
+                            current_step,
                             self.dataset.test_loader,
                             RunningMetrics(),
                             logging_context="[Experiment/testing]",
@@ -200,6 +230,7 @@ class Experiment:
     @torch.no_grad()
     def test_loop(
         self,
+        step: int,
         data_loader: DataLoader[list[T]],
         metrics: RunningMetrics,
         logging_context: str,
@@ -227,7 +258,11 @@ class Experiment:
         t1 = time()
         iteration_speed = (t1 - t0) / num_iterations
 
-        self.log_training_metrics(test_metrics, iteration_speed=iteration_speed)
+        self.log_test_metrics(
+            step=step,
+            metrics=test_metrics,
+            iteration_speed=iteration_speed,
+        )
 
         return [callback(test_metrics) for callback in callbacks]
 
