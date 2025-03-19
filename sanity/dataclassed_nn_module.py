@@ -66,6 +66,15 @@ import attr
     eq_default=False, field_specifiers=(attr.attrib, attrs.field)
 )
 def custom_define(f):
+    def pre_init(self):
+        super(f, self).__init__()
+        print("Hello from pre init")
+
+    def post_init(self):
+        self.__post_init__()
+
+    f.__attrs_pre_init__ = pre_init
+    f.__attrs_post_init__ = post_init
     return attrs.define(f, eq=False)
 
 
@@ -74,26 +83,36 @@ class Point:
     x: int
     y: int
 
+    z: nn.Linear = attrs.field(init=False)
+
+    def __post_init__(self):
+        print("Hello from post init")
+
+        self.z = nn.Linear(2, 3)
+
 
 p = Point(3, 4)
 q = Point(3, 4)
 
 ic(p)
-ic(p == q)
+ic(q)
 
-
-@typing.dataclass_transform(eq_default=False)
-class Base:
-    pass
-
-
-class Point2(Base):
-    x: int
-    y: int
-
-
-p = Point2(5, 12)
-q = Point2(5, 12)
-
-ic(p)
-ic(p == q)
+# ic(p == q)
+#
+#
+# @typing.dataclass_transform(eq_default=False)
+# @dataclass
+# class Base:
+#     pass
+#
+#
+# class Point2(Base):
+#     x: int
+#     y: int
+#
+#
+# p = Point2(5, 12)
+# q = Point2(5, 12)
+#
+# ic(p)
+# ic(p == q)
