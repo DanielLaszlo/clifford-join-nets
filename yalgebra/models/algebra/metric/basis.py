@@ -9,11 +9,11 @@ from os.path import commonprefix
 from icecream import ic
 
 import torch
-from torch import Tensor, nn
-from torch.nn import Buffer, ModuleList
+from torch import Tensor
+from torch.nn import Buffer, ModuleList, Module
 from torch.types import Number
 
-from yalgebra.dataclasses import nn_dataclass, field, DataclassModule, postinitfield
+from yalgebra.dataclasses import nn_dataclass, field, postinitfield
 
 
 T = TypeVar("T")
@@ -53,7 +53,7 @@ def get_blade_name(basis_vector_names: Iterable[str], unit_name: str = "1") -> s
 
 
 @nn_dataclass
-class Blades(nn.Module):
+class Blades(Module):
     """
     a blade is just the wedge of some basis vectors
     it is also called a basis blade
@@ -103,7 +103,7 @@ class BasisBlade:
 
 
 @nn_dataclass
-class ShortLexBasis(DataclassModule):
+class ShortLexBasis(Module):
     """
     Implements a basis based on shortlex ordering
 

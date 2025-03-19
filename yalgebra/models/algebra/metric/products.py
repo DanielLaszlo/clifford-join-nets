@@ -5,13 +5,13 @@ from icecream import ic
 
 import torch
 from torch import Tensor
-from torch.nn import Buffer
+from torch.nn import Buffer, Module
 
 import numpy as np
 
 from yalgebra.debug.multivectors import print_multivector
 from yalgebra.debug.tables import print_multiplication_table
-from yalgebra.dataclasses import nn_dataclass, field, DataclassModule, postinitfield
+from yalgebra.dataclasses import nn_dataclass, field, postinitfield
 
 from .basis import BasisBlade, ShortLexBasis, Blades
 
@@ -97,7 +97,7 @@ def gmt_element(bitmap_a: int, bitmap_b: int, sig_array: tuple[int, ...]):
 
 
 @nn_dataclass
-class MTView(DataclassModule):
+class MTView(Module):
     """
     This class is used to view only a part of a multiplication table,
     this part is defined by the blades
@@ -125,7 +125,7 @@ _UNSET_VIEW = MTView(_empty_blade, _empty_blade, _empty_blade)
 
 
 @nn_dataclass
-class MultiplicationTable(DataclassModule):
+class MultiplicationTable(Module):
     basis: ShortLexBasis
 
     operand_indices: Tensor
@@ -351,7 +351,7 @@ class GeometricProduct:
 
 
 @nn_dataclass
-class LinearMap(DataclassModule):
+class LinearMap(Module):
     # TODO: Maybe we should call this something else
     basis: ShortLexBasis
 
@@ -429,7 +429,7 @@ class LinearMap(DataclassModule):
 
 
 @nn_dataclass
-class EuclideanDual(DataclassModule):
+class EuclideanDual(Module):
     """
     The euclidean dual, it works by multiplying a multivector by the inverse of the pseudoscalar
     """
@@ -456,7 +456,7 @@ class EuclideanDual(DataclassModule):
 
 
 @nn_dataclass
-class RightComplementDual(DataclassModule):
+class RightComplementDual(Module):
     """
     This is a right-complement dual
     We basically define the dual of a blade b as b ^ *b = I
@@ -496,7 +496,7 @@ class RightComplementDual(DataclassModule):
 
 
 @nn_dataclass
-class EuclideanJoin(DataclassModule):
+class EuclideanJoin(Module):
     basis: ShortLexBasis
 
     gp: GeometricProduct = postinitfield()
@@ -532,7 +532,7 @@ class EuclideanJoin(DataclassModule):
 
 
 @nn_dataclass
-class PGAJoin(DataclassModule):
+class PGAJoin(Module):
     """
     This class implements the PGA Join
     """

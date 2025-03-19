@@ -1,15 +1,15 @@
 import torch
 from torch import Tensor
-from torch.nn import Parameter
+from torch.nn import Parameter, Module
 
 from yalgebra.models.algebra.algebra import Algebra
-from yalgebra.dataclasses import nn_dataclass, field, DataclassModule, postinitfield
+from yalgebra.dataclasses import nn_dataclass, field, postinitfield
 
 EPS = 1e-6
 
 
 @nn_dataclass
-class NormalizationLayer(DataclassModule):
+class NormalizationLayer(Module):
     algebra: Algebra = field(repr=False)
     in_features: int
     init: float = field(default=0.0, repr=False)

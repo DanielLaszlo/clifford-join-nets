@@ -31,12 +31,6 @@ def nn_dataclass(cls: type[T]) -> type[T]:
     return attrs.define(cls, eq=False)
 
 
-class DataclassModule(nn.Module):
-    def __attrs_pre_init__(self):
-        # Call torch.nn.Module.__init__(), so that the internal mechanism of Module is initialized correctly
-        super().__init__()
-
-
 postinitfield = partial(field, init=False)
 
 

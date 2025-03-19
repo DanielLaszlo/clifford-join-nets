@@ -2,16 +2,16 @@ import math
 
 import torch
 from torch import Tensor
-from torch.nn import Parameter, Identity
+from torch.nn import Parameter, Identity, Module
 
 from yalgebra.models.algebra.algebra import Algebra
-from yalgebra.dataclasses import nn_dataclass, field, DataclassModule, postinitfield
+from yalgebra.dataclasses import nn_dataclass, field, postinitfield
 from yalgebra.models.layers.linear import MVLinear
 from yalgebra.models.layers.normalization import NormalizationLayer
 
 
 @nn_dataclass
-class FullyConnectedSteerableGeometricProductLayer(DataclassModule):
+class FullyConnectedSteerableGeometricProductLayer(Module):
     algebra: Algebra = field(repr=False)
     in_features: int
     out_features: int

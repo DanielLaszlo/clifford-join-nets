@@ -2,14 +2,15 @@ import math
 
 import torch
 from torch import Tensor
+from torch import nn
 from torch.nn import Parameter
 
 from yalgebra.models.algebra import Algebra
-from yalgebra.dataclasses import nn_dataclass, field, DataclassModule, postinitfield
+from yalgebra.dataclasses import nn_dataclass, field, postinitfield
 
 
 @nn_dataclass
-class MVLinear(DataclassModule):
+class MVLinear(nn.Module):
     algebra: Algebra = field(repr=False)
     in_features: int
     out_features: int

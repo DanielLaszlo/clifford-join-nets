@@ -1,8 +1,8 @@
 import torch
 from torch import Tensor
-from torch.nn import MSELoss, Sequential
+from torch.nn import MSELoss, Sequential, Module
 
-from yalgebra.dataclasses import nn_dataclass, postinitfield, DataclassModule
+from yalgebra.dataclasses import nn_dataclass, postinitfield
 from yalgebra.models.algebra.algebra import Algebra
 from yalgebra.models.layers.gp import FullyConnectedSteerableGeometricProductLayer
 from yalgebra.models.layers.mvsilu import MVSiLU
@@ -11,7 +11,7 @@ from .base import Loss
 
 
 @nn_dataclass
-class O3CGMLP(DataclassModule):
+class O3CGMLP(Module):
     in_features: int = 3
     hidden_features: int = 32
     out_features: int = 1

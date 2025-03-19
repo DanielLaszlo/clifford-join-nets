@@ -2,9 +2,10 @@ from functools import cached_property
 from itertools import product
 
 import torch
-from torch import Tensor, nn
+from torch import Tensor
+from torch.nn import Module
 
-from yalgebra.dataclasses import nn_dataclass, DataclassModule, postinitfield
+from yalgebra.dataclasses import nn_dataclass, postinitfield
 
 from .metric import GeometricProduct, MultiplicationTable, ShortLexBasis, Blades
 from .metric.products import compile_pga_join
@@ -15,7 +16,7 @@ def smooth_abs_sqrt(x: Tensor, eps: float = 1e-16):
 
 
 @nn_dataclass
-class Algebra(DataclassModule):
+class Algebra(Module):
     """
     This is a representation of a Clifford Algebra
     the signature describes what the basis vectors square to

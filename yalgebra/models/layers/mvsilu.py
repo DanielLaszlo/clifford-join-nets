@@ -2,10 +2,10 @@ from enum import Enum
 
 import torch
 from torch import Tensor
-from torch.nn import Parameter
+from torch.nn import Parameter, Module
 
 from yalgebra.models.algebra.algebra import Algebra
-from yalgebra.dataclasses import nn_dataclass, DataclassModule, postinitfield
+from yalgebra.dataclasses import nn_dataclass, postinitfield
 
 
 class Invariant(Enum):
@@ -14,7 +14,7 @@ class Invariant(Enum):
 
 
 @nn_dataclass
-class MVSiLU(DataclassModule):
+class MVSiLU(Module):
     algebra: Algebra
     channels: int
 
