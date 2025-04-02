@@ -24,7 +24,7 @@ class ComputedMetrics:
             # There is no baseline, so we improved
             return True
         else:
-            comparison = self.loss < baseline.loss
+            comparison = self.loss.mean() < baseline.loss.mean() # TODO: this is a bit of a dirty fix here :(
             return bool(comparison)
 
     def state_dict(self):
@@ -45,7 +45,7 @@ class RunningMetrics:
         if not self.losses:
             mean_loss = None
         else:
-            mean_loss = torch.cat(self.losses).mean(dim=0)
+            mean_loss = torch.cat(self.losses).mean()
 
         if and_forget:
             self.losses = list()
