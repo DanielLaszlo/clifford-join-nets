@@ -1,0 +1,18 @@
+dataset:
+  batch_size: 128
+  dataset_folder: datasets/join
+  num_samples: 65536
+device: cuda
+max_steps: 131072
+model:
+  in_features: 2
+  hidden_features: 96
+  num_layers: 3
+  out_features: 16
+name: implicit-join-3
+optimizer:
+  lr: 0.001
+trainer:
+  max_steps: 131072
+  val_check_interval: 1024
+val_check_interval: 1024
