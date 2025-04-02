@@ -4,6 +4,7 @@ from loguru import logger
 
 from comet_ml import CometExperiment, start
 
+from torch import Tensor
 
 from yalgebra.dataclasses import dataclass, postinitfield
 from yalgebra.experiments.config import Config
@@ -37,9 +38,10 @@ class CometLogger:
         epoch: int,
         step: int | None,
     ):
+        cpu_metrics = {k: m.cpu() if isinstance(m, Tensor) else m for k, m in metrics.items()}
         if self.experiment is not None:
             self.experiment.log_metrics(
-                metrics, prefix=namespace, step=step, epoch=epoch
+                cpu_metrics, prefix=namespace, step=step, epoch=epoch
             )
         else:
             logger.info(metrics)
