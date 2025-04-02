@@ -10,8 +10,10 @@ class Dataset(BaseModel):
 
 
 class Model(BaseModel):
+    in_features: int = 3
     hidden_features: int = 96
     num_layers: int = 4
+    out_features: int = 1
 
 
 class Optimizer(BaseModel):
@@ -57,6 +59,16 @@ def o3_join() -> Config:
         name="o3-join",
         dataset=Dataset(dataset_folder=Path("datasets/o3")),
         model=Model(),
+        optimizer=Optimizer(),
+        trainer=Trainer(),
+    )
+
+
+def implicit_join() -> Config:
+    return Config(
+        name="implicit-join",
+        dataset=Dataset(dataset_folder=Path("datasets/join")),
+        model=Model(in_features=2, num_layers=2, out_features=16),
         optimizer=Optimizer(),
         trainer=Trainer(),
     )
