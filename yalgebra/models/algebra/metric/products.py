@@ -438,7 +438,7 @@ class LinearMap(Module):
         )
 
     def map(self, mv: Tensor):
-        mapped = torch.einsum("...s,so->o", mv, self.mapping)
+        mapped = torch.einsum("...s,so->...o", mv, self.mapping)
         return mapped
 
     def forward(self, mv: Tensor):
