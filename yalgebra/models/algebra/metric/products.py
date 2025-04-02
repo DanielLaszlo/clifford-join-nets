@@ -275,6 +275,22 @@ class GeometricProduct(Module):
 
     multiplication_table: MultiplicationTable = postinitfield(repr=True)
 
+    def forward(
+        self,
+        a: Tensor,
+        b: Tensor,
+        blades: tuple[Blades, Blades, Blades] | None = None,
+    ):
+        if blades is not None:
+            l, o, r = blades
+            cayley = self.multiplication_table.subtable(l, o, r)
+        else:
+            cayley = self.multiplication_table
+
+        p = cayley.multiply(a, b)
+
+        return p
+
     def __post_init__(self):
         basis_blades = self.basis.blades
 
@@ -832,7 +848,7 @@ def create_join_multiplication_table():
 
     indices = res.nonzero().T
     values = res[indices[0], indices[1], indices[2]]
-    mt = MultiplicationTable(basis, operand_indices=indices, values=values)
+    mt = MultiplicationTable(basis, indices=indices, vals=values)
 
     print(mt.pretty_table("Join"))
 
@@ -843,21 +859,18 @@ def create_join_multiplication_table():
     print(op.pretty_table("Wedge"))
 
 
-def compile_join(basis: ShortLexBasis) -> MultiplicationTable:
-    if basis.is_non_degenerate:
-        logger.info(
-            f"Using a Euclidean Join for a non-degenerate metric {basis.signature}"
-        )
-        join = EuclideanJoin(basis)
+def compile_join(join: PGAJoin | EuclideanJoin):
+    if isinstance(join, EuclideanJoin):
+        logger.info(f"Using a Euclidean Join on metric {join.basis.signature}")
     else:
-        logger.info(f"Using PGA join on degenerate metrics {basis.signature}")
-        join = PGAJoin(basis)
+        logger.info(f"Using PGA join on metric {join.basis.signature}")
 
-    e = basis.e
+    e = join.basis.e
+
     res = []
-    B = basis.num_basis_blades
+    B = join.basis.num_basis_blades
     res = torch.zeros(B, B, B, dtype=torch.float)
-    for left, right in product(basis.blades, basis.blades):
+    for left, right in product(join.basis.blades, join.basis.blades):
         # TODO: Why did I do this?
         mvl = e(left.name[1:])
         mvr = e(right.name[1:])
@@ -867,7 +880,7 @@ def compile_join(basis: ShortLexBasis) -> MultiplicationTable:
 
     indices = res.nonzero().T
     values = res[indices[0], indices[1], indices[2]]
-    mt = MultiplicationTable(basis, indices=indices, vals=values)
+    mt = MultiplicationTable(join.basis, indices=indices, vals=values)
     return mt
 
 
@@ -879,8 +892,9 @@ if __name__ == "__main__":
     # test_compare_baseline()
     # pga_join_test()
     create_join_multiplication_table()
-    join_mt = compile_join(
+    join = PGAJoin(
         basis=ShortLexBasis(signature=(0, 1, 1), basis_vector_names=("e0", "e1", "e2"))
     )
+    join_mt = compile_join(join)
 
     print(join_mt.pretty_table("compiled join"))

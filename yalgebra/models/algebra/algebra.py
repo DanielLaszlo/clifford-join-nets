@@ -8,7 +8,7 @@ from torch.nn import Module, Buffer
 from yalgebra.dataclasses import nn_dataclass, postinitfield
 
 from .metric import GeometricProduct, MultiplicationTable, ShortLexBasis, Blades
-from .metric.products import compile_join
+from .metric.products import EuclideanJoin, PGAJoin, compile_join
 
 
 def smooth_abs_sqrt(x: Tensor, eps: float = 1e-16):
@@ -52,7 +52,12 @@ class Algebra(Module):
 
         gp = GeometricProduct(self.basis)
         self.cayley = gp.multiplication_table
-        self.join_product = compile_join(self.basis)
+
+        if self.basis.is_non_degenerate:
+            join = EuclideanJoin(self.basis)
+        else:
+            join = PGAJoin(self.basis)
+        self.join_product = compile_join(join)
 
         self.signs = Buffer(torch.tensor([1, -1]))
 
