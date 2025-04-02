@@ -7,9 +7,9 @@ max_steps: 131072
 model:
   in_features: 2
   hidden_features: 96
-  num_layers: 3
+  num_layers: 4
   out_features: 16
-name: implicit-join-3
+name: implicit-join-4
 optimizer:
   lr: 0.001
 trainer:
