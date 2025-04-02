@@ -8,6 +8,9 @@ test:
 vast:
 	apt install make
 
+generate-default-configs:
+	python -m yalgebra generate-default-configs
+
 install:
 	micromamba create --name yalgebra python=3.11 numpy --channel conda-forge
 	pip install torch torchvision torchaudio

@@ -1,9 +1,6 @@
 generate-o3-data:
 	python -m yalgebra generate-o3-data
 
-generate-o3-default-config:
-	python -m yalgebra generate-default-configs
-
 o3:
 	python -m yalgebra o3 configs/default.yaml
 

@@ -1,0 +1,9 @@
+generate-join-data:
+	python -m yalgebra generate-join-data
+
+implicit-join:
+	python -m yalgebra implicit-join configs/implicit-join.yaml
+
+dbg-server:
+	python -m debugpy --listen localhost:5678 --wait-for-client -m yalgebra implicit-join configs/implicit-join.yaml
+
