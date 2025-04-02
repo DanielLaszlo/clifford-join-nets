@@ -30,8 +30,8 @@ class Algebra(Module):
     even_grades: Tensor = postinitfield()
     odd_grades: Tensor = postinitfield()
 
-    cayley: MultiplicationTable = postinitfield()
-    join_product: MultiplicationTable = postinitfield()
+    geometric_product: GeometricProduct = postinitfield()
+    join: MultiplicationTable = postinitfield()
 
     signs: Tensor = postinitfield()
     all_blades: Blades = postinitfield()
@@ -50,14 +50,14 @@ class Algebra(Module):
         self.even_grades = Buffer(self.basis_blade_grades % 2 == 0)
         self.odd_grades = Buffer(self.basis_blade_grades % 2 == 1)
 
-        gp = GeometricProduct(self.basis)
-        self.cayley = gp.multiplication_table
+        self.geometric_product = GeometricProduct(self.basis)
 
         if self.basis.is_non_degenerate:
-            join = EuclideanJoin(self.basis)
+            j = EuclideanJoin(self.basis)
         else:
-            join = PGAJoin(self.basis)
-        self.join_product = compile_join(join)
+            j = PGAJoin(self.basis)
+
+        self.join = compile_join(j)
 
         self.signs = Buffer(torch.tensor([1, -1]))
 
@@ -70,22 +70,6 @@ class Algebra(Module):
             self.basis.num_basis_blades,
             device=next(self.buffers()).device,
         )
-
-    def geometric_product(
-        self,
-        a: Tensor,
-        b: Tensor,
-        blades: tuple[Blades, Blades, Blades] | None = None,
-    ):
-        if blades is None:
-            blades = (self.all_blades, self.all_blades, self.all_blades)
-
-        l, o, r = blades
-        cayley = self.cayley.subtable(l, o, r)
-
-        p = cayley.multiply(a, b)
-
-        return p
 
     @cached_property
     def geometric_product_paths(self):
@@ -103,7 +87,7 @@ class Algebra(Module):
         indices = list(range(len(grade2blades)))
         for i, j, k in product(indices, indices, indices):
             l, o, r = grade2blades[i], grade2blades[j], grade2blades[k]
-            subtable = self.cayley.subtable(l, o, r)
+            subtable = self.geometric_product.multiplication_table.subtable(l, o, r)
             paths[i, j, k] = subtable.has_nonzero()
 
         return paths
@@ -116,7 +100,7 @@ class Algebra(Module):
          We would like to store what kind of paths yield a non-zero result, so that we can parameterize these.
 
         """
-        cayley = self.join_product
+        cayley = self.join
 
         grade2blades = [self.basis.blades_of_grade(g) for g in self.basis.unique_grades]
 
@@ -141,7 +125,7 @@ class Algebra(Module):
 
     def alpha(self, mv: Tensor, blades: Blades | None = None):
         """
-        This is just the grade involution,
+        This is just the grade involution, also called main involution in the paper
         odd grade elements in the multivector get a negative sign
         """
         signs = self.basis.alpha_signs
@@ -153,7 +137,7 @@ class Algebra(Module):
 
     def beta(self, mv: Tensor, blades: Blades | None = None):
         """
-        This is just the adjoint/reversion function
+        This is the adjoint/reversion function. Also called main anti-involution in the paper
         """
         if blades is None:
             blades = self.all_blades
@@ -170,6 +154,9 @@ class Algebra(Module):
         y: Tensor,
         blade_pair: tuple[Blades, Blades] | None = None,
     ):
+        """
+        The extended bilinear form
+        """
         if blade_pair is None:
             blade_pair = (self.all_blades, self.all_blades)
         l, r = blade_pair
@@ -178,6 +165,9 @@ class Algebra(Module):
         return r
 
     def q(self, mv: Tensor, blades: Blades | None = None):
+        """
+        The extended quadratic form
+        """
         if blades is None:
             blades = self.all_blades
         blade_pair = (blades, blades)
@@ -185,6 +175,9 @@ class Algebra(Module):
         return r
 
     def qs(self, mv: Tensor, grades: list[int] | None = None) -> list[Tensor]:
+        """
+        Calculates the extended quadratic form per grade (subspace)
+        """
         if grades is None:
             grades = self.basis.unique_grades
 

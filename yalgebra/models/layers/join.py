@@ -87,7 +87,7 @@ class FullyConnectedSteerableJoinLayer(Module):
         expanded_weight = self.algebra.basis.expand_grades_to_blades(
             weight, dims=(-1, -2, -3)
         )
-        return self.algebra.join_product.cayley * expanded_weight
+        return self.algebra.join.cayley * expanded_weight
 
     def forward(self, mv: Tensor):
         weight = self.expand_weight()
