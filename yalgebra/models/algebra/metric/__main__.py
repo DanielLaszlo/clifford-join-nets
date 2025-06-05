@@ -6,7 +6,7 @@ def test1():
     from icecream import ic
 
     signature = (1, 1, 0)
-    basis_vector_names = ("0", "1", "2")
+    basis_vector_names = ("e0", "e1", "e2")
 
     b = ShortLexBasis(signature, basis_vector_names)
     ic(b)
@@ -15,9 +15,9 @@ def test1():
     gmt = gp.multiplication_table
 
     b = b
-    e1 = b.e(1)
-    e12 = b.e(1, 2)
-    e2 = b.e(2)
+    e1 = b.e("1")
+    e12 = b.e("12")
+    e2 = b.e("2")
 
     ic(e1, b.t(e1))
     ic(e12, b.t(e12))

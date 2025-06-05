@@ -281,20 +281,19 @@ class ShortLexBasis(Module):
     def num_basis_blades(self):
         return len(self.blades)
 
-    def e(self, blade_name: str) -> Tensor:
+    def e(self, blade_name: str) -> BasisBlade:
         if blade_name:
             blade_name = f"e{blade_name}"
         else:
             blade_name = "1"
+        ic(blade_name)
         for b in self.blades:
             if b.name == blade_name:
-                index = b.idx
-                break
+                return b
         else:
-            raise ValueError(f"Couldn't find blade with name {blade_name}")
-
-        blade = Blades(torch.tensor([index]))
-        return self.embed(torch.ones(1), blade)
+            raise ValueError(
+                f"Couldn't find blade with name {blade_name}, blades: {self.blades}"
+            )
 
     def t(self, blade: BasisBlade) -> Tensor:
         t = torch.zeros(self.num_basis_blades)
