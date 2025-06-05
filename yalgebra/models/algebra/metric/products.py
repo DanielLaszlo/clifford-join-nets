@@ -866,6 +866,7 @@ def compile_join(join: PGAJoin | EuclideanJoin):
         logger.info(f"Using PGA join on metric {join.basis.signature}")
 
     e = join.basis.e
+    t = join.basis.t
 
     res = []
     B = join.basis.num_basis_blades
@@ -875,7 +876,10 @@ def compile_join(join: PGAJoin | EuclideanJoin):
         mvl = e(left.name[1:])
         mvr = e(right.name[1:])
 
-        joined = join(mvl, mvr)
+        tl = t(mvl)
+        tr = t(mvr)
+
+        joined = join.forward(tl, tr)
         res[left.idx, :, right.idx] = joined
 
     indices = res.nonzero().T

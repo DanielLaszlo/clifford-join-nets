@@ -1,5 +1,5 @@
 generate-join-data:
-	python -m yalgebra generate-join-data
+	python -m yalgebra.data generate-join
 
 implicit-join:
 	python -m yalgebra implicit-join configs/implicit-join.yaml
