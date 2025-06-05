@@ -1,0 +1,2 @@
+generate-wedge-data:
+	python -m yalgebra.data generate-wedge
