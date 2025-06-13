@@ -156,7 +156,12 @@ class ShortLexBasis(Module):
         if not self.basis_vector_names:
             # e.g. ['1', '2', '3']
             self.basis_vector_names = tuple(
-                f"e{i + 1}" for i in range(num_basis_vectors)
+                f"e{i}"
+                for i in (
+                    range(1, num_basis_vectors + 1)
+                    if self.signature[0] != 0
+                    else range(num_basis_vectors)
+                )
             )
 
         assert len(self.signature) == len(self.basis_vector_names), (
@@ -286,7 +291,6 @@ class ShortLexBasis(Module):
             blade_name = f"e{blade_name}"
         else:
             blade_name = "1"
-        ic(blade_name)
         for b in self.blades:
             if b.name == blade_name:
                 return b
@@ -345,10 +349,10 @@ def test_embed():
 
 def test_e123():
     basis = ShortLexBasis((1, 1, 1, 0), basis_vector_names=("e1", "e2", "e3", "e0"))
-    e = basis.e
+    e, t = basis.e, basis.t
 
-    p1 = e("1") + 2 * e("2") + e("0")
-    p2 = 3 * e("1") + e("2") + e("0")
+    p1 = t(e("1")) + 2 * t(e("2")) + t(e("0"))
+    p2 = 3 * t(e("1")) + t(e("2")) + t(e("0"))
 
     ic(p1)
     ic(p2)
@@ -366,3 +370,6 @@ if __name__ == "__main__":
     ic(b.alpha_signs)
     ic(b.beta_signs)
     ic(b.gamma_signs)
+
+    db = ShortLexBasis((0, 1, 1, 1))
+    ic(db)
