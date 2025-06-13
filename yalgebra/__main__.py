@@ -6,9 +6,8 @@ from loguru import logger
 from dotenv import load_dotenv
 from pydantic_yaml import to_yaml_file
 
+
 from yalgebra.experiments.o3 import o3 as o3_experiment
-from yalgebra.data.synthetic.o3 import generate_dataset
-from yalgebra.data.synthetic.join import generate_dataset as generate_dataset_join
 from yalgebra.experiments.o3_join import o3_join as o3_join_experiment
 from yalgebra.experiments.o3_join import implicit_join as implicit_join_experiment
 
@@ -16,18 +15,6 @@ from yalgebra.experiments.o3_join import implicit_join as implicit_join_experime
 load_dotenv()
 
 app = typer.Typer(pretty_exceptions_show_locals=False)
-
-
-@app.command()
-def generate_o3_data(output_folder: Path = Path("datasets/o3")):
-    output_folder.mkdir(exist_ok=True, parents=True)
-    generate_dataset(output_folder)
-
-
-@app.command()
-def generate_join_data(output_folder: Path = Path("datasets/join")):
-    output_folder.mkdir(exist_ok=True, parents=True)
-    generate_dataset_join(output_folder)
 
 
 @app.command()
