@@ -382,6 +382,9 @@ class GeometricProduct(Module):
         filtered = self.multiplication_table.filter(indices_filter)
         return filtered
 
+    def __repr__(self):
+        return self.multiplication_table.pretty_table("GeometricProduct")
+
 
 @nn_dataclass
 class LinearMap(Module):
