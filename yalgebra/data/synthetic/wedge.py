@@ -19,7 +19,7 @@ def generate_split(num_samples: int):
     wedge = gp.construct_omt()
 
     input = torch.randn(num_samples, 2, dim)
-    target = wedge.multiply(input[:, 0], input[:, 1])
+    target = wedge.multiply(input[:, 0], input[:, 1]).unsqueeze(-2)
 
     return input, target
 
