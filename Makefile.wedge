@@ -1,5 +1,8 @@
 wedge:
 	python -m yalgebra wedge-learnability configs/wedge-learnability.yaml
 
+wedge-dbg:
+	watch -n 1 python -m debugpy --listen localhost:5678 --wait-for-client -m yalgebra wedge-learnability configs/wedge-learnability.yaml
+
 generate-wedge-data:
 	python -m yalgebra.data generate-wedge

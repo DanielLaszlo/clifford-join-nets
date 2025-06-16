@@ -1,12 +1,33 @@
 import torch
 from torch import Tensor
-from torch.nn import MSELoss, Sequential, Module
+from torch.nn import MSELoss, Parameter, Sequential, Module
 
 from yalgebra.dataclasses import nn_dataclass, postinitfield
 from yalgebra.models.algebra.algebra import Algebra
+from yalgebra.models.algebra.metric.products import MultiplicationTable
 from yalgebra.models.layers.gp import FullyConnectedSteerableGeometricProductLayer
 
 from .base import Loss
+
+
+@nn_dataclass
+class WedgeAndBias(Module):
+    algebra: Algebra
+
+    wedge: MultiplicationTable = postinitfield()
+    bias: Parameter = postinitfield()
+    loss: MSELoss = postinitfield()
+
+    def __post_init__(self):
+        self.wedge = self.algebra.geometric_product.construct_omt()
+        self.bias = Parameter(torch.ones(1))
+        self.loss = MSELoss(reduction="none")
+
+    def forward(self, mv: Tensor, target: Tensor):
+        y = self.wedge(mv[:, 0], mv[:, 1]) + self.bias
+        loss = self.loss(y, target)
+
+        return loss.mean(), Loss(loss)
 
 
 @nn_dataclass
