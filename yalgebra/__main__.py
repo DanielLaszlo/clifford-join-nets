@@ -22,10 +22,10 @@ app = typer.Typer(pretty_exceptions_show_locals=False)
 
 @app.command()
 def generate_default_configs():
-    from yalgebra.experiments.config import default, implicit_join
+    from yalgebra.experiments.config import default, implicit_join, wedge_learnability
     from icecream import ic
 
-    for cfg in [default, implicit_join]:
+    for cfg in [default, implicit_join, wedge_learnability]:
         config = cfg()
         logger.info("Creating config: ", config)
         file = Path(f"configs/{config.name}.yaml")

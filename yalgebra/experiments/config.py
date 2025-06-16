@@ -72,3 +72,13 @@ def implicit_join() -> Config:
         optimizer=Optimizer(),
         trainer=Trainer(),
     )
+
+
+def wedge_learnability() -> Config:
+    return Config(
+        name="wedge-learnability",
+        dataset=Dataset(dataset_folder=Path("datasets/wedge")),
+        model=Model(in_features=2, num_layers=1, out_features=1),
+        optimizer=Optimizer(),
+        trainer=Trainer(),
+    )

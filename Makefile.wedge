@@ -1,2 +1,5 @@
+wedge:
+	python -m yalgebra wedge-learnability configs/wedge-learnability.yaml
+
 generate-wedge-data:
 	python -m yalgebra.data generate-wedge
