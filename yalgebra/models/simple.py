@@ -1,3 +1,5 @@
+import math
+
 import torch
 from torch import Tensor
 from torch.nn import MSELoss, Parameter, Sequential, Module
@@ -5,6 +7,7 @@ from torch.nn import MSELoss, Parameter, Sequential, Module
 from yalgebra.dataclasses import nn_dataclass, postinitfield
 from yalgebra.models.algebra.algebra import Algebra
 from yalgebra.models.algebra.metric.products import MultiplicationTable
+from yalgebra.models.layers.linear import MVLinear
 from yalgebra.models.layers.gp import FullyConnectedSteerableGeometricProductLayer
 
 from .base import Loss
@@ -28,6 +31,56 @@ class WedgeAndBias(Module):
         loss = self.loss(y, target)
 
         return loss.mean(), Loss(loss)
+
+
+@nn_dataclass
+class WeightedGP(Module):
+    algebra: Algebra
+
+    in_features: int = postinitfield()
+    weight: Parameter = postinitfield()
+    linear: MVLinear = postinitfield()
+    loss: MSELoss = postinitfield()
+
+    def __post_init__(self):
+        self.in_features = 2
+        self.algebra.geometric_product
+        self.linear = MVLinear(algebra=self.algebra, in_features=2, out_features=2)
+
+        self.weight = Parameter(self.init_weight())
+
+        self.loss = MSELoss(reduction="none")
+
+    def init_weight(self):
+        # TODO: Is this initialization valid?
+        n_blades = self.algebra.n_blades
+        weight = torch.empty(
+            self.in_features,
+            1,
+            n_blades,
+            n_blades,
+            n_blades,
+        )
+
+        _ = torch.nn.init.normal_(
+            weight, std=1 / math.sqrt(self.in_features * self.algebra.n_subspaces)
+        )
+
+        return weight
+
+    def forward(self, mv: Tensor, target: Tensor):
+        weight = (
+            self.weight * self.algebra.geometric_product.multiplication_table.cayley
+        )
+
+        y = torch.einsum("bni,mnijk,bnk->bmj", mv, weight, mv)
+
+        loss = self.loss(y, target)
+
+        return loss.mean(), Loss(loss)
+
+    def visualize_weights(self):
+        pass
 
 
 @nn_dataclass
@@ -58,27 +111,48 @@ class SimpleMLP(Module):
         return loss.mean(), Loss(loss)
 
 
-if __name__ == "__main__":
+def simple_mlp(algebra: Algebra, wedge: MultiplicationTable):
     from icecream import ic
 
-    from yalgebra.models.algebra.metric.basis import ShortLexBasis
-    from yalgebra.models.algebra.metric.products import GeometricProduct
-
-    signature = (0, 1, 1, 1)
-    algebra = Algebra(signature)
     model = SimpleMLP(algebra=algebra, in_features=2, out_features=1)
     ic(model)
 
     input_mv = torch.randn(8, 2, 16)
+
+    target = wedge.multiply(input_mv[:, 0], input_mv[:, 1]).unsqueeze(-2)
+    loss: Loss = model(input_mv, target)
+
+    ic(loss)
+
+    ic(list(model.parameters()))
+
+
+def weighted_gp(algebra: Algebra, wedge: MultiplicationTable):
+    from icecream import ic
+
+    model = WeightedGP(algebra)
+
+    ic(model)
+
+    B = 8
+    input_mv = torch.randn(B, 2, algebra.n_blades)
+    target = wedge.multiply(input_mv[:, 0], input_mv[:, 1]).unsqueeze(-2)
+
+    loss = model(input_mv, target)
+    ic(loss)
+
+
+if __name__ == "__main__":
+    from yalgebra.models.algebra.metric.basis import ShortLexBasis
+    from yalgebra.models.algebra.metric.products import GeometricProduct
+
+    signature = (0, 1, 1)
+    algebra = Algebra(signature)
 
     basis = ShortLexBasis(signature)
     gp = GeometricProduct(basis)
 
     wedge = gp.construct_omt()
 
-    target = wedge.multiply(input_mv[:, :1], input_mv[:, 1:])
-    loss: Loss = model(input_mv, target)
-
-    ic(loss)
-
-    ic(list(model.parameters()))
+    # simple_mlp(algebra, wedge)
+    weighted_gp(algebra, wedge)

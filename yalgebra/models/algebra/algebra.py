@@ -123,6 +123,10 @@ class Algebra(Module):
         """
         return self.basis.num_basis_vectors + 1
 
+    @property
+    def n_blades(self):
+        return self.basis.num_basis_blades
+
     def alpha(self, mv: Tensor, blades: Blades | None = None):
         """
         This is just the grade involution, also called main involution in the paper
