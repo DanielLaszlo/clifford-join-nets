@@ -8,7 +8,7 @@ from yalgebra.callbacks.logging import CometLogger
 from yalgebra.data.synthetic.dataset import GenericDataset
 from yalgebra.experiments.config import Config
 from yalgebra.models.algebra.algebra import Algebra
-from yalgebra.models.simple import SimpleMLP, WedgeAndBias
+from yalgebra.models.simple import SimpleMLP, WedgeAndBias, WeightedGP
 from yalgebra.trainers.trainer import Experiment
 
 
@@ -22,7 +22,8 @@ def load_wedge_learnability_experiment(config: Config) -> Experiment:
 
     algebra = Algebra(signature=(0, 1, 1, 1))
 
-    model = WedgeAndBias(algebra=algebra).to(device)
+    # model = WedgeAndBias(algebra=algebra).to(device)
+    model = WeightedGP(algebra=algebra).to(device)
 
     optimizer = Adam(model.parameters(), lr=config.optimizer.lr)
     scheduler = LambdaLR(optimizer, lr_lambda=lambda epoch: 1.0)

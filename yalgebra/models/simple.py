@@ -38,14 +38,16 @@ class WeightedGP(Module):
     algebra: Algebra
 
     in_features: int = postinitfield()
+    out_features: int = postinitfield()
+    wedge: MultiplicationTable = postinitfield()
     weight: Parameter = postinitfield()
-    linear: MVLinear = postinitfield()
     loss: MSELoss = postinitfield()
 
     def __post_init__(self):
         self.in_features = 2
-        self.algebra.geometric_product
-        self.linear = MVLinear(algebra=self.algebra, in_features=2, out_features=2)
+        self.out_features = 1
+
+        self.wedge = self.algebra.geometric_product.construct_omt()
 
         self.weight = Parameter(self.init_weight())
 
@@ -55,8 +57,9 @@ class WeightedGP(Module):
         # TODO: Is this initialization valid?
         n_blades = self.algebra.n_blades
         weight = torch.empty(
+            self.out_features,
             self.in_features,
-            1,
+            self.in_features,
             n_blades,
             n_blades,
             n_blades,
@@ -73,7 +76,13 @@ class WeightedGP(Module):
             self.weight * self.algebra.geometric_product.multiplication_table.cayley
         )
 
-        y = torch.einsum("bni,mnijk,bnk->bmj", mv, weight, mv)
+        y = torch.einsum("bni, onmijk, bmk->boj", mv, weight, mv)
+
+        """
+        ('i, ijk, k->j', mv, cayley, mv) - this is just the geometric product mv@mv, where mv is a single multivector
+        but we also want to encode interactions between channels
+        ('ni, omnijk, mk->oj', mv, G, mv) - this is just the elementwise geometric product mv@mv
+        """
 
         loss = self.loss(y, target)
 
@@ -134,7 +143,7 @@ def weighted_gp(algebra: Algebra, wedge: MultiplicationTable):
 
     ic(model)
 
-    B = 8
+    B = 32
     input_mv = torch.randn(B, 2, algebra.n_blades)
     target = wedge.multiply(input_mv[:, 0], input_mv[:, 1]).unsqueeze(-2)
 
