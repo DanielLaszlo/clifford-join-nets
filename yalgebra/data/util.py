@@ -2,6 +2,9 @@ from pathlib import Path
 
 import numpy as np
 from numpy.lib.format import open_memmap  # pyright: ignore[reportUnknownVariableType]
+
+import torch
+from torch import Tensor
 from torch.utils.data import Dataset
 
 from typing import TypeVar
@@ -39,6 +42,6 @@ class MemmapDataset(Dataset[list[T]]):
     def __len__(self):
         return self.length
 
-    def __getitem__(self, index: int) -> list[T]:
-        item: list[T] = [m[index] for m in self.memmaps]
+    def __getitem__(self, index: int) -> list[Tensor]:
+        item: list[T] = [torch.tensor(m[index]) for m in self.memmaps]
         return item
