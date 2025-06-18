@@ -37,7 +37,7 @@ def load_wedge_learnability_experiment(config: Config) -> Experiment:
         model=model,
         optimizer=optimizer,
         scheduler=scheduler,
-        metrics_logger=CometLogger(config),
+        metrics_logger=CometLogger(config) if config.logging == "comet" else None,
     )
 
     return experiment

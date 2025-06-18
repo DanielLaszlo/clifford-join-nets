@@ -3,7 +3,7 @@ dataset:
   dataset_folder: datasets/wedge
   num_samples: 65536
 device: cuda
-max_steps: 131072
+logging: comet
 model:
   hidden_features: 96
   in_features: 2
