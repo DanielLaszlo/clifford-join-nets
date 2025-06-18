@@ -1,5 +1,7 @@
 import math
 
+from loguru import logger
+
 import torch
 from torch import Tensor
 from torch.nn import MSELoss, Parameter, Sequential, Module
@@ -96,7 +98,26 @@ class WeightedGP(Module):
         return loss.mean(), Loss(loss)
 
     def visualize_weights(self):
-        pass
+        import napari
+
+        viewer = napari.Viewer()
+        logger.info(f"Weight shape: {self.weight.shape}")
+
+        weight = (
+            (self.weight * self.algebra.geometric_product.multiplication_table.cayley)
+            .cpu()
+            .detach()
+            .numpy()
+        )
+        viewer.add_image(weight)
+
+        linear = self.linear.weight.cpu().detach().numpy()
+        image_layer = viewer.add_image(linear)
+
+        wedge = self.algebra.geometric_product.construct_omt().cayley.cpu().numpy()
+        viewer.add_image(wedge)
+
+        napari.run()
 
 
 @nn_dataclass

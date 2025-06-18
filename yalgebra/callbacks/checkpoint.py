@@ -43,7 +43,13 @@ class Checkpoint:
         path = checkpoints[-1]
         logger.info(f"Trying to load latest checkpoint {path}")
 
-        state_dict = torch.load(path)
+        try:
+            state_dict = torch.load(path)
+        except RuntimeError:
+            logger.error(
+                "[Checkpoint] Tried loading a CUDA state dict, but only CPU is available. Continuing with CPU loading"
+            )
+            state_dict = torch.load(path, map_location=torch.device("cpu"))
 
         mo_ik = self.model.load_state_dict(state_dict["model"])
         self.check_incompatible_keys(mo_ik, "model")

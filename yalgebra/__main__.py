@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import cast
 
 import typer
 from loguru import logger
@@ -7,12 +8,15 @@ from dotenv import load_dotenv
 from pydantic_yaml import to_yaml_file
 
 
+from yalgebra.experiments.config import Config
 from yalgebra.experiments.o3 import o3 as o3_experiment
 from yalgebra.experiments.o3_join import o3_join as o3_join_experiment
 from yalgebra.experiments.o3_join import implicit_join as implicit_join_experiment
 from yalgebra.experiments.wedge_learnability import (
+    load_wedge_learnability_experiment,
     wedge_learnability as wedge_learnability_experiment,
 )
+from yalgebra.models.simple import WeightedGP
 
 
 load_dotenv()
@@ -56,6 +60,16 @@ def implicit_join(config_file: Path):
 def wedge_learnability(config_file: Path):
     print("Running wedge learnability experiment")
     wedge_learnability_experiment(config_file)
+
+
+@app.command()
+def visualize_wedge_learnability_weights(config_file: Path):
+    config = Config.from_file(config_file)
+    experiment = load_wedge_learnability_experiment(config)
+
+    model: WeightedGP = cast(WeightedGP, experiment.model)
+
+    model.visualize_weights()
 
 
 if __name__ == "__main__":
