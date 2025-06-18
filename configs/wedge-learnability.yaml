@@ -13,6 +13,6 @@ name: wedge-learnability-uosvzkos
 optimizer:
   lr: 0.001
 trainer:
-  max_steps: 131072
+  max_steps: 8000
   val_check_interval: 1024
 val_check_interval: 1024

@@ -20,7 +20,7 @@ def load_wedge_learnability_experiment(config: Config) -> Experiment:
     )
     device = torch.device(config.device)
 
-    algebra = Algebra(signature=(0, 1, 1, 1))
+    algebra = Algebra(signature=(0, 1, 1))
 
     # model = WedgeAndBias(algebra=algebra).to(device)
     model = WeightedGP(algebra=algebra).to(device)
