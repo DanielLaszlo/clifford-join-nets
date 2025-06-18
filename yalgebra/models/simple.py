@@ -57,9 +57,9 @@ class WeightedGP(Module):
         # TODO: Is this initialization valid?
         n_blades = self.algebra.n_blades
         weight = torch.empty(
-            self.out_features,
-            self.in_features,
-            self.in_features,
+            # self.out_features,
+            # self.in_features,
+            # self.in_features,
             n_blades,
             n_blades,
             n_blades,
@@ -72,11 +72,8 @@ class WeightedGP(Module):
         return weight
 
     def forward(self, mv: Tensor, target: Tensor):
-        weight = (
-            self.weight * self.algebra.geometric_product.multiplication_table.cayley
-        )
-
-        y = torch.einsum("bni, onmijk, bmk->boj", mv, weight, mv)
+        w = self.weight * self.algebra.geometric_product.multiplication_table.cayley
+        y = torch.einsum("...i,ijk,...k->...j", mv[:, 0], w, mv[:, 1]).unsqueeze(-2)
 
         """
         ('i, ijk, k->j', mv, cayley, mv) - this is just the geometric product mv@mv, where mv is a single multivector

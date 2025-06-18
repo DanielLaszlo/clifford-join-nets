@@ -9,10 +9,10 @@ model:
   in_features: 2
   num_layers: 1
   out_features: 1
-name: wedge-learnability-uosvzkos
+name: wedge-learnability-kklmuywt
 optimizer:
   lr: 0.001
 trainer:
-  max_steps: 8000
+  max_steps: 16000
   val_check_interval: 1024
 val_check_interval: 1024
