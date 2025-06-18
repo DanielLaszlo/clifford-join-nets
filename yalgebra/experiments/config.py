@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import Literal
 from pydantic import BaseModel
 from pydantic_yaml import parse_yaml_raw_as, to_yaml_str
 
@@ -28,7 +29,6 @@ class Trainer(BaseModel):
 class Config(BaseModel):
     name: str
     device: str = "cuda"
-    max_steps: int = 131072
     val_check_interval: int = 1024
 
     dataset: Dataset
