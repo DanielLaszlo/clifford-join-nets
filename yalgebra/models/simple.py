@@ -39,7 +39,7 @@ class WeightedGP(Module):
 
     in_features: int = postinitfield()
     out_features: int = postinitfield()
-    wedge: MultiplicationTable = postinitfield()
+    linear: MVLinear = postinitfield()
     weight: Parameter = postinitfield()
     loss: MSELoss = postinitfield()
 
@@ -47,9 +47,9 @@ class WeightedGP(Module):
         self.in_features = 2
         self.out_features = 1
 
-        self.wedge = self.algebra.geometric_product.construct_omt()
-
         self.weight = Parameter(self.init_weight())
+
+        self.linear = MVLinear(self.algebra, self.in_features, self.in_features)
 
         self.loss = MSELoss(reduction="none")
 
@@ -57,9 +57,8 @@ class WeightedGP(Module):
         # TODO: Is this initialization valid?
         n_blades = self.algebra.n_blades
         weight = torch.empty(
-            # self.out_features,
-            # self.in_features,
-            # self.in_features,
+            self.in_features,
+            self.out_features,
             n_blades,
             n_blades,
             n_blades,
@@ -73,7 +72,18 @@ class WeightedGP(Module):
 
     def forward(self, mv: Tensor, target: Tensor):
         w = self.weight * self.algebra.geometric_product.multiplication_table.cayley
-        y = torch.einsum("...i,ijk,...k->...j", mv[:, 0], w, mv[:, 1]).unsqueeze(-2)
+        right = self.linear(mv)
+        y = torch.einsum("bni,nmijk,bnk->bmj", mv, w, right)
+
+        """
+        this is just the steerable geometric product of two multivectors (encoded as two channels), batchwise
+        'bi,ijk,bk->bj', mv[:, 0], w, mv[:, 1]
+
+        next, we want to allow for interactions between any of the channels of mv
+        ab,bc,cd->ad
+
+        ni,nijk,mj->nk
+        """
 
         """
         ('i, ijk, k->j', mv, cayley, mv) - this is just the geometric product mv@mv, where mv is a single multivector
