@@ -59,6 +59,29 @@ class FCGPWrapper(Module):
 
 
 @nn_dataclass
+class FCGPDual(Module):
+    algebra: Algebra
+
+    fcgp: FullyConnectedSteerableGeometricProductLayer = postinitfield()
+    loss: MSELoss = postinitfield()
+
+    def __post_init__(self):
+        in_features = 1
+        out_features = 1
+
+        self.fcgp = FullyConnectedSteerableGeometricProductLayer(
+            self.algebra, in_features, out_features
+        )
+        self.loss = MSELoss(reduction="none")
+
+    def forward(self, mv: Tensor, target: Tensor):
+        y = self.fcgp.forward(mv)
+        loss = self.loss(y, target)
+
+        return loss.mean(), Loss(loss)
+
+
+@nn_dataclass
 class WeightedGP(Module):
     algebra: Algebra
 

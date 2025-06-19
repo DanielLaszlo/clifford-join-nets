@@ -16,6 +16,9 @@ from yalgebra.experiments.wedge_learnability import (
     load_wedge_learnability_experiment,
     wedge_learnability as wedge_learnability_experiment,
 )
+from yalgebra.experiments.dual_learnability import (
+    dual_learnability as dual_learnability_experiment,
+)
 from yalgebra.models.simple import WeightedGP
 
 
@@ -60,6 +63,12 @@ def implicit_join(config_file: Path):
 def wedge_learnability(config_file: Path):
     print("Running wedge learnability experiment")
     wedge_learnability_experiment(config_file)
+
+
+@app.command()
+def dual_learnability(config_file: Path):
+    print("Running dual learnability experiment")
+    dual_learnability_experiment(config_file)
 
 
 @app.command()

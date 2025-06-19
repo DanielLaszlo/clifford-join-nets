@@ -1,0 +1,5 @@
+dual:
+	python -m yalgebra dual-learnability configs/dual-learnability.yaml
+
+generate-dual-data:
+	python -m yalgebra.data generate-dual
