@@ -1,8 +1,8 @@
+join:
+	python -m yalgebra join-learnability configs/join-learnability.yaml
+
 generate-join-data:
 	python -m yalgebra.data generate-join
-
-implicit-join:
-	python -m yalgebra implicit-join configs/implicit-join.yaml
 
 dbg-server:
 	python -m debugpy --listen localhost:5678 --wait-for-client -m yalgebra implicit-join configs/implicit-join.yaml

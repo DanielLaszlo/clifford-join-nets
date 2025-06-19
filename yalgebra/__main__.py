@@ -11,7 +11,7 @@ from pydantic_yaml import to_yaml_file
 from yalgebra.experiments.config import Config
 from yalgebra.experiments.o3 import o3 as o3_experiment
 from yalgebra.experiments.o3_join import o3_join as o3_join_experiment
-from yalgebra.experiments.o3_join import implicit_join as implicit_join_experiment
+
 from yalgebra.experiments.wedge_learnability import (
     load_wedge_learnability_experiment,
     wedge_learnability as wedge_learnability_experiment,
@@ -19,6 +19,11 @@ from yalgebra.experiments.wedge_learnability import (
 from yalgebra.experiments.dual_learnability import (
     dual_learnability as dual_learnability_experiment,
 )
+
+from yalgebra.experiments.join_learnability import (
+    join_learnability as join_learnability_experiment,
+)
+
 from yalgebra.models.simple import WeightedGP
 
 
@@ -54,12 +59,6 @@ def o3_join(config_file: Path):
 
 
 @app.command()
-def implicit_join(config_file: Path):
-    print("Running join experiment")
-    implicit_join_experiment(config_file)
-
-
-@app.command()
 def wedge_learnability(config_file: Path):
     print("Running wedge learnability experiment")
     wedge_learnability_experiment(config_file)
@@ -69,6 +68,12 @@ def wedge_learnability(config_file: Path):
 def dual_learnability(config_file: Path):
     print("Running dual learnability experiment")
     dual_learnability_experiment(config_file)
+
+
+@app.command()
+def join_learnability(config_file: Path):
+    print("Running join experiment")
+    join_learnability_experiment(config_file)
 
 
 @app.command()

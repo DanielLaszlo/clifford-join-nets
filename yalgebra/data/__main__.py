@@ -5,8 +5,8 @@ import typer
 from .synthetic.o3 import generate_dataset
 
 from .synthetic.wedge import generate_wedge_dataset
-from .synthetic.join import generate_join_dataset
 from .synthetic.dual import generate_dual_dataset
+from .synthetic.join import generate_join_dataset
 
 
 app = typer.Typer(pretty_exceptions_show_locals=False)

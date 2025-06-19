@@ -804,9 +804,10 @@ def pga_join_test():
     mv = torch.arange(pga_basis.num_basis_blades, dtype=torch.float) + 1
 
     e = pga_basis.e
+    t = pga_basis.t
 
-    p1 = e("123") + 1 * e("230")
-    p2 = e("123") - 1 * e("230")
+    p1 = t(e("123")) + t(e("230"))
+    p2 = t(e("123")) - t(e("230"))
     ic(p1)
     ic(p2)
 
@@ -815,8 +816,8 @@ def pga_join_test():
 
     res = []
     for l, r in product(pga_basis.blades, pga_basis.blades):
-        mvl = e(l.name[1:])
-        mvr = e(r.name[1:])
+        mvl = t(e(l.name[1:]))
+        mvr = t(e(r.name[1:]))
 
         joined = join(mvl, mvr)
         res.append(joined)
@@ -831,15 +832,15 @@ def create_join_multiplication_table():
     # join = EuclideanJoin(basis)
     join = PGAJoin(basis)
 
-    e = basis.e
+    e, t = basis.e, basis.t
     res = []
     B = basis.num_basis_blades
     res = torch.zeros(B, B, B, dtype=torch.float)
     for l, r in product(basis.blades, basis.blades):
-        mvl = e(l.name[1:])
-        mvr = e(r.name[1:])
+        mvl = t(e(l.name[1:]))
+        mvr = t(e(r.name[1:]))
 
-        joined = join(mvl, mvr)
+        joined = join.forward(mvl, mvr)
         idx = joined.nonzero()
         if len(idx) == 0:
             name = "0"
