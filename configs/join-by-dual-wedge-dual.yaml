@@ -1,0 +1,18 @@
+dataset:
+  batch_size: 128
+  dataset_folder: datasets/join
+  num_samples: 65536
+device: cuda
+logging: comet
+model:
+  hidden_features: 96
+  in_features: 2
+  num_layers: 1
+  out_features: 1
+name: join-by-dual-wedge-dual-suykqzml
+optimizer:
+  lr: 0.001
+trainer:
+  max_steps: 102000
+  val_check_interval: 1024
+val_check_interval: 1024

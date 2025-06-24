@@ -1,6 +1,9 @@
 join:
 	python -m yalgebra join-learnability configs/join-learnability.yaml
 
+join-by-dual-wedge-dual:
+	python -m yalgebra join-by-dual-wedge-dual configs/join-by-dual-wedge-dual.yaml
+
 generate-join-data:
 	python -m yalgebra.data generate-join
 
