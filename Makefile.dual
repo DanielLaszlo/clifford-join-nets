@@ -1,5 +1,8 @@
 dual:
 	python -m yalgebra dual-learnability configs/dual-learnability.yaml
 
+gated-dual:
+	python -m yalgebra gated-dual-learnability configs/gated-dual-learnability.yaml
+
 generate-dual-data:
 	python -m yalgebra.data generate-dual

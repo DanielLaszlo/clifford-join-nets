@@ -18,6 +18,7 @@ from yalgebra.experiments.wedge_learnability import (
 )
 from yalgebra.experiments.dual_learnability import (
     dual_learnability as dual_learnability_experiment,
+    gated_dual_learnability as gated_dual_learnability_experiment,
 )
 
 from yalgebra.experiments.join_learnability import (
@@ -68,6 +69,12 @@ def wedge_learnability(config_file: Path):
 def dual_learnability(config_file: Path):
     print("Running dual learnability experiment")
     dual_learnability_experiment(config_file)
+
+
+@app.command()
+def gated_dual_learnability(config_file: Path):
+    print("Running gated dual learnability experiment")
+    gated_dual_learnability_experiment(config_file)
 
 
 @app.command()

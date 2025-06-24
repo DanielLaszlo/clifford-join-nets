@@ -8,7 +8,11 @@ from torch.nn import MSELoss, Parameter, Sequential, Module
 
 from yalgebra.dataclasses import nn_dataclass, postinitfield
 from yalgebra.models.algebra.algebra import Algebra
-from yalgebra.models.algebra.metric.products import MultiplicationTable
+from yalgebra.models.algebra.metric.basis import ShortLexBasis
+from yalgebra.models.algebra.metric.products import (
+    MultiplicationTable,
+    RightComplementDual,
+)
 from yalgebra.models.layers.linear import MVLinear
 from yalgebra.models.layers.gp import FullyConnectedSteerableGeometricProductLayer
 
@@ -76,6 +80,55 @@ class FCGPDual(Module):
 
     def forward(self, mv: Tensor, target: Tensor):
         y = self.fcgp.forward(mv)
+        loss = self.loss(y, target)
+
+        return loss.mean(), Loss(loss)
+
+
+@nn_dataclass
+class GatedDual(Module):
+    basis: ShortLexBasis
+
+    dual: RightComplementDual = postinitfield()
+    gate: Parameter = postinitfield()
+
+    def __post_init__(self):
+        self.dual = RightComplementDual(self.basis)
+        self.gate = Parameter(torch.ones(2))
+
+    def forward(self, mv: Tensor):
+        mv_d = self.dual.forward(mv)
+        y = self.gate[0] * mv + self.gate[1] * mv_d
+        return y
+
+
+@nn_dataclass
+class FCGPDualGated(Module):
+    """
+    In this layer we provide the fcgp with both the multivector and the dual of the multivector, with a simple gating mechanism
+
+    """
+
+    algebra: Algebra
+
+    gated_dual: GatedDual = postinitfield()
+    fcgp: FullyConnectedSteerableGeometricProductLayer = postinitfield()
+
+    loss: MSELoss = postinitfield()
+
+    def __post_init__(self):
+        in_features = 1
+        out_features = 1
+
+        self.gated_dual = GatedDual(self.algebra.basis)
+        self.fcgp = FullyConnectedSteerableGeometricProductLayer(
+            self.algebra, in_features, out_features
+        )
+        self.loss = MSELoss(reduction="none")
+
+    def forward(self, mv: Tensor, target: Tensor):
+        gated = self.gated_dual.forward(mv)
+        y = self.fcgp.forward(gated)
         loss = self.loss(y, target)
 
         return loss.mean(), Loss(loss)
