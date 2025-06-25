@@ -4,8 +4,14 @@ join:
 join-by-dual-wedge-dual:
 	python -m yalgebra join-by-dual-wedge-dual configs/join-by-dual-wedge-dual.yaml
 
+euclidean-join-by-dual-wedge-dual:
+	python -m yalgebra euclidean-join-by-dual-wedge-dual configs/euclidean-join-by-dual-wedge-dual.yaml
+
 generate-join-data:
 	python -m yalgebra.data generate-join
+
+generate-euclidean-join-data:
+	python -m yalgebra.data generate-euclidean-join
 
 dbg-server:
 	python -m debugpy --listen localhost:5678 --wait-for-client -m yalgebra implicit-join configs/implicit-join.yaml

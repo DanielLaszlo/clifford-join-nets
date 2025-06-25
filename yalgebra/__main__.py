@@ -26,6 +26,10 @@ from yalgebra.experiments.join_learnability import (
     join_by_dual_wedge_dual as join_by_dual_wedge_dual_experiment,
 )
 
+from yalgebra.experiments.euclidean_join_learnability import (
+    euclidean_join_by_dual_wedge_dual as euclidean_join_by_dual_wedge_dual_experiment,
+)
+
 from yalgebra.models.simple import WeightedGP
 
 
@@ -88,6 +92,12 @@ def join_learnability(config_file: Path):
 def join_by_dual_wedge_dual(config_file: Path):
     print("Running join by dual-wedge-dual experiment")
     join_by_dual_wedge_dual_experiment(config_file)
+
+
+@app.command()
+def euclidean_join_by_dual_wedge_dual(config_file: Path):
+    print("Running euclidean join by dual-wedge-dual experiment")
+    euclidean_join_by_dual_wedge_dual_experiment(config_file)
 
 
 @app.command()

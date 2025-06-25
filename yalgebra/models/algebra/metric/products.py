@@ -905,4 +905,11 @@ if __name__ == "__main__":
     )
     join_mt = compile_join(join)
 
-    print(join_mt.pretty_table("compiled join"))
+    print(join_mt.pretty_table("compiled pga join"))
+
+    join = EuclideanJoin(
+        basis=ShortLexBasis(signature=(1, 1, 1), basis_vector_names=("e1", "e2", "e3"))
+    )
+    join_mt = compile_join(join)
+
+    print(join_mt.pretty_table("compiled euclidean join"))

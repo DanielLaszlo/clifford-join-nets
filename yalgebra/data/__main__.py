@@ -6,7 +6,7 @@ from .synthetic.o3 import generate_dataset
 
 from .synthetic.wedge import generate_wedge_dataset
 from .synthetic.dual import generate_dual_dataset
-from .synthetic.join import generate_join_dataset
+from .synthetic.join import generate_euclidean_join_dataset, generate_join_dataset
 
 
 app = typer.Typer(pretty_exceptions_show_locals=False)
@@ -31,6 +31,11 @@ def generate_dual(output_folder: Path = Path("datasets/dual")):
 @app.command()
 def generate_join(output_folder: Path = Path("datasets/join")):
     generate_join_dataset(output_folder)
+
+
+@app.command()
+def generate_euclidean_join(output_folder: Path = Path("datasets/euclidean-join")):
+    generate_euclidean_join_dataset(output_folder)
 
 
 if __name__ == "__main__":
