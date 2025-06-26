@@ -620,7 +620,7 @@ class PGAJoin(Module):
         z = meet(PB_dual, PA_dual)
 
         tangential = undual(x + y)
-        positional = -undual(z)
+        positional = undual(z)
 
         joined = self.basis.embed(tangential, tangent_space_blades)
         joined = self.basis.embed(positional, positional_space_blades, joined)
