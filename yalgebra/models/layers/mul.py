@@ -10,7 +10,6 @@ from yalgebra.models.algebra.metric.products import (
     GeometricProduct,
     MultiplicationTable,
 )
-from yalgebra.models.layers.gp import FullyConnectedSteerableGeometricProductLayer
 from yalgebra.models.layers.linear import MVLinear
 from yalgebra.models.layers.normalization import NormalizationLayer
 
@@ -74,7 +73,6 @@ class FullyConnectedSteerableKernelLayer(Module):
             (self.out_features, self.in_features, ns, ns, ns)
         )
         self.init_parameters()
-        __import__('pdb').set_trace()
 
     def init_parameters(self):
         # TODO: Is this initialization valid?
@@ -125,18 +123,6 @@ if __name__ == "__main__":
 
     mv = algebra.example(batch_size=16, features=in_features)
     ic(mv.shape)
-    torch.manual_seed(42)
-    layer = FullyConnectedSteerableGeometricProductLayer(
-        algebra,
-        in_features,
-        out_features,
-    )
-    ic(layer)
-
-    y: Tensor = layer(mv)
-
-    ic(y)
-
     geometric_product = GeometricProduct(algebra.basis)
 
     torch.manual_seed(42)
@@ -148,4 +134,3 @@ if __name__ == "__main__":
     )
 
     z = layer2(mv)
-    __import__('pdb').set_trace()

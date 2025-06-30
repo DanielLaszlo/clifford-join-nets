@@ -1,13 +1,9 @@
-import math
-
-import torch
 from torch import Tensor
-from torch.nn import Parameter, Identity, Module
+from torch.nn import Module
 
 from yalgebra.models.algebra.algebra import Algebra
 from yalgebra.dataclasses import nn_dataclass, field, postinitfield
-from yalgebra.models.layers.linear import MVLinear
-from yalgebra.models.layers.normalization import NormalizationLayer
+from yalgebra.models.layers.mul import FullyConnectedSteerableKernelLayer
 
 
 @nn_dataclass
@@ -18,84 +14,21 @@ class FullyConnectedSteerableJoinLayer(Module):
     # include_first_order: bool = True  # NOTE: this has always been set to true in the previous code
     normalization_init: float | None = 0.0
 
-    normalization_layer: NormalizationLayer | Identity = postinitfield(repr=True)
-    linear_right: MVLinear = postinitfield(repr=True)
-    linear_left: MVLinear = postinitfield(repr=True)
-    product_paths: Tensor = postinitfield(repr=True)
-    weight: Parameter = postinitfield(repr=True)
+    kernel_layer: FullyConnectedSteerableKernelLayer = postinitfield(repr=False)
 
     def __post_init__(self):
-        if self.normalization_init is not None:
-            self.normalization_layer = NormalizationLayer(
-                algebra=self.algebra,
-                in_features=self.in_features,
-                init=self.normalization_init,
-            )
-        else:
-            self.normalization_layer = Identity()
-
-        self.linear_right = MVLinear(
+        join_mt = self.algebra.join
+        self.kernel_layer = FullyConnectedSteerableKernelLayer(
             algebra=self.algebra,
+            multiplication_table=join_mt,
             in_features=self.in_features,
-            out_features=self.in_features,
-            use_per_subspace_weights=True,
-            use_bias=False,
+            out_features=self.out_features,
+            normalization_init=self.normalization_init,
         )
-
-        # TODO: Why use_bias here but not before?
-        self.linear_left = MVLinear(
-            self.algebra,
-            self.in_features,
-            self.out_features,
-            use_per_subspace_weights=True,
-            use_bias=True,
-        )
-
-        self.product_paths = self.algebra.join_paths
-
-        self.weight = Parameter(
-            torch.empty(
-                self.out_features,
-                self.in_features,
-                int(self.product_paths.sum().item()),
-            )
-        )
-        self.init_parameters()
-
-    def init_parameters(self):
-        # TODO: Is this initialization valid?
-        _ = torch.nn.init.normal_(
-            self.weight, std=1 / math.sqrt(self.in_features * self.algebra.n_subspaces)
-        )
-
-    def expand_weight(self):
-        # TODO: this is quite inefficient
-        n_subspaces = self.algebra.n_subspaces
-        weight = torch.zeros(
-            (
-                self.out_features,
-                self.in_features,
-                n_subspaces,
-                n_subspaces,
-                n_subspaces,
-            ),
-            dtype=self.weight.dtype,
-            device=self.weight.device,
-        )
-        # TODO: there has to be a better way to doing this
-        weight[:, :, self.product_paths] = self.weight
-        expanded_weight = self.algebra.basis.expand_grades_to_blades(
-            weight, dims=(-1, -2, -3)
-        )
-        return self.algebra.join.cayley * expanded_weight
 
     def forward(self, mv: Tensor):
-        weight = self.expand_weight()
-        mv_right: Tensor = self.linear_right(mv)
-        mv_left: Tensor = self.linear_left(mv)
-
-        product = torch.einsum("bni,mnijk,bnk->bmj", mv, weight, mv_right)
-        return (mv_left + product) / math.sqrt(2)
+        y = self.kernel_layer(mv)
+        return y
 
 
 if __name__ == "__main__":
