@@ -10,6 +10,7 @@ from yalgebra.debug.multivectors import print_multivector
 from yalgebra.models.algebra.metric.basis import ShortLexBasis
 from yalgebra.models.algebra.metric.products import (
     EuclideanJoin,
+    GeometricProduct,
     PGAJoin,
     RightComplementDual,
     compile_join,
@@ -31,6 +32,17 @@ def generate_split(num_samples: int):
 
     input = torch.randn(num_samples, 2, dim)
     target = join.multiply(input[:, 0], input[:, 1]).unsqueeze(-2)
+
+    dual = RightComplementDual(basis)
+    gp = GeometricProduct(basis)
+    meet = gp.construct_omt()
+    undual = dual.mapping.inverse()
+
+    x = dual.forward(input)
+    y = meet.forward(x[:, 0], x[:, 1])
+    z = undual.forward(y)
+    __import__('pdb').set_trace()
+
 
     # print_multivector(mv[0][0], [b.name for b in basis.blades])
     # bivectors = basis.blades_of_grade(2)

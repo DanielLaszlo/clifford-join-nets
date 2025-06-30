@@ -10,6 +10,7 @@ from yalgebra.dataclasses import nn_dataclass, postinitfield
 from yalgebra.models.algebra.algebra import Algebra
 from yalgebra.models.algebra.metric.basis import ShortLexBasis
 from yalgebra.models.algebra.metric.products import (
+    LinearMap,
     MultiplicationTable,
     RightComplementDual,
 )
@@ -89,11 +90,13 @@ class FCGPDual(Module):
 class GatedDual(Module):
     basis: ShortLexBasis
 
-    dual: RightComplementDual = postinitfield()
+    undual: bool = False
+    dual: LinearMap = postinitfield()
     gate: Parameter = postinitfield()
 
     def __post_init__(self):
-        self.dual = RightComplementDual(self.basis)
+        dual = RightComplementDual(self.basis).mapping
+        self.dual = dual.inverse() if self.undual else dual
         self.gate = Parameter(torch.ones(2))
 
     def forward(self, mv: Tensor):
