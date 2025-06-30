@@ -87,14 +87,15 @@ class FullyConnectedSteerableGeometricProductLayer(Module):
         expanded_weight = self.algebra.basis.expand_grades_to_blades(
             weight, dims=(-1, -2, -3)
         )
-        return self.algebra.geometric_product.multiplication_table.cayley * expanded_weight
+        return expanded_weight
 
     def forward(self, mv: Tensor):
+        cayley = self.algebra.geometric_product.multiplication_table.cayley
         weight = self.expand_weight()
         mv_right: Tensor = self.linear_right(mv)
         mv_left: Tensor = self.linear_left(mv)
 
-        product = torch.einsum("bni,mnijk,bnk->bmj", mv, weight, mv_right)
+        product = torch.einsum("bni,ijk,mnijk,bnk->bmj", mv, cayley, weight, mv_right)
         return (mv_left + product) / math.sqrt(2)
 
 
