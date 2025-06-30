@@ -1,3 +1,4 @@
+from functools import cached_property
 from typing import Callable, TypeVar
 from itertools import product
 
@@ -174,6 +175,17 @@ class MultiplicationTable(Module):
 
     def __repr__(self):
         return self.pretty_table()
+
+    @cached_property
+    def product_paths(self):
+        interdependence = self.basis.blade_grades[self.operand_indices]
+        grade_interdependence = interdependence.unique(dim=1)
+        n_subspaces = self.basis.num_basis_vectors + 1
+        pp = torch.zeros((n_subspaces, n_subspaces, n_subspaces), dtype=torch.bool)
+        pp[
+            grade_interdependence[0], grade_interdependence[1], grade_interdependence[2]
+        ] = True
+        return pp
 
     def pretty_table(self, title: str = "Multiplication Table"):
         """
@@ -892,13 +904,7 @@ def compile_join(join: PGAJoin | EuclideanJoin):
     return mt
 
 
-if __name__ == "__main__":
-    # test_dual_example()
-    # test_right_complement_dual()
-    # test_euclidean_dual
-    # test_tangent_and_positional_spaces()
-    # test_compare_baseline()
-    # pga_join_test()
+def test_join():
     create_join_multiplication_table()
     join = PGAJoin(
         basis=ShortLexBasis(signature=(0, 1, 1), basis_vector_names=("e0", "e1", "e2"))
@@ -913,3 +919,21 @@ if __name__ == "__main__":
     join_mt = compile_join(join)
 
     print(join_mt.pretty_table("compiled euclidean join"))
+
+
+def test_product_paths():
+    m = GeometricProduct(ShortLexBasis((0, 1, 1))).multiplication_table
+    print(m.pretty_table("GeometricProduct"))
+    print(m.operand_indices)
+    print(m.product_paths)
+
+
+if __name__ == "__main__":
+    # test_dual_example()
+    # test_right_complement_dual()
+    # test_euclidean_dual
+    # test_tangent_and_positional_spaces()
+    # test_compare_baseline()
+    # pga_join_test()
+    # test_join()
+    test_product_paths()
