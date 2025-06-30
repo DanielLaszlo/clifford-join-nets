@@ -95,17 +95,23 @@ class FCGPDual(Module):
 class GatedDual(Module):
     basis: ShortLexBasis
 
-    undual: bool = False
     dual: LinearMap = postinitfield()
+    undual: LinearMap = postinitfield()
+
     gate: Parameter = postinitfield()
 
     def __post_init__(self):
-        dual = RightComplementDual(self.basis).mapping
-        self.dual = dual.inverse() if self.undual else dual
+        self.dual = RightComplementDual(self.basis).mapping
+        self.undual = self.dual.inverse()
         self.gate = Parameter(torch.ones(2))
 
     def forward(self, mv: Tensor):
         mv_d = self.dual.forward(mv)
+        y = self.gate[0] * mv + self.gate[1] * mv_d
+        return y
+
+    def forward_inverse(self, mv: Tensor):
+        mv_d = self.undual.forward(mv)
         y = self.gate[0] * mv + self.gate[1] * mv_d
         return y
 
@@ -153,7 +159,6 @@ class JoinByDualWedgeDual(Module):
 
     gated_dual: GatedDual = postinitfield()
     fcgp: FullyConnectedSteerableGeometricProductLayer = postinitfield()
-    gated_dual2: GatedDual = postinitfield()
 
     loss: MSELoss = postinitfield()
 
@@ -165,13 +170,12 @@ class JoinByDualWedgeDual(Module):
         self.fcgp = FullyConnectedSteerableGeometricProductLayer(
             self.algebra, in_features, out_features
         )
-        self.gated_dual2 = GatedDual(self.algebra.basis, undual=True)
         self.loss = MSELoss(reduction="none")
 
     def forward(self, mv: Tensor, target: Tensor):
         gated = self.gated_dual.forward(mv)
         y = self.fcgp.forward(gated)
-        z = self.gated_dual2.forward(y)
+        z = self.gated_dual.forward_inverse(y)
         loss = self.loss(z, target)
 
         return loss.mean(), Loss(loss)

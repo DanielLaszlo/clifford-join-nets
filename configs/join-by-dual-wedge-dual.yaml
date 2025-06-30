@@ -9,7 +9,7 @@ model:
   in_features: 2
   num_layers: 1
   out_features: 1
-name: join-by-dual-wedge-undual-knxmvwsu
+name: join-by-dual-wedge-undual-tmyvnksl
 optimizer:
   lr: 0.001
 trainer:
