@@ -3,13 +3,13 @@ dataset:
   dataset_folder: datasets/join
   num_samples: 65536
 device: cuda
-logging: comet
+logging: local
 model:
   hidden_features: 96
   in_features: 2
   num_layers: 1
   out_features: 1
-name: join-by-dual-wedge-dual-suykqzml
+name: join-by-dual-wedge-dual-trqmsvto
 optimizer:
   lr: 0.001
 trainer:

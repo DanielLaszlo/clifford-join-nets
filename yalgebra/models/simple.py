@@ -39,6 +39,10 @@ class WedgeAndBias(Module):
 
         return loss.mean(), Loss(loss)
 
+    def forward_no_loss(self, mv: Tensor):
+        y = self.wedge(mv[:, 0], mv[:, 1]) + self.bias
+        return y
+
 
 @nn_dataclass
 class FCGPWrapper(Module):
@@ -147,7 +151,7 @@ class JoinByDualWedgeDual(Module):
     algebra: Algebra
 
     gated_dual: GatedDual = postinitfield()
-    fcgp: FullyConnectedSteerableGeometricProductLayer = postinitfield()
+    fcgp: WedgeAndBias = postinitfield()
     gated_dual2: GatedDual = postinitfield()
 
     loss: MSELoss = postinitfield()
@@ -157,15 +161,13 @@ class JoinByDualWedgeDual(Module):
         out_features = 1
 
         self.gated_dual = GatedDual(self.algebra.basis)
-        self.fcgp = FullyConnectedSteerableGeometricProductLayer(
-            self.algebra, in_features, out_features
-        )
-        self.gated_dual2 = GatedDual(self.algebra.basis)
+        self.fcgp = WedgeAndBias(algebra=self.algebra)
+        self.gated_dual2 = GatedDual(self.algebra.basis, undual=True)
         self.loss = MSELoss(reduction="none")
 
     def forward(self, mv: Tensor, target: Tensor):
         gated = self.gated_dual.forward(mv)
-        y = self.fcgp.forward(gated)
+        y = self.fcgp.forward_no_loss(gated).unsqueeze(-2)
         z = self.gated_dual2.forward(y)
         loss = self.loss(z, target)
 
