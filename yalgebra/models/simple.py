@@ -14,6 +14,7 @@ from yalgebra.models.algebra.metric.products import (
     MultiplicationTable,
     RightComplementDual,
 )
+from yalgebra.models.layers.join import FullyConnectedSteerableJoinLayer
 from yalgebra.models.layers.linear import MVLinear
 from yalgebra.models.layers.gp import FullyConnectedSteerableGeometricProductLayer
 
@@ -172,6 +173,35 @@ class JoinByDualWedgeDual(Module):
         y = self.fcgp.forward(gated)
         z = self.gated_dual2.forward(y)
         loss = self.loss(z, target)
+
+        return loss.mean(), Loss(loss)
+
+
+@nn_dataclass
+class ExplicitJoin(Module):
+    """
+    In this layer we provide the fcgp with both the multivector and the dual of the multivector, with a simple gating mechanism
+
+    """
+
+    algebra: Algebra
+
+    fcj: FullyConnectedSteerableJoinLayer = postinitfield()
+
+    loss: MSELoss = postinitfield()
+
+    def __post_init__(self):
+        in_features = 2
+        out_features = 1
+
+        self.fcj = FullyConnectedSteerableJoinLayer(
+            self.algebra, in_features, out_features
+        )
+        self.loss = MSELoss(reduction="none")
+
+    def forward(self, mv: Tensor, target: Tensor):
+        y = self.fcj.forward(mv)
+        loss = self.loss(y, target)
 
         return loss.mean(), Loss(loss)
 

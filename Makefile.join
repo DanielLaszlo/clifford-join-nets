@@ -7,6 +7,9 @@ join-by-dual-wedge-dual:
 euclidean-join-by-dual-wedge-dual:
 	python -m yalgebra euclidean-join-by-dual-wedge-dual configs/euclidean-join-by-dual-wedge-dual.yaml
 
+explicit-join:
+	python -m yalgebra explicit-join configs/explicit-join.yaml
+
 generate-join-data:
 	python -m yalgebra.data generate-join
 

@@ -3,7 +3,6 @@ from typing import cast
 
 import typer
 from loguru import logger
-
 from dotenv import load_dotenv
 from pydantic_yaml import to_yaml_file
 
@@ -25,6 +24,7 @@ from yalgebra.experiments.join_learnability import (
     join_learnability as join_learnability_experiment,
     join_by_dual_wedge_dual as join_by_dual_wedge_dual_experiment,
 )
+from yalgebra.experiments.explicit_join import explicit_join as explicit_join_experiment
 
 from yalgebra.experiments.euclidean_join_learnability import (
     euclidean_join_by_dual_wedge_dual as euclidean_join_by_dual_wedge_dual_experiment,
@@ -98,6 +98,12 @@ def join_by_dual_wedge_dual(config_file: Path):
 def euclidean_join_by_dual_wedge_dual(config_file: Path):
     print("Running euclidean join by dual-wedge-dual experiment")
     euclidean_join_by_dual_wedge_dual_experiment(config_file)
+
+
+@app.command()
+def explicit_join(config_file: Path):
+    print("Running explicit join experiment")
+    explicit_join_experiment(config_file)
 
 
 @app.command()
