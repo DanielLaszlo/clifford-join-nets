@@ -151,7 +151,7 @@ class JoinByDualWedgeDual(Module):
     algebra: Algebra
 
     gated_dual: GatedDual = postinitfield()
-    fcgp: WedgeAndBias = postinitfield()
+    fcgp: FullyConnectedSteerableGeometricProductLayer = postinitfield()
     gated_dual2: GatedDual = postinitfield()
 
     loss: MSELoss = postinitfield()
@@ -161,13 +161,15 @@ class JoinByDualWedgeDual(Module):
         out_features = 1
 
         self.gated_dual = GatedDual(self.algebra.basis)
-        self.fcgp = WedgeAndBias(algebra=self.algebra)
+        self.fcgp = FullyConnectedSteerableGeometricProductLayer(
+            self.algebra, in_features, out_features
+        )
         self.gated_dual2 = GatedDual(self.algebra.basis, undual=True)
         self.loss = MSELoss(reduction="none")
 
     def forward(self, mv: Tensor, target: Tensor):
         gated = self.gated_dual.forward(mv)
-        y = self.fcgp.forward_no_loss(gated).unsqueeze(-2)
+        y = self.fcgp.forward(gated)
         z = self.gated_dual2.forward(y)
         loss = self.loss(z, target)
 
