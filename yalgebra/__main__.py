@@ -25,6 +25,9 @@ from yalgebra.experiments.join_learnability import (
     join_by_dual_wedge_dual as join_by_dual_wedge_dual_experiment,
 )
 from yalgebra.experiments.explicit_join import explicit_join as explicit_join_experiment
+from yalgebra.experiments.explicit_join_and_gp import (
+    explicit_join_and_geometric_product as explicit_join_and_geometric_product_experiment,
+)
 
 from yalgebra.experiments.euclidean_join_learnability import (
     euclidean_join_by_dual_wedge_dual as euclidean_join_by_dual_wedge_dual_experiment,
@@ -104,6 +107,12 @@ def euclidean_join_by_dual_wedge_dual(config_file: Path):
 def explicit_join(config_file: Path):
     print("Running explicit join experiment")
     explicit_join_experiment(config_file)
+
+
+@app.command()
+def explicit_join_and_geometric_product(config_file: Path):
+    print("Running explicit join and geometric product experiment")
+    explicit_join_and_geometric_product_experiment(config_file)
 
 
 @app.command()

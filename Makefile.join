@@ -10,6 +10,9 @@ euclidean-join-by-dual-wedge-dual:
 explicit-join:
 	python -m yalgebra explicit-join configs/explicit-join.yaml
 
+explicit-join-and-gp:
+	python -m yalgebra explicit-join-and-geometric-product configs/explicit-join-and-gp.yaml
+
 generate-join-data:
 	python -m yalgebra.data generate-join
 
