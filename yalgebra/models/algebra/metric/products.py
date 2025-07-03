@@ -173,6 +173,14 @@ class MultiplicationTable(Module):
         cayley = self.view(dense_mul_table)
         return cayley
 
+    def add(self, other: "MultiplicationTable") -> "MultiplicationTable":
+        assert self.basis == other.basis, (
+            "Cannot add two Multiplication Tables of different bases"
+        )
+        indices = torch.hstack((self.operand_indices, other.operand_indices))
+        values = torch.hstack((self.values, other.values))
+        return MultiplicationTable(self.basis, indices, values)
+
     def __repr__(self):
         return self.pretty_table()
 
@@ -207,7 +215,10 @@ class MultiplicationTable(Module):
             if value == 0:
                 print_value = " "
             elif value < 0:
+                print_value = " -" + blade_name
             else:
+                print_value = " " + blade_name
+            table[int(i), int(j)] += print_value
         header = [b.name for b in self.basis.blades]
         pretty_table = print_multiplication_table(
             title=title,
@@ -925,6 +936,18 @@ def test_product_paths():
     print(m.product_paths)
 
 
+def test_multiplication_table_merge():
+    signature = (0, 1, 1)
+    basis = ShortLexBasis(signature)
+    gp = GeometricProduct(basis).multiplication_table
+    join = compile_join(PGAJoin(basis))
+
+    merged = gp.add(join)
+    print(gp.pretty_table("GeometricProduct"))
+    print(join.pretty_table("Join"))
+    print(merged.pretty_table("GeometricProduct + Join"))
+
+
 if __name__ == "__main__":
     # test_dual_example()
     # test_right_complement_dual()
@@ -933,4 +956,5 @@ if __name__ == "__main__":
     # test_compare_baseline()
     # pga_join_test()
     # test_join()
-    test_product_paths()
+    # test_product_paths()
+    test_multiplication_table_merge()
