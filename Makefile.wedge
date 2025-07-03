@@ -1,6 +1,9 @@
 wedge:
 	python -m yalgebra wedge-learnability configs/wedge-learnability.yaml
 
+wedge-with-gp-join:
+	python -m yalgebra wedge-with-gp-join configs/wedge-with-gp-join.yaml
+
 wedge-dbg:
 	watch -n 1 python -m debugpy --listen localhost:5678 --wait-for-client -m yalgebra wedge-learnability configs/wedge-learnability.yaml
 
