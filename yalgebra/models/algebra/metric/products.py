@@ -14,7 +14,7 @@ from loguru import logger
 
 from yalgebra.debug.multivectors import print_multivector
 from yalgebra.debug.tables import print_multiplication_table
-from yalgebra.dataclasses import dataclass, nn_dataclass, field, postinitfield
+from yalgebra.dataclasses import nn_dataclass, field, postinitfield
 
 from .basis import BasisBlade, ShortLexBasis, Blades
 
@@ -139,7 +139,7 @@ class MultiplicationTable(Module):
     operand_indices: Buffer = postinitfield()
     values: Buffer = postinitfield()
 
-    cayley: Buffer = postinitfield()
+    sparse_mul_table: Buffer = postinitfield()
 
     def __post_init__(self):
         self.operand_indices = Buffer(self.indices)
@@ -153,25 +153,25 @@ class MultiplicationTable(Module):
         assert self.values.shape[0] == self.operand_indices.shape[1]
 
         B = self.basis.num_basis_blades
-        mul_table = torch.sparse_coo_tensor(
-            indices=self.operand_indices,
-            values=self.values,
-            size=(B, B, B),
+        self.sparse_mul_table = Buffer(
+            torch.sparse_coo_tensor(
+                indices=self.operand_indices,
+                values=self.values,
+                size=(B, B, B),
+            )
         )
 
-        # NOTE: we have densified here, which is probably quite inefficient
-        dense_mul_table = mul_table.coalesce().to_dense()
-
-        # TODO: Not sure if the next note is true, need to check
         if id(self.view) == id(
             _UNSET_VIEW
         ):  # NOTE: need to check the ids, since eq=False for MTView
             self.view = MTView.default(self.basis)
 
-            cayley = self.view(dense_mul_table)
-        else:
-            cayley = dense_mul_table
-        self.cayley = Buffer(cayley)
+    @cached_property
+    def cayley(self):
+        # NOTE: we have densified here, which is probably quite inefficient
+        dense_mul_table = self.sparse_mul_table.coalesce().to_dense()
+        cayley = self.view(dense_mul_table)
+        return cayley
 
     def __repr__(self):
         return self.pretty_table()
@@ -207,10 +207,7 @@ class MultiplicationTable(Module):
             if value == 0:
                 print_value = " "
             elif value < 0:
-                print_value = "-" + blade_name
             else:
-                print_value = blade_name
-            table[int(i), int(j)] = print_value
         header = [b.name for b in self.basis.blades]
         pretty_table = print_multiplication_table(
             title=title,
