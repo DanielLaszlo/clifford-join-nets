@@ -948,6 +948,13 @@ def test_multiplication_table_merge():
     print(merged.pretty_table("GeometricProduct + Join"))
 
 
+def wedge():
+    gp = GeometricProduct(ShortLexBasis((0, 1, 1)))
+    omt = gp.construct_omt()
+
+    print(omt.pretty_table("wedge"))
+
+
 if __name__ == "__main__":
     # test_dual_example()
     # test_right_complement_dual()
@@ -957,4 +964,5 @@ if __name__ == "__main__":
     # pga_join_test()
     # test_join()
     # test_product_paths()
-    test_multiplication_table_merge()
+    # test_multiplication_table_merge()
+    wedge()
