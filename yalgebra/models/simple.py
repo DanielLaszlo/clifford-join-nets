@@ -8,13 +8,15 @@ from torch.nn import MSELoss, Parameter, Sequential, Module
 
 from yalgebra.dataclasses import nn_dataclass, postinitfield
 from yalgebra.models.algebra.algebra import Algebra
-from yalgebra.models.algebra.metric.basis import ShortLexBasis
+from yalgebra.models.algebra.metric.basis import Blades, ShortLexBasis
 from yalgebra.models.algebra.metric.products import (
     LinearMap,
     MultiplicationTable,
     RightComplementDual,
 )
-from yalgebra.models.layers.gp_join import FullyConnectedSteerableGeometricProductJoinLayer
+from yalgebra.models.layers.gp_join import (
+    FullyConnectedSteerableGeometricProductJoinLayer,
+)
 from yalgebra.models.layers.join import FullyConnectedSteerableJoinLayer
 from yalgebra.models.layers.linear import MVLinear
 from yalgebra.models.layers.gp import FullyConnectedSteerableGeometricProductLayer
@@ -87,6 +89,37 @@ class FCGPDual(Module):
 
     def forward(self, mv: Tensor, target: Tensor):
         y = self.fcgp.forward(mv)
+        loss = self.loss(y, target)
+
+        return loss.mean(), Loss(loss)
+
+
+@nn_dataclass
+class FCGPDualExplicitPseudoscalar(Module):
+    algebra: Algebra
+
+    model: FullyConnectedSteerableGeometricProductLayer = postinitfield()
+    loss: MSELoss = postinitfield()
+    pseudoscalar: Blades = postinitfield()
+
+    def __post_init__(self):
+        in_features = 2
+        out_features = 1
+
+        self.model = FullyConnectedSteerableGeometricProductLayer(
+            self.algebra, in_features, out_features
+        )
+        self.pseudoscalar = Blades.from_basis_blade(self.algebra.basis.pseudoscalar)
+
+        self.loss = MSELoss(reduction="none")
+
+    def forward(self, mv: Tensor, target: Tensor):
+        ones = torch.ones(*mv.shape[:-1], 1, device=mv.device, dtype=mv.dtype)
+        pseudoscalar = self.algebra.basis.embed(ones, self.pseudoscalar)
+
+        mv_ps = torch.concatenate([mv, pseudoscalar], dim=-2)
+
+        y = self.model.forward(mv_ps)
         loss = self.loss(y, target)
 
         return loss.mean(), Loss(loss)
@@ -209,6 +242,7 @@ class ExplicitJoin(Module):
         loss = self.loss(y, target)
 
         return loss.mean(), Loss(loss)
+
 
 @nn_dataclass
 class ExplicitJoinAndGp(Module):

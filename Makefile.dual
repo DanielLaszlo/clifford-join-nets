@@ -4,6 +4,9 @@ dual:
 gated-dual:
 	python -m yalgebra gated-dual-learnability configs/gated-dual-learnability.yaml
 
+euclidean-dual:
+	python -m yalgebra euclidean-dual-learnability configs/euclidean-dual-by-pseudoscalar-multiplication.yaml
+
 generate-dual-data:
 	python -m yalgebra.data generate-dual
 
