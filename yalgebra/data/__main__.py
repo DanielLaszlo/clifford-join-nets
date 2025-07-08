@@ -5,7 +5,7 @@ import typer
 from .synthetic.o3 import generate_dataset
 
 from .synthetic.wedge import generate_wedge_dataset
-from .synthetic.dual import generate_dual_dataset
+from .synthetic.dual import generate_dual_dataset, generate_euclidean_dual_dataset
 from .synthetic.join import generate_euclidean_join_dataset, generate_join_dataset
 
 
@@ -26,6 +26,11 @@ def generate_wedge(output_folder: Path = Path("datasets/wedge")):
 @app.command()
 def generate_dual(output_folder: Path = Path("datasets/dual")):
     generate_dual_dataset(output_folder)
+
+
+@app.command()
+def generate_euclidean_dual(output_folder: Path = Path("datasets/euclidean-dual")):
+    generate_euclidean_dual_dataset(output_folder)
 
 
 @app.command()

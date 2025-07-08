@@ -6,3 +6,6 @@ gated-dual:
 
 generate-dual-data:
 	python -m yalgebra.data generate-dual
+
+generate-euclidean-dual-data:
+	python -m yalgebra.data generate-euclidean-dual
