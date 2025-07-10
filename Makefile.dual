@@ -1,3 +1,6 @@
+#
+# Experiments
+#
 dual:
 	python -m yalgebra dual-learnability configs/dual-learnability.yaml
 
@@ -7,8 +10,17 @@ gated-dual:
 euclidean-dual:
 	python -m yalgebra euclidean-dual-learnability configs/euclidean-dual-by-pseudoscalar-multiplication.yaml
 
+pseudoscalar:
+	python -m yalgebra.experiments pseudoscalar-learnability configs/pseudoscalar-learnability.yaml
+
+#
+# Generate Data
+#
 generate-dual-data:
 	python -m yalgebra.data generate-dual
 
 generate-euclidean-dual-data:
 	python -m yalgebra.data generate-euclidean-dual
+
+generate-pseudoscalar-data:
+	python -m yalgebra.data generate-pseudoscalar

@@ -126,6 +126,30 @@ class FCGPDualExplicitPseudoscalar(Module):
 
 
 @nn_dataclass
+class FCGPPseudoscalar(Module):
+    algebra: Algebra
+
+    model: FullyConnectedSteerableGeometricProductLayer = postinitfield()
+    loss: MSELoss = postinitfield()
+
+    def __post_init__(self):
+        in_features = 1
+        out_features = 1
+
+        self.model = FullyConnectedSteerableGeometricProductLayer(
+            self.algebra, in_features, out_features
+        )
+
+        self.loss = MSELoss(reduction="none")
+
+    def forward(self, mv: Tensor, target: Tensor):
+        y = self.model.forward(mv)
+        loss = self.loss(y, target)
+
+        return loss.mean(), Loss(loss)
+
+
+@nn_dataclass
 class GatedDual(Module):
     basis: ShortLexBasis
 
