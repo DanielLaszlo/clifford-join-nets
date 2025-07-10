@@ -195,6 +195,13 @@ class MultiplicationTable(Module):
         ] = True
         return pp
 
+    def serialize_table(self):
+        print("names = ", [b.name for b in self.basis.blades])
+        print("grades = ", [b.grade for b in self.basis.blades])
+        print("indices = ", self.operand_indices.cpu().numpy().tolist())
+        print("values = ", end="")
+        print(self.values.cpu().numpy().astype(int).tolist())
+
     def pretty_table(self, title: str = "Multiplication Table"):
         """
         Creates a pretty string representation of the multiplication table
@@ -948,6 +955,13 @@ def test_multiplication_table_merge():
     print(merged.pretty_table("GeometricProduct + Join"))
 
 
+def serialize_pga2d():
+    signature = (0, 1, 1)
+    basis = ShortLexBasis(signature)
+    gp = GeometricProduct(basis).multiplication_table
+    gp.serialize_table()
+
+
 def wedge():
     gp = GeometricProduct(ShortLexBasis((0, 1, 1)))
     omt = gp.construct_omt()
@@ -965,4 +979,5 @@ if __name__ == "__main__":
     # test_join()
     # test_product_paths()
     # test_multiplication_table_merge()
-    wedge()
+    # wedge()
+    serialize_pga2d()
