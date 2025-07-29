@@ -955,8 +955,22 @@ def test_multiplication_table_merge():
     print(merged.pretty_table("GeometricProduct + Join"))
 
 
+def serialize_pga1d():
+    signature = (0, 1)
+    basis = ShortLexBasis(signature)
+    gp = GeometricProduct(basis).multiplication_table
+    gp.serialize_table()
+
+
 def serialize_pga2d():
     signature = (0, 1, 1)
+    basis = ShortLexBasis(signature)
+    gp = GeometricProduct(basis).multiplication_table
+    gp.serialize_table()
+
+
+def serialize_pga3d():
+    signature = (0, 1, 1, 1)
     basis = ShortLexBasis(signature)
     gp = GeometricProduct(basis).multiplication_table
     gp.serialize_table()
@@ -980,4 +994,6 @@ if __name__ == "__main__":
     # test_product_paths()
     # test_multiplication_table_merge()
     # wedge()
-    serialize_pga2d()
+    # serialize_pga2d()
+    # serialize_pga1d()
+    serialize_pga3d()
