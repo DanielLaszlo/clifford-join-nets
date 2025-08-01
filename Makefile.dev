@@ -7,3 +7,5 @@ sync-once:
 sync-vast:
 	watchexec --workdir . -r -- 'rsync -azP --exclude=.git --filter=":- /.gitignore" ./ vastai:/root/yalgebra/'
 
+sync-checkpoints:
+	rsync -azP ratmsi:/home/dani/t/yalgebra/experiments/* ./experiments/ 
