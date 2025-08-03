@@ -1,0 +1,2 @@
+losses:
+	python -m yalgebra.analysis.loss_curves
