@@ -12,7 +12,9 @@ from yalgebra.models.simple import FCGPWrapper, SimpleMLP, WedgeAndBias, Weighte
 from yalgebra.trainers.trainer import Experiment
 
 
-def load_wedge_learnability_experiment(config: Config) -> Experiment:
+def load_wedge_learnability_experiment(
+    config: Config, signature: tuple[int, ...] = (0, 1, 1)
+) -> Experiment:
     dataset = GenericDataset(
         dataset_folder=config.dataset.dataset_folder,
         num_samples=config.dataset.num_samples,
@@ -20,7 +22,7 @@ def load_wedge_learnability_experiment(config: Config) -> Experiment:
     )
     device = torch.device(config.device)
 
-    algebra = Algebra(signature=(0, 1, 1))
+    algebra = Algebra(signature)
 
     # model = WedgeAndBias(algebra=algebra).to(device)
     # model = WeightedGP(algebra=algebra).to(device)
@@ -47,4 +49,10 @@ def load_wedge_learnability_experiment(config: Config) -> Experiment:
 def wedge_learnability(config_file: Path):
     config = Config.from_file(config_file)
     experiment = load_wedge_learnability_experiment(config)
+    experiment.run()
+
+
+def wedge_learnability_1d(config_file: Path):
+    config = Config.from_file(config_file)
+    experiment = load_wedge_learnability_experiment(config, signature=(0, 1))
     experiment.run()

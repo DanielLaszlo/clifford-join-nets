@@ -14,6 +14,7 @@ from yalgebra.experiments.o3_join import o3_join as o3_join_experiment
 from yalgebra.experiments.wedge_learnability import (
     load_wedge_learnability_experiment,
     wedge_learnability as wedge_learnability_experiment,
+    wedge_learnability_1d as wedge_learnability_1d_experiment,
 )
 from yalgebra.experiments.dual_learnability import (
     dual_learnability as dual_learnability_experiment,
@@ -76,6 +77,12 @@ def o3_join(config_file: Path):
 def wedge_learnability(config_file: Path):
     print("Running wedge learnability experiment")
     wedge_learnability_experiment(config_file)
+
+
+@app.command()
+def wedge_learnability_1d(config_file: Path):
+    print("Running wedge learnability experiment in 1D")
+    wedge_learnability_1d_experiment(config_file)
 
 
 @app.command()

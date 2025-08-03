@@ -1,6 +1,9 @@
 wedge:
 	python -m yalgebra wedge-learnability configs/wedge-learnability.yaml
 
+wedge-1d:
+	python -m yalgebra wedge-learnability-1d configs/wedge-learnability-1d.yaml
+
 wedge-with-gp-join:
 	python -m yalgebra wedge-with-gp-join configs/wedge-with-gp-join.yaml
 
@@ -16,3 +19,6 @@ visualize-weights:
 
 generate-wedge-data:
 	python -m yalgebra.data generate-wedge
+
+generate-wedge-data-1d:
+	python -m yalgebra.data generate-wedge-1d
