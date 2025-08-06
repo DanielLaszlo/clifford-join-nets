@@ -1,4 +1,4 @@
-wedge:
+wedge-learnability:
 	python -m yalgebra wedge-learnability configs/wedge-learnability.yaml
 
 wedge-1d:
