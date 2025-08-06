@@ -35,7 +35,7 @@ def load_wedge_learnability_experiment(
         experiment_name=config.name,
         device=device,
         max_steps=config.trainer.max_steps,
-        val_check_interval=config.val_check_interval,
+        val_check_interval=config.trainer.val_check_interval,
         dataset=dataset.loader,
         model=model,
         optimizer=optimizer,

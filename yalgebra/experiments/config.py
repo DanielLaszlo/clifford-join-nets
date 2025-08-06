@@ -30,7 +30,6 @@ class Config(BaseModel):
     name: str
     device: str = "cuda"
     logging: Literal["comet", "local"] = "comet"
-    val_check_interval: int = 1024
 
     dataset: Dataset
     model: Model

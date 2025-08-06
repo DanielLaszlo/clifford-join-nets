@@ -15,4 +15,3 @@ optimizer:
 trainer:
   max_steps: 32000
   val_check_interval: 1024
-val_check_interval: 1024
