@@ -28,7 +28,7 @@ class Trainer(BaseModel):
 
 class Config(BaseModel):
     name: str
-    device: str = "cuda"
+    device: Literal["cuda", "cpu"] = "cuda"
     logging: Literal["comet", "local"] = "comet"
 
     dataset: Dataset
