@@ -1,7 +1,7 @@
 #
 # Experiments
 #
-dual:
+dual-learnability:
 	python -m yalgebra dual-learnability configs/dual-learnability.yaml
 
 gated-dual:
