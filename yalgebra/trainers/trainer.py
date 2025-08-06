@@ -11,12 +11,9 @@ import torch
 from torch import nn, Tensor, isnan
 from torch.optim import Optimizer
 from torch.optim.lr_scheduler import LRScheduler
-from torch.utils.data import DataLoader
-
 
 from yalgebra.callbacks.checkpoint import Checkpoint
 from yalgebra.callbacks.logging import CometLogger
-from yalgebra.data.util import T
 from yalgebra.data.synthetic.dataset import DatasetLoader
 from yalgebra.models.base import ComputedMetrics, RunningMetrics, Loss, Metrics
 from yalgebra.dataclasses import dataclass, nn_dataclass, postinitfield
@@ -64,6 +61,7 @@ class ModelStatus(Enum):
 class Split(Enum):
     TRAIN = "train"
     TEST = "test"
+    VAL = "val"
 
 
 @dataclass
@@ -94,6 +92,7 @@ class Experiment:
     best_metrics: ComputedMetrics = postinitfield(factory=ComputedMetrics)
 
     checkpoint_file: Path = postinitfield(repr=True)
+    improvement_patience: int = 64
 
     def __post_init__(self):
         checkpoints_folder = (
@@ -129,6 +128,11 @@ class Experiment:
                 f"[Experiment/stopping]: global_step {self.progress.global_step} reached max_steps ({self.max_steps})"
             )
             return True
+        elif self.improvement_patience < 0:
+            logger.info(
+                "[Experiment/stopping]: Early stopping, ran out of patience for improvement"
+            )
+            return True
         return False
 
     @property
@@ -139,34 +143,22 @@ class Experiment:
     def should_validate(self):
         return (self.progress.global_step % self.val_check_interval) == 0
 
-    def log_training_metrics(
+    def log_metrics(
         self,
-        epoch: int,
-        step: int,
         metrics: ComputedMetrics,
+        split: Split,
         **kwds: float,
     ):
         m = metrics.state_dict() | kwds
-        if self.metrics_logger is not None:
-            self.metrics_logger.log(
-                metrics=m,
-                namespace="train",
-                epoch=epoch,
-                step=step,
-            )
+        namespace = str(split.value)
+        step = self.progress.global_step
+        epoch = self.progress.current_epoch
 
-    def log_test_metrics(
-        self,
-        step: int,
-        metrics: ComputedMetrics,
-        **kwds: float,
-    ):
-        m = metrics.state_dict() | kwds
         if self.metrics_logger is not None:
             self.metrics_logger.log(
                 metrics=m,
-                namespace="test",
-                epoch=None,
+                namespace=namespace,
+                epoch=epoch,
                 step=step,
             )
 
@@ -174,6 +166,7 @@ class Experiment:
         start_time = time()
         last_global_step = self.progress.global_step
         for epoch in self.progress.count_epochs():
+            logger.info(f"[Experiment/training] Current epoch: {epoch}")
             if self.should_stop:
                 logger.info("[Experiment/training] FINISHED")
                 break
@@ -201,19 +194,16 @@ class Experiment:
                         self.progress.global_step + 1 - last_global_step
                     )
 
-                    self.log_training_metrics(
-                        epoch=epoch,
-                        step=current_step,
+                    self.log_metrics(
                         metrics=train_metrics,
+                        split=Split.TRAIN,
                         iteration_speed=iteration_speed,
                         lr=self.optimizer.param_groups[0]["lr"],
                     )
 
                 if self.should_validate:
                     model_statuses = self.test_loop(
-                        epoch,
-                        self.dataset.val_loader,
-                        self.metrics.val,
+                        split=Split.VAL,
                         logging_context="[Experiment/validation]",
                         callbacks=[self.on_val_end],
                     )
@@ -221,22 +211,26 @@ class Experiment:
                     # Test if the model improved
                     if model_statuses[0] == ModelStatus.IMPROVED:
                         _ = self.test_loop(
-                            current_step,
-                            self.dataset.test_loader,
-                            RunningMetrics(),
+                            split=Split.TEST,
                             logging_context="[Experiment/testing]",
                         )
 
     @torch.no_grad()
     def test_loop(
         self,
-        step: int,
-        data_loader: DataLoader[list[T]],
-        metrics: RunningMetrics,
+        split: Split,
         logging_context: str,
         logging_interval: int = 32,
         callbacks: list[Callable[[ComputedMetrics], ModelStatus]] | None = None,
     ):
+        metrics = RunningMetrics()
+        if split == Split.VAL:
+            data_loader = self.dataset.val_loader
+        elif split == Split.TEST:
+            data_loader = self.dataset.test_loader
+        else:
+            logger.error(f"Invalid split: {split}")
+            raise ValueError()
         callbacks = callbacks or []
         self.model = self.model.eval()
         t0 = time()
@@ -258,9 +252,9 @@ class Experiment:
         t1 = time()
         iteration_speed = (t1 - t0) / num_iterations
 
-        self.log_test_metrics(
-            step=step,
+        self.log_metrics(
             metrics=test_metrics,
+            split=split,
             iteration_speed=iteration_speed,
         )
 
@@ -279,7 +273,9 @@ class Experiment:
                 self.progress,
             ).save(self.checkpoint_file)
             return ModelStatus.IMPROVED
-        return ModelStatus.WORSENED
+        else:
+            self.improvement_patience -= 1
+            return ModelStatus.WORSENED
 
 
 def to_device(device: torch.device, *batch: Tensor) -> tuple[Tensor, ...]:
