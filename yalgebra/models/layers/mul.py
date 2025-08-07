@@ -111,6 +111,13 @@ class FullyConnectedSteerableKernelLayer(Module):
         product = torch.einsum("bni,ijk,mnijk,bnk->bmj", mv, cayley, weight, mv_right)
         return (mv_left + product) / math.sqrt(2)
 
+    def serialize_weights(self):
+        indices = self.product_paths.nonzero().cpu().numpy().tolist()
+        values = self.weight.cpu().numpy().tolist()
+
+        print(f"weight_indices = {indices}")
+        print(f"weight_values = {values}")
+
 
 if __name__ == "__main__":
     from icecream import ic

@@ -49,3 +49,33 @@ l, losses = model.forward(mv, mvt)
 
 losses.losses.max()
 
+model.fcgp.kernel_layer.serialize_weights()
+
+def serialize_weights(self):
+    indices = self.product_paths.nonzero().detach().cpu().numpy().tolist()
+    values = self.weight.squeeze().detach().cpu().numpy().tolist()
+
+    print(f"weight_indices = {indices}")
+    print(f"weight_values = {values}")
+
+serialize_weights(model.fcgp.kernel_layer)
+
+model.fcgp.kernel_layer.linear_left.weight
+
+model.fcgp.kernel_layer.linear_right.weight
+
+model.fcgp.kernel_layer.linear_right.weight.shape
+
+model.fcgp.kernel_layer.linear_right.forward(mv)
+
+model.fcgp.kernel_layer.linear_right.weight.shape
+
+lrw = model.fcgp.kernel_layer.linear_right.weight
+
+model.algebra.basis.expand_grades_to_blades(lrw, dims=(-1,)).shape
+
+model.fcgp.kernel_layer.expand_weight().shape
+
+"nmb"
+
+
