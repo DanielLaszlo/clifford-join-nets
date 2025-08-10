@@ -3,15 +3,15 @@ dataset:
   dataset_folder: datasets/pseudoscalar
   num_samples: 65536
 device: cuda
-logging: local
+logging: comet
 model:
   hidden_features: 96
   in_features: 2
   num_layers: 1
   out_features: 1
-name: pseudoscalar-learnability-vnsrqxuq
+name: pseudoscalar-learnability-toykpxum
 optimizer:
   lr: 0.001
 trainer:
-  max_steps: 102000
-  val_check_interval: 1024
+  max_steps: 15000
+  val_check_interval: 64
