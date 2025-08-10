@@ -106,13 +106,19 @@ def load_gated_dual_learnability_experiment(config: Config) -> Experiment:
     return experiment
 
 
+def euclidean_dual_learnability_0(config_file: Path):
+    config = Config.from_file(config_file)
+    experiment = load_euclidean_dual_by_pseudoscalar_multiplication(config)
+    experiment.run()
+
+
 def dual_learnability(config_file: Path):
     config = Config.from_file(config_file)
     experiment = load_dual_learnability_experiment(config)
     experiment.run()
 
 
-def euclidean_dual_learnability(config_file: Path):
+def euclidean_dual_learnability_with_pseudoscalar(config_file: Path):
     config = Config.from_file(config_file)
     experiment = load_euclidean_dual_by_pseudoscalar_multiplication(config)
     experiment.run()

@@ -7,8 +7,8 @@ dual-learnability:
 gated-dual:
 	python -m yalgebra gated-dual-learnability configs/gated-dual-learnability.yaml
 
-euclidean-dual:
-	python -m yalgebra euclidean-dual-learnability configs/euclidean-dual-by-pseudoscalar-multiplication.yaml
+euclidean-dual-by-pseudoscalar:
+	python -m yalgebra euclidean-dual-with-pseudoscalar configs/euclidean-dual-by-pseudoscalar-multiplication.yaml
 
 pseudoscalar:
 	python -m yalgebra.experiments pseudoscalar-learnability configs/pseudoscalar-learnability.yaml

@@ -19,7 +19,7 @@ from yalgebra.experiments.wedge_learnability import (
 from yalgebra.experiments.dual_learnability import (
     dual_learnability as dual_learnability_experiment,
     gated_dual_learnability as gated_dual_learnability_experiment,
-    euclidean_dual_learnability as euclidean_dual_learnability_experiment,
+    euclidean_dual_learnability_with_pseudoscalar as euclidean_dual_learnability_with_pseudoscalar_experiment,
 )
 
 from yalgebra.experiments.join_learnability import (
@@ -98,9 +98,9 @@ def gated_dual_learnability(config_file: Path):
 
 
 @app.command()
-def euclidean_dual_learnability(config_file: Path):
+def euclidean_dual_with_pseudoscalar(config_file: Path):
     print("Running euclidean dual learnability experiment")
-    euclidean_dual_learnability_experiment(config_file)
+    euclidean_dual_learnability_with_pseudoscalar_experiment(config_file)
 
 
 @app.command()
