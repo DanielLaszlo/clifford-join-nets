@@ -15,6 +15,7 @@ class FullyConnectedSteerableGeometricProductLayer(Module):
     out_features: int
     # include_first_order: bool = True  # NOTE: this has always been set to true in the previous code
     normalization_init: float | None = 0.0
+    use_per_subspace_weights: bool = True
 
     kernel_layer: FullyConnectedSteerableKernelLayer = postinitfield()
 
@@ -26,6 +27,7 @@ class FullyConnectedSteerableGeometricProductLayer(Module):
             in_features=self.in_features,
             out_features=self.out_features,
             normalization_init=self.normalization_init,
+            use_per_subspace_weights=self.use_per_subspace_weights,
         )
 
     def forward(self, mv: Tensor):

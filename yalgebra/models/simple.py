@@ -60,7 +60,10 @@ class FCGPWrapper(Module):
         out_features = 1
 
         self.fcgp = FullyConnectedSteerableGeometricProductLayer(
-            self.algebra, in_features, out_features
+            self.algebra,
+            in_features,
+            out_features,
+            use_per_subspace_weights=False,
         )
         self.loss = MSELoss(reduction="none")
 

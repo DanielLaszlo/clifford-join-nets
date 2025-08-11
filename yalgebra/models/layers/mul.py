@@ -23,6 +23,7 @@ class FullyConnectedSteerableKernelLayer(Module):
     out_features: int
 
     normalization_init: float | None = 0.0
+    use_per_subspace_weights: bool = True
 
     normalization_layer: NormalizationLayer | Identity = postinitfield(repr=True)
 
@@ -47,7 +48,7 @@ class FullyConnectedSteerableKernelLayer(Module):
             algebra=self.algebra,
             in_features=self.in_features,
             out_features=self.in_features,
-            use_per_subspace_weights=True,
+            use_per_subspace_weights=self.use_per_subspace_weights,
             use_bias=False,
         )
 
@@ -55,7 +56,7 @@ class FullyConnectedSteerableKernelLayer(Module):
             self.algebra,
             self.in_features,
             self.out_features,
-            use_per_subspace_weights=True,
+            use_per_subspace_weights=self.use_per_subspace_weights,
             use_bias=True,
         )
 
