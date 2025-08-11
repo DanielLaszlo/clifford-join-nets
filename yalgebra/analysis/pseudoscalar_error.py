@@ -33,9 +33,11 @@ batch = next(iter(dataset))
 
 batch[0].shape
 mv = batch[0][:10]
-mvd = batch[1][:10]
+mvt = batch[1][:10]
 
 
-l, losses = model.forward(mv, mvd)
+l, losses = model.forward(mv, mvt)
 
 losses.losses.max()
+model.model.kernel_layer.weight.max()
+model.model.kernel_layer.linear_right.weight
