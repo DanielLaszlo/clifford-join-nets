@@ -4,6 +4,9 @@
 dual-learnability:
 	python -m yalgebra dual-learnability configs/dual-learnability.yaml
 
+euclidean-dual-learnability:
+	python -m yalgebra euclidean-dual-learnability configs/euclidean-dual-learnability.yaml
+
 gated-dual:
 	python -m yalgebra gated-dual-learnability configs/gated-dual-learnability.yaml
 

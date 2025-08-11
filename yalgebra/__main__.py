@@ -18,6 +18,7 @@ from yalgebra.experiments.wedge_learnability import (
 )
 from yalgebra.experiments.dual_learnability import (
     dual_learnability as dual_learnability_experiment,
+    euclidean_dual_learnability as euclidean_dual_learnability_experiment,
     gated_dual_learnability as gated_dual_learnability_experiment,
     euclidean_dual_learnability_with_pseudoscalar as euclidean_dual_learnability_with_pseudoscalar_experiment,
 )
@@ -89,6 +90,12 @@ def wedge_learnability_1d(config_file: Path):
 def dual_learnability(config_file: Path):
     print("Running dual learnability experiment")
     dual_learnability_experiment(config_file)
+
+
+@app.command()
+def euclidean_dual_learnability(config_file: Path):
+    print("Running euclidean dual learnability experiment")
+    euclidean_dual_learnability_experiment(config_file)
 
 
 @app.command()
