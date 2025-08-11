@@ -12,6 +12,7 @@ from yalgebra.models.simple import FCGPWrapper
 
 
 path = Path("experiments/wedge-learnability-rvzsvqut/checkpoints/2025-08-06_19-54-18")
+path = Path("experiments/wedge-learnability-weights-per-mv-rsytstuz/checkpoints/2025-08-11_16-41-38")
 
 config_file = Path("configs/wedge-learnability.yaml")
 config = Config.from_file(config_file)
