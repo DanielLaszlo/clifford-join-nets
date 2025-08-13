@@ -997,11 +997,37 @@ def serialize_pga2d_gp_join():
     mt.serialize_table()
 
 
-def wedge():
+def serialize_pga3d_gp_join():
+    signature = (0, 1, 1, 1)
+    basis = ShortLexBasis(signature)
+
+    gp = GeometricProduct(basis)
+    join = PGAJoin(basis)
+
+    mt_join = compile_join(join)
+    mt_gp = gp.multiplication_table
+    mt = mt_join.add(mt_gp)
+    mt.serialize_table()
+
+def serialize_pga4d_gp_join():
+    signature = (0, 1, 1, 1, 1)
+    basis = ShortLexBasis(signature)
+
+    gp = GeometricProduct(basis)
+    join = PGAJoin(basis)
+
+    mt_join = compile_join(join)
+    mt_gp = gp.multiplication_table
+    mt = mt_join.add(mt_gp)
+    mt.serialize_table()
+
+
+def serialize_wedge():
     gp = GeometricProduct(ShortLexBasis((0, 1, 1)))
     omt = gp.construct_omt()
 
-    print(omt.pretty_table("wedge"))
+    # print(omt.pretty_table("wedge"))
+    omt.serialize_table()
 
 
 if __name__ == "__main__":
@@ -1014,9 +1040,11 @@ if __name__ == "__main__":
     # test_join()
     # test_product_paths()
     # test_multiplication_table_merge()
-    # wedge()
     # serialize_pga2d()
     # serialize_pga1d()
     # serialize_pga3d()
     # serialize_pga2d_join()
-    serialize_pga2d_gp_join()
+    # serialize_pga2d_gp_join()
+    # serialize_wedge()
+    # serialize_pga3d_gp_join()
+    serialize_pga4d_gp_join()

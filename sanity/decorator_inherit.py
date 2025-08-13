@@ -1,16 +1,12 @@
 from typing import TypeVar, cast, dataclass_transform
-
-import torch
+import attrs
 import torch.nn as nn
 
-
-import attrs
-import attr
-
 T = TypeVar("T", bound=type)
+field = attrs.field
 
 
-@dataclass_transform(eq_default=False, field_specifiers=(attr.attrib, attrs.field))
+@dataclass_transform(eq_default=False, field_specifiers=(field,))
 def nn_module(cls: T) -> T:
     # If it's already a Module, leave it alone
     if issubclass(cls, nn.Module):
@@ -24,11 +20,9 @@ def nn_module(cls: T) -> T:
     )
 
     def pre(self: object):
-        print("Hello pre init")
         super(New, self).__init__()
 
     def post(self: object):
-        print("hello post init")
         if hasattr(self, "__post_init__"):
             self.__post_init__()
 
@@ -67,14 +61,17 @@ class E(nn.Module):
         return 0
 
 
-f = F()
-print(f)
-y = f.forward(torch.tensor([1.0, 2.0, 3.0]))
-print(y)
-f.asd()
+if __name__ == "__main__":
+    import torch
 
-e = E()
-print(e)
-y = e(torch.tensor([1.0, 2.0, 3.0]))
-print(y)
-e.asd()
+    f = F()
+    print(f)
+    y = f.forward(torch.tensor([1.0, 2.0, 3.0]))
+    print(y)
+    f.asd()
+
+    e = E()
+    print(e)
+    y = e(torch.tensor([1.0, 2.0, 3.0]))
+    print(y)
+    e.asd()
